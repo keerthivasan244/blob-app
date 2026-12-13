@@ -349,7 +349,6 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       </g>
     </sc-if>
     <clipPath id="mochiStairClip"><polygon points="47.8,-200 420,-200 420,900 -20,900 -20,662.5 47.8,573.2"/><polygon points="47.8,253.2 6.4,231.6 6.4,641.6 47.8,573.2"/></clipPath>
-    <g id="stairFront" style="display:none">@@STAIR_FRONT@@</g>
   </svg>
 
   <sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><div class="roomFlash" style="position:absolute;inset:0;background:#EEF0FF;pointer-events:none"></div></sc-if>

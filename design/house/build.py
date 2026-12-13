@@ -1,4 +1,3 @@
-import re
 """Builds the house pages for the design canvas (.dc.html) from Room.tpl and the generators."""
 import os
 from geo import *
@@ -29,9 +28,6 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
         '@@SHADE@@': shade_sides(),
         '@@STAIRWELL@@': well,
         '@@STAIRS_UP@@': up_m + '\n<g id="stairRail">' + stairs_front() + '</g>',
-        # the copy drawn over Mochi on the stairs (the one in the room is hidden meanwhile, so the
-        # railing never looks bolder or brighter while he climbs)
-        '@@STAIR_FRONT@@': stairs_front(),
         '@@MARKS@@': marks(),
         '@@FRIDGE@@': fridge(),
         '@@WARDROBE@@': wardrobe(),
