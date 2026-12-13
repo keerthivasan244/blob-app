@@ -190,7 +190,7 @@
   // makes him jiggle. Let go and he wobbles back and settles. Rub for a moment and he
   // squeezes his eyes shut with joy, blushes and sparkles.
   var jelly = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, held: false, running: false, last: 0, el: null };
-  var MAX_LEAN = 26, MAX_PULL = 14;      // how far the top of Mochi can follow, in house units
+  var MAX_LEAN = 10, MAX_PULL = 4;      // how far the top of Mochi can follow, in house units
   function jellyFrame(t) {
     var j = jelly;
     var dt = Math.min(0.033, (t - (j.last || t)) / 1000) || 0.016;
@@ -226,9 +226,10 @@
     var v = st.floor === 'g' ? { x: 150, y: 560 } : { x: 150, y: 626 };
     // Mochi's feet, and his height, in house units (his body spans 34..178 of a 200 box drawn at 130)
     var ax = v.x + 65, ay = v.y + 178 * 0.65, H = 144 * 0.65;
-    var lean = jelly.x, pull = jelly.y;
+    // a gentle give: even with a wobble overshooting, he never leans or stretches more than a little
+    var lean = Math.max(-14, Math.min(14, jelly.x)), pull = jelly.y;
     var sy = 1 - pull / H;                               // pulled up: taller; pressed down: squashed
-    sy = Math.max(0.82, Math.min(1.18, sy));
+    sy = Math.max(0.95, Math.min(1.05, sy));
     var sx = 1 / Math.sqrt(sy);                           // keeps his volume
     var shear = lean / H;                                 // the top follows the finger, the feet stay
     var a = sx, b = 0, cc = -shear, d = sy;
@@ -257,8 +258,8 @@
       jelly.ty = MAX_PULL * Math.tanh(dy * 0.5 / MAX_PULL);
       // a quick stroke gives the jelly a little kick in the same direction
       var dtm = Math.max(8, now - r.pt);
-      jelly.vx += Math.max(-90, Math.min(90, (p.x - r.px) / dtm * 1000 * 0.06));
-      jelly.vy += Math.max(-60, Math.min(60, (p.y - r.py) / dtm * 1000 * 0.04));
+      jelly.vx += Math.max(-35, Math.min(35, (p.x - r.px) / dtm * 1000 * 0.025));
+      jelly.vy += Math.max(-15, Math.min(15, (p.y - r.py) / dtm * 1000 * 0.015));
       r.px = p.x; r.py = p.y; r.pt = now;
       runJelly();
 
