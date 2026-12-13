@@ -82,12 +82,12 @@ object MochiArt {
         drawHat(c, hat)
 
         when (face) {
-            Face.RUB -> { stroke(8f); c.drawPath(RUB_EYES, line) }
-            Face.HAPPY -> { stroke(8f); c.drawPath(HAPPY_EYES, line) }
-            Face.SLEEPY -> { stroke(8f); c.drawPath(SLEEPY_EYES, line) }
+            Face.RUB -> { stroke(6f); c.drawPath(RUB_EYES, line) }
+            Face.HAPPY -> { stroke(6f); c.drawPath(HAPPY_EYES, line) }
+            Face.SLEEPY -> { stroke(6f); c.drawPath(SLEEPY_EYES, line) }
             Face.LOOK, Face.CALM, Face.HUNGRY -> openEyes(c, look, blink, 0f, color)
             Face.FOCUSED -> openEyes(c, look, blink, 0.38f, color)
-            Face.WORRIED -> { openEyes(c, look, blink, 0f, color, pupil = 6.5f); stroke(6f); c.drawPath(WORRIED_BROWS, line) }
+            Face.WORRIED -> { openEyes(c, look, blink, 0f, color, pupil = 7f); stroke(4.5f); c.drawPath(WORRIED_BROWS, line) }
         }
         val blush = if (face == Face.WORRIED) 60 else 115
         when (face) {
@@ -118,37 +118,42 @@ object MochiArt {
     }
 
     /**
-     * The open eyes from the house: white, with a thick outline the same weight as the closed eyes.
-     * [blink] 1 = open, 0 = shut. [lid] 0..1 lowers the upper lids (a focused look).
+     * The open eyes from the house: big, dark and glossy.
+     * [blink] 1 = open, 0 = shut. [lid] 0..1 lowers the upper lids (a focused look). [pupil] 8 = full size.
      */
     private fun openEyes(c: Canvas, look: Pair<Float, Float>?, blink: Float, lid: Float, color: BlobColor, pupil: Float = 8f) {
         val open = blink.coerceIn(0f, 1f)
-        if (open < 0.2f) { stroke(8f); c.drawPath(SHUT_EYES, line); return }
+        if (open < 0.2f) { stroke(6f); c.drawPath(SHUT_EYES, line); return }
+        // big, glossy dark eyes with a large sparkle up top and a little one below (as in the house)
+        val k = pupil / 8f
         for (ex in floatArrayOf(78f, 122f)) {
-            val ry = 17f * open
-            val r = RectF(ex - 15f, 94f - ry, ex + 15f, 94f + ry)
-            fill.color = Color.WHITE; c.drawOval(r, fill)
             var px = ex
-            var py = 94f + lid * 8f
+            var py = 94f
             if (look != null) {
                 val dx = look.first - ex
                 val dy = look.second - 94f
                 val d = max(hypot(dx, dy), 1f)
-                val m = min(6f, d / 14f)
+                val m = min(3.5f, d / 20f)
                 px += dx / d * m
                 py += dy / d * m * 1.2f
             }
-            c.save()
-            c.clipPath(Path().apply { addOval(r, Path.Direction.CW) })
-            fill.color = INK; c.drawCircle(px, py, pupil, fill)
-            fill.color = Color.WHITE; c.drawCircle(px - 2.6f, py - 3f, 2.6f, fill)
+            val rx = 11f * k
+            val ry = 13.5f * k * open
+            val r = RectF(px - rx, py - ry, px + rx, py + ry)
+            fill.color = INK; c.drawOval(r, fill)
+            fill.color = Color.WHITE
+            c.drawCircle(px + 3.4f * k, py - 4.6f * k * open, 4.4f * k, fill)
+            fill.color = Color.argb(230, 255, 255, 255)
+            c.drawCircle(px - 3.6f * k, py + 5.4f * k * open, 2f * k, fill)
             if (lid > 0f) {
+                // a soft, sleepy-focused lid in his body colour
+                c.save()
+                c.clipPath(Path().apply { addOval(RectF(r.left - 1f, r.top - 1f, r.right + 1f, r.bottom + 1f), Path.Direction.CW) })
                 fill.color = color.main.toArgb()
-                c.drawRect(r.left, r.top, r.right, r.top + r.height() * lid, fill)
-                stroke(5f); c.drawLine(r.left, r.top + r.height() * lid, r.right, r.top + r.height() * lid, line)
+                c.drawRect(r.left - 1f, r.top - 1f, r.right + 1f, r.top + r.height() * lid, fill)
+                c.restore()
+                stroke(4f); c.drawLine(r.left + 1f, r.top + r.height() * lid, r.right - 1f, r.top + r.height() * lid, line)
             }
-            c.restore()
-            stroke(7f); c.drawOval(r, line)
         }
     }
 

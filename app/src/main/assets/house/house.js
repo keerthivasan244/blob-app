@@ -50,11 +50,13 @@
     function eyeAt(cx, cy) {
       if (!st.lookAt) return [cx, cy];
       var dx = st.lookAt.x - (blob.x + cx * k), dy = st.lookAt.y - (blob.y + cy * k);
-      var dd = Math.hypot(dx, dy) || 1, m = Math.min(6, dd / 14);
+      var dd = Math.hypot(dx, dy) || 1, m = Math.min(3.5, dd / 20);
       return [Math.round((cx + dx / dd * m) * 10) / 10, Math.round((cy + dy / dd * m * 1.2) * 10) / 10];
     }
     var l = eyeAt(78, 94), r = eyeAt(122, 94);
-    var eye = { lx: l[0], ly: l[1], rx: r[0], ry: r[1], lhx: l[0] - 2.6, lhy: l[1] - 3, rhx: r[0] - 2.6, rhy: r[1] - 3 };
+    // big, glossy eyes: a large sparkle up top and a little one below
+    var eye = { lx: l[0], ly: l[1], rx: r[0], ry: r[1], lhx: l[0] + 3.4, lhy: l[1] - 4.6, rhx: r[0] + 3.4, rhy: r[1] - 4.6,
+      lsx: l[0] - 3.6, lsy: l[1] + 5.4, rsx: r[0] - 3.6, rsy: r[1] + 5.4 };
 
     var cx = blob.x + 65, cy = blob.y + 62;
     var sparkles = [[-62, -40, 16, 0, '#FFD45E'], [54, -52, 13, 1, '#FFFFFF'], [66, 4, 18, 2, '#FFD45E'], [-70, 14, 12, 1, '#FF9EC4'], [-30, -70, 11, 2, '#FFFFFF'], [24, -78, 15, 0, '#FF9EC4'], [48, 40, 11, 1, '#FFFFFF']]
