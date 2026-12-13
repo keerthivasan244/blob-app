@@ -33,26 +33,37 @@ def desk():
     return "".join(o)
 
 def chair():
-    a0, a1, sb, sf, seat = -4, 34, 1.2, 1.32, 488
+    """The spare chair, pushed in at the desk with its back to us, as a chair at a desk stands.
+    Returns the whole chair, the seat centre (for Mochi) and the backrest alone (drawn again in
+    front of Mochi when he sits on it)."""
+    a0, a1, sb, sf, seat = -2, 34, 1.15, 1.26, 488
     o = []
-    o.append(poly([P(a0 - 2, 520, sb), P(a1 + 2, 520, sb), P(a1 + 3, 520, sf + 0.02), P(a0 - 3, 520, sf + 0.02)], '#3B2A6B', 'opacity="0.13"'))
-    # back legs and back posts (one piece), back rest frontal to us
+    o.append(poly([P(a0 - 2, 520, sb), P(a1 + 2, 520, sb), P(a1 + 3, 520, sf + 0.02), P(a0 - 3, 520, sf + 0.02)], '#3B2A6B', 'opacity="0.14"'))
+    # far legs, under the desk side of the seat
     for xw in (a0 + 3, a1 - 3):
-        b, t = P(xw, 520, sb), P(xw, 442, sb)
-        o.append(f'<rect x="{R(b[0]-3)}" y="{t[1]}" width="6" height="{R(b[1]-t[1])}" rx="2" fill="#5B4BD6"/>')
-    bl, br = P(a0, 446, sb), P(a1, 474, sb)
-    o.append(f'<rect x="{bl[0]}" y="{bl[1]}" width="{R(br[0]-bl[0])}" height="{R(br[1]-bl[1])}" rx="8" fill="#8E7CF0" stroke="#6A57DE" stroke-width="1.5"/>')
-    o.append(f'<path d="M{R(bl[0]+6)} {R(bl[1]+8)}H{R(br[0]-6)}" stroke="#A797F5" stroke-width="2" stroke-linecap="round"/>')
-    # seat top and its front edge
+        b_, t_ = P(xw, 520, sb), P(xw, seat + 6, sb)
+        o.append(f'<rect x="{R(b_[0]-2.5)}" y="{t_[1]}" width="5" height="{R(b_[1]-t_[1])}" rx="2" fill="#4A3BB8"/>')
+    # seat: top, then its front edge
     sq = [P(a0, seat, sb), P(a1, seat, sb), P(a1, seat, sf), P(a0, seat, sf)]
     o.append(poly(sq, '#8E7CF0', 'stroke="#6A57DE" stroke-width="1.5" stroke-linejoin="round"'))
-    fe = [P(a0, seat, sf), P(a1, seat, sf), P(a1, seat + 7, sf), P(a0, seat + 7, sf)]
+    fe = [P(a0, seat, sf), P(a1, seat, sf), P(a1, seat + 6, sf), P(a0, seat + 6, sf)]
     o.append(poly(fe, '#6A57DE'))
+    back = []
+    # near legs run up into the back posts
     for xw in (a0 + 3, a1 - 3):
-        b, t = P(xw, 520, sf), P(xw, seat + 7, sf)
-        o.append(f'<rect x="{R(b[0]-3.5)}" y="{t[1]}" width="7" height="{R(b[1]-t[1])}" rx="2" fill="#5B4BD6"/>')
+        b_, t_ = P(xw, 520, sf), P(xw, 440, sf)
+        back.append(f'<rect x="{R(b_[0]-3)}" y="{t_[1]}" width="6" height="{R(b_[1]-t_[1])}" rx="2.5" fill="#5B4BD6"/>')
+        back.append(f'<rect x="{R(b_[0]-2)}" y="{R(t_[1]+2)}" width="1.6" height="{R(b_[1]-t_[1]-4)}" rx="0.8" fill="#8E7CF0"/>')
+    # top rail and two slats, seen from behind
+    tl, br = P(a0 + 1, 440, sf), P(a1 - 1, 452, sf)
+    back.append(f'<rect x="{tl[0]}" y="{tl[1]}" width="{R(br[0]-tl[0])}" height="{R(br[1]-tl[1])}" rx="5" fill="#7A68E8" stroke="#5B4BD6" stroke-width="1.5"/>')
+    back.append(f'<path d="M{R(tl[0]+5)} {R(tl[1]+3.5)}H{R(br[0]-5)}" stroke="#A797F5" stroke-width="1.6" stroke-linecap="round"/>')
+    for xw in (a0 + 12, a1 - 12):
+        p_, q_ = P(xw, 452, sf), P(xw, seat - 2, sf)
+        back.append(f'<rect x="{R(p_[0]-2.5)}" y="{p_[1]}" width="5" height="{R(q_[1]-p_[1])}" rx="2" fill="#6A57DE"/>')
+    o.extend(back)
     seat_c = P((a0 + a1) / 2, seat, (sb + sf) / 2)
-    return "".join(o), seat_c
+    return "".join(o), seat_c, "".join(back)
 
 def pillow(TL, TR, BR, BL, k=6):
     mid = lambda a, b: ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)

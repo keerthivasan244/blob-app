@@ -12,9 +12,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- A little buzz when Mochi reacts to being rubbed on the home screen. -->
-    <uses-permission android:name="android.permission.VIBRATE" />
-
     <!-- Lets Blob say "well done" when a focus session ends. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -70,18 +67,6 @@
                 android:resource="@xml/blob_widget_info" />
         </receiver>
 
-        <service
-            android:name=".MochiWallpaperService"
-            android:exported="true"
-            android:label="@string/wallpaper_label"
-            android:permission="android.permission.BIND_WALLPAPER">
-            <intent-filter>
-                <action android:name="android.service.wallpaper.WallpaperService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.wallpaper"
-                android:resource="@xml/mochi_wallpaper" />
-        </service>
 
         <receiver
             android:name=".FocusDoneReceiver"

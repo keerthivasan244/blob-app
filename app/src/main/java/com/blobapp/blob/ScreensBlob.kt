@@ -1,11 +1,15 @@
 package com.blobapp.blob
 
-import android.app.WallpaperManager
-import android.content.ComponentName
 import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlin.math.PI
+import kotlin.math.min
+import kotlin.math.sin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +38,12 @@ import androidx.compose.ui.unit.sp
 
 // ---------------------------------------------------------------- Wardrobe
 
+private enum class Wardrobe(val label: String) { COLOUR("Colour"), HAT("Hat"), NAME("Name") }
+
+/**
+ * Dress up Mochi. Mochi stays in view at the top; pick what to change (colour, hat or name)
+ * and only those choices open underneath, so every change shows on him straight away.
+ */
 @Composable
 fun WardrobeScreen(store: BlobStore) {
     dataVersion()
@@ -41,98 +51,170 @@ fun WardrobeScreen(store: BlobStore) {
     val xp = store.xp()
     val color = store.color()
     val hat = store.hat()
-    var renaming by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf<Wardrobe?>(null) }
 
-    Page(title = "Dress up ${store.name()}", subtitle = "New colours and hats unlock as you level up") {
-        SceneBox(Modifier.fillMaxWidth().height(260.dp)) {
-            Blob(
-                Modifier.size(220.dp).align(Alignment.BottomCenter),
-                level = level,
-                mood = BlobMood.HAPPY,
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 10.dp)) {
+        Text("Dress up ${store.name()}", style = Type.Title)
+        Text("Tap ${store.name()} to say hi", style = Type.Body.copy(color = Palette.Muted))
+        Spacer(Modifier.height(12.dp))
+
+        SceneBox(Modifier.fillMaxWidth().height(230.dp)) {
+            MochiPreview(
+                Modifier.fillMaxSize().padding(top = 8.dp),
                 color = color,
                 hat = hat,
-                description = "${store.name()} wearing ${hat.label.lowercase()}",
+                description = "${store.name()}, wearing ${if (hat == BlobHat.NONE) "no hat" else hat.label.lowercase()}",
             )
             Pill("Level $level", Color.White, Palette.Plum, Modifier.align(Alignment.TopStart).padding(14.dp))
+            Pill("${BlobLevel.xpToReach(level + 1) - xp} XP to level ${level + 1}", Color.White, Palette.Muted, Modifier.align(Alignment.TopEnd).padding(14.dp))
         }
+        Spacer(Modifier.height(12.dp))
 
-        if (renaming) {
-            NameEditor(store.name(), onDone = { store.setName(it); renaming = false })
-        } else {
-            BlobCard(onClick = { renaming = true }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(store.name(), style = Type.Heading)
-                        Text("${BlobLevel.xpToReach(level + 1) - xp} XP to level ${level + 1}", style = Type.Small)
-                    }
-                    LineIcon(Icons.Pencil, Palette.Plum, 22.dp, "Rename")
-                }
-                Spacer(Modifier.height(10.dp))
-                ProgressBar(BlobLevel.progress(xp))
-            }
-        }
-
-        HomeScreenMochiCard()
-
-        Text("Colours", style = Type.Section)
-        BlobCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                BlobColors.forEach { c ->
-                    val locked = level < c.unlockLevel
-                    val on = c.id == color.id
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            Modifier
-                                .size(46.dp)
-                                .clip(CircleShape)
-                                .border(3.dp, if (on) Palette.Plum else Color.Transparent, CircleShape)
-                                .padding(5.dp)
-                                .clip(CircleShape)
-                                .background(Brush.radialGradient(listOf(c.light, c.main)))
-                                .clickable(enabled = !locked, role = Role.RadioButton, onClickLabel = c.name) { store.setColor(c.id) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (locked) LineIcon(Icons.Lock, Color.White, 18.dp, "Locked")
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            if (locked) "Lv ${c.unlockLevel}" else c.name,
-                            style = Type.Label.copy(fontSize = 11.sp, color = if (on) Palette.Plum else Palette.Muted),
-                        )
-                    }
+        // what to change: nothing is open until you pick
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Wardrobe.entries.forEach { w ->
+                val on = open == w
+                val shape = RoundedCornerShape(18.dp)
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .clip(shape)
+                        .background(if (on) Palette.Plum else Color.White)
+                        .border(2.dp, if (on) Palette.Plum else Palette.LilacLine, shape)
+                        .clickable(role = Role.Tab) { open = if (on) null else w },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(w.label, style = Type.BodyBold.copy(color = if (on) Color.White else Palette.Ink))
                 }
             }
         }
+        Spacer(Modifier.height(12.dp))
 
-        Text("Hats", style = Type.Section)
-        BlobHat.entries.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { h ->
-                    val locked = level < h.unlockLevel
-                    val on = h == hat
-                    Column(
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScrollCompat().padding(bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            when (open) {
+                null -> Text(
+                    "Pick Colour, Hat or Name to change how ${store.name()} looks. New colours and hats unlock as you level up.",
+                    style = Type.Small,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+                Wardrobe.COLOUR -> ColourChoices(level, color) { store.setColor(it) }
+                Wardrobe.HAT -> HatChoices(level, color, hat) { store.setHat(it) }
+                Wardrobe.NAME -> NameEditor(store.name(), onDone = { store.setName(it); open = null })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColourChoices(level: Int, color: BlobColor, onPick: (String) -> Unit) {
+    BlobCard {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            BlobColors.forEach { c ->
+                val locked = level < c.unlockLevel
+                val on = c.id == color.id
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
                         Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(if (on) Palette.Lilac else Color.White)
-                            .border(2.dp, if (on) Palette.Plum else Color.Transparent, RoundedCornerShape(20.dp))
-                            .clickable(enabled = !locked, role = Role.RadioButton) { store.setHat(h) }
-                            .padding(vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .border(3.dp, if (on) Palette.Plum else Color.Transparent, CircleShape)
+                            .padding(5.dp)
+                            .clip(CircleShape)
+                            .background(Brush.radialGradient(listOf(c.light, c.main)))
+                            .clickable(enabled = !locked, role = Role.RadioButton, onClickLabel = c.name) { onPick(c.id) },
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            StaticBlob(Modifier.size(64.dp), level = 3, mood = BlobMood.CALM, color = if (locked) BlobColors[2].copy(main = Palette.Periwinkle) else color, hat = h)
-                            if (locked) LineIcon(Icons.Lock, Palette.PlumDark, 20.dp, "Locked")
-                        }
-                        Text(h.label, style = Type.Label)
-                        Text(
-                            if (locked) "Level ${h.unlockLevel}" else if (on) "Wearing" else "Tap to wear",
-                            style = Type.Small.copy(fontSize = 11.sp),
-                        )
+                        if (locked) LineIcon(Icons.Lock, Color.White, 18.dp, "Locked")
                     }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        if (locked) "Lv ${c.unlockLevel}" else c.name,
+                        style = Type.Label.copy(fontSize = 12.sp, color = if (on) Palette.Plum else Palette.Muted),
+                    )
                 }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
+        }
+    }
+}
+
+@Composable
+private fun HatChoices(level: Int, color: BlobColor, hat: BlobHat, onPick: (BlobHat) -> Unit) {
+    BlobHat.entries.chunked(3).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            row.forEach { h ->
+                val locked = level < h.unlockLevel
+                val on = h == hat
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(if (on) Palette.Lilac else Color.White)
+                        .border(2.dp, if (on) Palette.Plum else Color.Transparent, RoundedCornerShape(20.dp))
+                        .clickable(enabled = !locked, role = Role.RadioButton) { onPick(h) }
+                        .padding(vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        MochiStill(Modifier.size(64.dp), if (locked) BlobColors[2].copy(main = Palette.Periwinkle) else color, h)
+                        if (locked) LineIcon(Icons.Lock, Palette.PlumDark, 20.dp, "Locked")
+                    }
+                    Text(h.label, style = Type.Label)
+                    Text(
+                        if (locked) "Level ${h.unlockLevel}" else if (on) "Wearing" else "Tap to wear",
+                        style = Type.Small.copy(fontSize = 12.sp),
+                    )
+                }
+            }
+            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+/** Mochi as in the house, gently bobbing. Tap him and he squeezes his eyes shut and sparkles. */
+@Composable
+fun MochiPreview(modifier: Modifier, color: BlobColor, hat: BlobHat, description: String) {
+    var reactSince by remember { mutableLongStateOf(0L) }
+    var now by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) {
+        while (true) withFrameMillis { now = it }
+    }
+    val reacting = reactSince != 0L && now - reactSince < 2400L
+    Canvas(
+        modifier
+            .semantics { contentDescription = description }
+            .clickable(onClickLabel = "Make him happy") { reactSince = now },
+    ) {
+        val box = min(size.width, size.height) * 0.92f
+        val bob = if (reacting) 0f else ((sin(now / 2600.0 * 2 * PI) * 0.5 - 0.5) * 7.0).toFloat()
+        drawIntoCanvas { c ->
+            val nc = c.nativeCanvas
+            nc.save()
+            nc.translate((size.width - box) / 2f, size.height - box + bob * box / 200f)
+            MochiArt.draw(
+                nc, box, color, hat,
+                face = if (reacting) MochiArt.Face.RUB else MochiArt.Face.HAPPY,
+                sparkleMillis = if (reacting) now - reactSince else null,
+                stretch = if (reacting) 1f + 0.05f * sin((now - reactSince) / 110.0).toFloat() * (1f - (now - reactSince) / 2400f) else 1f,
+            )
+            nc.restore()
+        }
+    }
+}
+
+/** A still Mochi, for the hat choices. */
+@Composable
+fun MochiStill(modifier: Modifier, color: BlobColor, hat: BlobHat) {
+    Canvas(modifier) {
+        val box = min(size.width, size.height)
+        drawIntoCanvas { c ->
+            c.nativeCanvas.save()
+            c.nativeCanvas.translate((size.width - box) / 2f, (size.height - box) / 2f)
+            MochiArt.draw(c.nativeCanvas, box, color, hat, shadow = false)
+            c.nativeCanvas.restore()
         }
     }
 }
@@ -252,50 +334,6 @@ fun FriendsScreen(store: BlobStore) {
                 textAlign = TextAlign.End,
                 modifier = Modifier.fillMaxWidth(),
             )
-        }
-    }
-}
-
-// ---------------------------------------------------------------- Mochi on the home screen
-
-/** Sets Mochi as a live wallpaper: just Mochi on your own photo, rub-able, eyes that follow you. */
-@Composable
-private fun HomeScreenMochiCard() {
-    val context = LocalContext.current
-    dataVersion()
-    val hasPhoto = MochiWallpaper.photoFile(context).exists()
-    val active = MochiWallpaper.isActive(context)
-    var failed by remember { mutableStateOf(false) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            failed = !MochiWallpaper.savePhoto(context, uri)
-            BlobState.bump()
-        }
-    }
-    BlobCard(color = Palette.PeachTint) {
-        Text("Mochi on your home screen", style = Type.BodyBold)
-        Text(
-            if (active) "Mochi is on your home screen. Rub him, or press and hold anywhere empty and his eyes follow your finger."
-            else "Just Mochi, standing on your own photo. Rub him for a moment, or press and hold anywhere empty and his eyes follow your finger.",
-            style = Type.Small,
-        )
-        if (failed) Text("That photo couldn't be opened. Try another one.", style = Type.Small.copy(color = Palette.Rose))
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SoftButton(if (hasPhoto) "Change photo" else "Pick a photo", Modifier.weight(1f)) {
-                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            }
-            SoftButton(if (active) "Set again" else "Put Mochi there", Modifier.weight(1f)) {
-                val component = ComponentName(context, MochiWallpaperService::class.java)
-                val direct = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                    .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component)
-                runCatching { context.startActivity(direct) }
-                    .onFailure { runCatching { context.startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) } }
-            }
-        }
-        if (!hasPhoto) {
-            Spacer(Modifier.height(6.dp))
-            Text("No photo yet: Mochi stands on a soft lilac background until you pick one.", style = Type.Small.copy(fontSize = 12.sp))
         }
     }
 }
