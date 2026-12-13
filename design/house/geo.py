@@ -37,48 +37,69 @@ def _door(fill):
         o.append(f'<polygon points="{pts(q)}" fill="#FFFFFF" stroke="#DCD2F7" stroke-width="1"/>')
     return op, o
 
+RISE, XS = 26, [-66, -82, -98, -115]   # ground-floor flight: height of each step, and where each step's front edge is
+TOPS = [520 - RISE * (k + 1) for k in range(7)]
+SR = SB - 0.025                         # the railing's line, just inside the open side of the flight
+
+def _rail_h(xw):
+    """Height of the handrail above a point of the flight: 72 above the step nosings, parallel to the pitch."""
+    return (TOPS[0] - 72) - (XS[0] - xw) * (RISE / 16.0)
+
 def stairs_up():
     """Ground floor: three steps rise to the left through a doorway in the left wall; the rest of the
-    flight is out of sight behind it."""
-    rise = 30
-    xs = [-66, -82, -98, -115]          # front edge of each step in the room, then the wall
-    tops = [520 - rise * (k + 1) for k in range(6)]
+    flight carries on up behind the wall. Every step is a box: a white riser facing the room, a wooden
+    tread on top, and the open side of the flight closed by a white stringer with a wooden cap."""
     op, o = _door('url(#stairwell)')
-    # the flight carrying on up beyond the doorway, seen through it
+    # the flight beyond the doorway, seen through it (darker: it is in the stairwell's shade)
     o.append(f'<clipPath id="doorClip"><polygon points="{pts(op)}"/></clipPath><g clip-path="url(#doorClip)">')
-    for k in range(5, 2, -1):
+    for k in range(6, 2, -1):
         x0, x1 = -115 - (k - 3) * 16, -115 - (k - 2) * 16
-        tr = [P(x0, tops[k], SA), P(x1, tops[k], SA), P(x1, tops[k], SB), P(x0, tops[k], SB)]
-        ri = [P(x0, tops[k - 1], SA), P(x0, tops[k], SA), P(x0, tops[k], SB), P(x0, tops[k - 1], SB)]
-        o.append(f'<polygon points="{pts(ri)}" fill="#EDE6FF" stroke="#C9BCF0"/><polygon points="{pts(tr)}" fill="#C98A5E" stroke="#A86A43"/>')
+        ri = [P(x0, TOPS[k - 1], SA), P(x0, TOPS[k], SA), P(x0, TOPS[k], SB), P(x0, TOPS[k - 1], SB)]
+        tr = [P(x0, TOPS[k], SA), P(x1, TOPS[k], SA), P(x1, TOPS[k], SB), P(x0, TOPS[k], SB)]
+        o.append(f'<polygon points="{pts(ri)}" fill="#DCD2F7"/><polygon points="{pts(tr)}" fill="#B98058"/>')
     o.append('</g>')
-    o.append(f'<polygon points="{pts([P(xs[0] + 4, 520, SA), P(-115, 520, SA), P(-115, 520, SB + 0.05), P(xs[0] + 6, 520, SB + 0.05)])}" fill="#3B2A6B" opacity="0.12"/>')
-    # the three steps in the room, highest first so the lower ones sit in front
+    o.append(f'<polygon points="{pts([P(XS[0] + 3, 520, SA), P(-115, 520, SA), P(-115, 520, SB + 0.06), P(XS[0] + 5, 520, SB + 0.06)])}" fill="#3B2A6B" opacity="0.12"/>')
+    # the steps in the room, top step first; each tread covers only its own step
     for k in (2, 1, 0):
-        base = 520 if k == 0 else tops[k - 1]
-        tr = [P(xs[k], tops[k], SA), P(-115, tops[k], SA), P(-115, tops[k], SB), P(xs[k], tops[k], SB)]
-        ri = [P(xs[k], base, SA), P(xs[k], tops[k], SA), P(xs[k], tops[k], SB), P(xs[k], base, SB)]
-        o.append(f'<polygon points="{pts(ri)}" fill="#F7F2FF" stroke="#D9CCF7" stroke-width="1"/>')
-        o.append(f'<polygon points="{pts(tr)}" fill="url(#woodTop)" stroke="#A86A43" stroke-width="1"/>')
-        a, b = P(xs[k], tops[k], SA), P(xs[k], tops[k], SB)
-        o.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#A86A43" stroke-width="2.5" stroke-linecap="round"/>')
-    # the open side of the flight, facing us
-    prof = [P(xs[0], 520, SB), P(xs[0], tops[0], SB), P(xs[1], tops[0], SB), P(xs[1], tops[1], SB),
-            P(xs[2], tops[1], SB), P(xs[2], tops[2], SB), P(-115, tops[2], SB), P(-115, 520, SB)]
-    o.append(f'<polygon points="{pts(prof)}" fill="url(#stairSide)" stroke="#9E7AD8" stroke-width="1.5" stroke-linejoin="round"/>')
-    # banister: newel post at the bottom step, balusters, and the rail rising into the doorway
-    sR = SB - 0.02
-    rail = lambda xw: P(xw, (tops[0] - 74) - (-66 - xw) * (rise / 16.0), sR)
-    for k in range(3):
-        xm = (xs[k] + xs[k + 1]) / 2
-        f, t = P(xm, tops[k], sR), rail(xm)
-        o.append(f'<path d="M{f[0]} {f[1]}L{t[0]} {t[1]}" stroke="#FFFFFF" stroke-width="3"/>')
-    pb, pt = P(xs[0] + 3, 520, sR), P(xs[0] + 3, tops[0] - 84, sR)
-    o.append(f'<rect x="{round(pb[0]-6,1)}" y="{pt[1]}" width="12" height="{round(pb[1]-pt[1],1)}" rx="3" fill="#A86A43"/><rect x="{round(pb[0]-8,1)}" y="{round(pt[1]-8,1)}" width="16" height="10" rx="4" fill="#8A5634"/>')
-    r0, r1 = (pt[0], pt[1] + 6), rail(-114)
-    o.append(f'<path d="M{r0[0]} {r0[1]}L{r1[0]} {r1[1]}" stroke="#8A5634" stroke-width="6" stroke-linecap="round"/>'
-             f'<path d="M{r0[0]} {r0[1] - 1.5}L{r1[0]} {r1[1] - 1.5}" stroke="#B9804A" stroke-width="2" stroke-linecap="round"/>')
+        base = 520 if k == 0 else TOPS[k - 1]
+        ri = [P(XS[k], base, SA), P(XS[k], TOPS[k], SA), P(XS[k], TOPS[k], SB), P(XS[k], base, SB)]
+        tr = [P(XS[k], TOPS[k], SA), P(XS[k + 1], TOPS[k], SA), P(XS[k + 1], TOPS[k], SB), P(XS[k], TOPS[k], SB)]
+        o.append(f'<polygon points="{pts(ri)}" fill="#FBF8FF" stroke="#DCD2F7" stroke-width="1" stroke-linejoin="round"/>')
+        o.append(f'<polygon points="{pts(tr)}" fill="url(#woodTop)" stroke="#A86A43" stroke-width="1" stroke-linejoin="round"/>')
+        a, b = P(XS[k], TOPS[k], SA), P(XS[k], TOPS[k], SB)
+        o.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#8A5634" stroke-width="2.2" stroke-linecap="round"/>')
+    # the stringer: the open side of the flight, white, with a wooden cap following the steps
+    saw = [P(XS[0], 520, SB), P(XS[0], TOPS[0], SB), P(XS[1], TOPS[0], SB), P(XS[1], TOPS[1], SB),
+           P(XS[2], TOPS[1], SB), P(XS[2], TOPS[2], SB), P(-115, TOPS[2], SB)]
+    o.append(f'<polygon points="{pts(saw + [P(-115, 520, SB)])}" fill="#F4EEFF"/>')
+    o.append(f'<polyline points="{pts(saw)}" fill="none" stroke="#A86A43" stroke-width="2.4" stroke-linejoin="miter"/>')
+    o.append(f'<path d="M{P(XS[0], 520, SB)[0]} {P(XS[0], 520, SB)[1]}L{P(-115, 520, SB)[0]} {P(-115, 520, SB)[1]}" stroke="#DCD2F7" stroke-width="2"/>')
     return "\n".join(o), ''
+
+def stairs_front():
+    """The parts of the ground-floor staircase nearer to us than someone climbing it: the newel post,
+    the balusters and the handrail, and the doorway's near jamb. Drawn again over Mochi while he is
+    on the stairs, so he climbs behind the railing."""
+    o = []
+    # near jamb of the doorway
+    q = [P(-115, DOOR, SB), P(-115, DOOR, SB + 0.04), P(-115, 520, SB + 0.04), P(-115, 520, SB)]
+    o.append(f'<polygon points="{pts(q)}" fill="#FFFFFF" stroke="#DCD2F7" stroke-width="1"/>')
+    # balusters: two on each step
+    for k in range(3):
+        for f in (0.3, 0.75):
+            xw = XS[k] + (XS[k + 1] - XS[k]) * f
+            a, b = P(xw, TOPS[k], SR), P(xw, _rail_h(xw), SR)
+            o.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>'
+                     f'<path d="M{round(a[0]+1.2,1)} {a[1]}L{round(b[0]+1.2,1)} {b[1]}" stroke="#D9CCF7" stroke-width="1"/>')
+    # newel post on the bottom step's corner, then the handrail up into the doorway
+    pb, pt_ = P(XS[0] + 2, 520, SR), P(XS[0] + 2, TOPS[0] - 82, SR)
+    o.append(f'<rect x="{round(pb[0]-6,1)}" y="{pt_[1]}" width="12" height="{round(pb[1]-pt_[1],1)}" rx="3" fill="#A86A43"/>'
+             f'<rect x="{round(pb[0]-6,1)}" y="{pt_[1]}" width="4" height="{round(pb[1]-pt_[1],1)}" rx="2" fill="#FFFFFF" opacity="0.18"/>'
+             f'<rect x="{round(pb[0]-8,1)}" y="{round(pt_[1]-8,1)}" width="16" height="10" rx="4" fill="#8A5634"/>')
+    r0, r1 = P(XS[0] + 2, _rail_h(XS[0] + 2), SR), P(-115, _rail_h(-115), SR)
+    o.append(f'<path d="M{r0[0]} {r0[1]}L{r1[0]} {r1[1]}" stroke="#8A5634" stroke-width="6" stroke-linecap="round"/>'
+             f'<path d="M{r0[0]} {round(r0[1]-1.6,1)}L{r1[0]} {round(r1[1]-1.6,1)}" stroke="#C48A58" stroke-width="2" stroke-linecap="round"/>')
+    return "\n".join(o)
 
 def stairs_down():
     """First floor: the same doorway in the left wall, where the stairs arrive from below."""

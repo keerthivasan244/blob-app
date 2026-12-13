@@ -188,6 +188,13 @@
     e.sh.setAttribute('transform', 'translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + ks.toFixed(3) + ') translate(' + (-F.x) + ' ' + (-F.y) + ')');
     e.run.style.opacity = e.sh.style.opacity = op >= 1 ? '' : op.toFixed(2);
   }
+  // While Mochi is on the ground-floor stairs, the railing is drawn again in front of him, and
+  // once he passes the wall he is only seen through the doorway.
+  function onStairs(on) {
+    var f = document.getElementById('stairFront'), e = els();
+    if (f) f.style.display = on ? '' : 'none';
+    if (e.run) { if (on) e.run.setAttribute('clip-path', 'url(#mochiStairClip)'); else e.run.removeAttribute('clip-path'); }
+  }
   function unpose() {
     var e = els();
     if (!e.run) return;
@@ -227,8 +234,8 @@
   function P(xw, h, s) { return { x: 195 + xw * s, y: 330 + (h - 330) * s }; }
   function pt(p, k, op, step) { return { x: p.x, y: p.y, k: k, op: op, step: step }; }
   function groundStairs(op) {
-    return [pt(P(-56, 520, 1.46), 0.92, 1), pt(P(-74, 490, 1.46), 0.9, 1, 1), pt(P(-90, 460, 1.46), 0.88, 1, 1),
-            pt(P(-106, 430, 1.46), 0.86, 1, 1), pt(P(-126, 400, 1.46), 0.84, op, 1)];
+    return [pt(P(-54, 520, 1.44), 0.92, 1), pt(P(-74, 494, 1.44), 0.9, 1, 1), pt(P(-90, 468, 1.44), 0.88, 1, 1),
+            pt(P(-106, 442, 1.44), 0.86, 1, 1), pt(P(-128, 416, 1.44), 0.84, op, 1)];
   }
   function spotPt(f, op) { var F = feetOf(f); return pt(F, 1, op); }
   var upDoor = function (op) { return pt(P(-112, 520, 1.5), 0.8, op); };
@@ -244,12 +251,15 @@
     // steps going down are hops too
     if (to === 'g') inn.forEach(function (p, i) { p.step = i > 0 && i < 5 ? 1 : 0; });
     if (from === 'f') out[1].step = 0;
+    if (from === 'g') onStairs(true);
     play(hops(out), function () {
+      onStairs(false);
       move(to);
       var s0 = inn[0];
       pose(s0.x, s0.y, 0, s0.k, 1, 1, 0, 0);
+      if (to === 'g') onStairs(true);
       later('arrive', 760, function () {
-        play(hops(inn), function () { unpose(); motion.busy = false; });
+        play(hops(inn), function () { onStairs(false); unpose(); motion.busy = false; });
       });
     });
   }
@@ -447,6 +457,26 @@
 
   function init() {
     scan();
+    // Each hot spot takes only taps on its own object: its outline (in house units, data-clip)
+    // clips the button, so a tap just beside it, or on a neighbouring thing, does nothing.
+    document.querySelectorAll('[data-clip]').forEach(function (el) {
+      var spec = el.getAttribute('data-clip').split(':'), pts;
+      if (spec[0] === 'ellipse') {
+        var v = spec[1].split(',').map(Number);
+        pts = [[v[0] - v[2], v[1] - v[3]], [v[0] + v[2], v[1] + v[3]]];
+      } else {
+        pts = spec[1].trim().split(/\s+/).map(function (pt) { return pt.split(',').map(Number); });
+      }
+      // the button is exactly the outline's box, and the outline clips it
+      var xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
+      var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
+      el.style.left = x0 + 'px'; el.style.top = y0 + 'px';
+      el.style.width = (Math.max.apply(null, xs) - x0) + 'px'; el.style.height = (Math.max.apply(null, ys) - y0) + 'px';
+      el.style.borderRadius = '0';
+      el.style.clipPath = spec[0] === 'ellipse'
+        ? 'ellipse(' + v[2] + 'px ' + v[3] + 'px at ' + (v[0] - x0) + 'px ' + (v[1] - y0) + 'px)'
+        : 'polygon(' + pts.map(function (q) { return (q[0] - x0) + 'px ' + (q[1] - y0) + 'px'; }).join(',') + ')';
+    });
     document.querySelectorAll('[data-tap]').forEach(function (el) {
       el.addEventListener('click', function () { tap(el.getAttribute('data-tap')); });
     });

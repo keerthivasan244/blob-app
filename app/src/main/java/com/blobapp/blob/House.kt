@@ -61,7 +61,7 @@ sealed interface HouseAction {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HouseScreen(store: BlobStore, onAction: (HouseAction) -> Unit) {
+fun HouseScreen(store: BlobStore, visible: Boolean = true, onAction: (HouseAction) -> Unit) {
     val context = LocalContext.current
     val v = dataVersion()
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -76,10 +76,20 @@ fun HouseScreen(store: BlobStore, onAction: (HouseAction) -> Unit) {
         }
     }
 
-    // Coming back to the house closes the locker again.
     val owner = LocalLifecycleOwner.current
+    // A page over the house pauses it; coming back resumes it where it was (and closes the locker).
+    LaunchedEffect(visible, web) {
+        val w = web ?: return@LaunchedEffect
+        if (visible) {
+            w.onResume()
+            w.evaluateJavascript("window.house&&house.resume()", null)
+        } else {
+            w.onPause()
+        }
+    }
+    val shown by rememberUpdatedState(visible)
     DisposableEffect(owner, web) {
-        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) web?.evaluateJavascript("window.house&&house.resume()", null) }
+        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME && shown) web?.evaluateJavascript("window.house&&house.resume()", null) }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }

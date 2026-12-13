@@ -230,14 +230,14 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
     </svg>
 
     <div onPointerDown="{{look.down}}" onPointerMove="{{look.move}}" onPointerUp="{{look.up}}" onPointerCancel="{{look.up}}" style="position:absolute;inset:0;touch-action:none"></div>
-    <button type="button" class="hot" onClick="{{goUp}}" aria-label="Stairs: go upstairs" style="left:0;top:296px;width:112px;height:352px"></button>
-    <button type="button" class="hot" onClick="{{open.window}}" aria-label="Window: weather" style="left:142px;top:144px;width:112px;height:152px"></button>
-    <button type="button" class="hot" onClick="{{open.jar}}" aria-label="Firefly jar: today's numbers" style="left:262px;top:198px;width:50px;height:78px"></button>
-    <button type="button" class="hot" onClick="{{open.mailbox}}" aria-label="Mailbox: friends" style="left:166px;top:302px;width:64px;height:60px"></button>
-    <button type="button" class="hot" onClick="{{open.desk}}" aria-label="Desk: focus" style="left:120px;top:382px;width:130px;height:160px"></button>
-    <button type="button" class="hot" onClick="{{open.piggy}}" aria-label="Piggy bank: shop" style="left:252px;top:392px;width:64px;height:82px"></button>
-    <button type="button" class="hot" onClick="{{open.fridge}}" aria-label="Fridge: tasks" style="left:330px;top:280px;width:58px;height:360px"></button>
-    <sc-if value="{{onFloor}}" hint-placeholder-val="{{ true }}"><button type="button" class="hot" onClick="{{blobTap}}" onPointerDown="{{rub.down}}" onPointerMove="{{rub.move}}" onPointerUp="{{rub.up}}" onPointerCancel="{{rub.up}}" aria-label="Mochi: tap and he jumps, or rub gently" style="left:166px;top:544px;width:100px;height:100px;touch-action:none"></button></sc-if>
+    <button type="button" class="hot" onClick="{{goUp}}" aria-label="Stairs: go upstairs" data-clip="poly:0,214 46,240 46,438 100,460 106,470 106,670 0,670" style="left:0;top:296px;width:112px;height:352px"></button>
+    <button type="button" class="hot" onClick="{{open.window}}" aria-label="Window: weather" data-clip="poly:124,124 282,124 274,324 126,324" style="left:142px;top:144px;width:112px;height:152px"></button>
+    <button type="button" class="hot" onClick="{{open.jar}}" aria-label="Firefly jar: today's numbers" data-clip="poly:272,208 314,208 314,258 272,258" style="left:262px;top:198px;width:50px;height:78px"></button>
+    <button type="button" class="hot" onClick="{{open.mailbox}}" aria-label="Mailbox: friends" data-clip="poly:172,304 232,304 232,360 172,360" style="left:166px;top:302px;width:64px;height:60px"></button>
+    <button type="button" class="hot" onClick="{{open.desk}}" aria-label="Desk: focus" data-clip="poly:120,400 188,400 188,440 220,440 220,426 246,426 246,464 330,464 330,578 116,578 116,464 120,464" style="left:120px;top:382px;width:130px;height:160px"></button>
+    <button type="button" class="hot" onClick="{{open.piggy}}" aria-label="Piggy bank: shop" data-clip="ellipse:281,449,24,26" style="left:252px;top:392px;width:64px;height:82px"></button>
+    <button type="button" class="hot" onClick="{{open.fridge}}" aria-label="Fridge: tasks" data-clip="poly:338,288 390,262 390,622 338,622" style="left:330px;top:280px;width:58px;height:360px"></button>
+    <sc-if value="{{onFloor}}" hint-placeholder-val="{{ true }}"><button type="button" class="hot" onClick="{{blobTap}}" onPointerDown="{{rub.down}}" onPointerMove="{{rub.move}}" onPointerUp="{{rub.up}}" onPointerCancel="{{rub.up}}" aria-label="Mochi: tap and he jumps, or rub gently" data-clip="ellipse:217,617,56,53" style="left:160px;top:563px;width:114px;height:108px;touch-action:none"></button></sc-if>
   </div>
   </sc-if>
 
@@ -305,11 +305,11 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
     </svg>
 
     <div onPointerDown="{{look.down}}" onPointerMove="{{look.move}}" onPointerUp="{{look.up}}" onPointerCancel="{{look.up}}" style="position:absolute;inset:0;touch-action:none"></div>
-    <button type="button" class="hot" onClick="{{goDown}}" aria-label="Stairs: go downstairs" style="left:0;top:236px;width:56px;height:420px"></button>
-    <button type="button" class="hot" onClick="{{unlockLocker}}" aria-label="App locker: guarded apps" style="left:84px;top:242px;width:66px;height:272px"></button>
-    <button type="button" class="hot" onClick="{{open.bed}}" aria-label="Bed: weekly dream" style="left:154px;top:332px;width:166px;height:270px"></button>
-    <button type="button" class="hot" onClick="{{open.wardrobe}}" aria-label="Wardrobe: dress up" style="left:326px;top:146px;width:62px;height:500px"></button>
-    <button type="button" class="hot" onClick="{{blobTap}}" onPointerDown="{{rub.down}}" onPointerMove="{{rub.move}}" onPointerUp="{{rub.up}}" onPointerCancel="{{rub.up}}" aria-label="Mochi: tap and he jumps, or rub gently" style="left:166px;top:614px;width:96px;height:96px;touch-action:none"></button>
+    <button type="button" class="hot" onClick="{{goDown}}" aria-label="Stairs: go downstairs" data-clip="poly:0,228 48,246 48,614 0,626" style="left:0;top:236px;width:56px;height:420px"></button>
+    <button type="button" class="hot" onClick="{{unlockLocker}}" aria-label="App locker: guarded apps" data-clip="poly:76,238 150,238 150,534 76,534" style="left:84px;top:242px;width:66px;height:272px"></button>
+    <button type="button" class="hot" onClick="{{open.bed}}" aria-label="Bed: weekly dream" data-clip="poly:158,402 180,378 221,364 262,378 284,402 284,488 332,488 332,632 324,670 148,670 142,632 142,500 158,488" style="left:154px;top:332px;width:166px;height:270px"></button>
+    <button type="button" class="hot" onClick="{{open.wardrobe}}" aria-label="Wardrobe: dress up" data-clip="poly:334,190 390,146 390,692 334,672" style="left:326px;top:146px;width:62px;height:500px"></button>
+    <button type="button" class="hot" onClick="{{blobTap}}" onPointerDown="{{rub.down}}" onPointerMove="{{rub.move}}" onPointerUp="{{rub.up}}" onPointerCancel="{{rub.up}}" aria-label="Mochi: tap and he jumps, or rub gently" data-clip="ellipse:217,681,56,53" style="left:160px;top:627px;width:114px;height:108px;touch-action:none"></button>
   </div>
   </sc-if>
 
@@ -348,6 +348,8 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <sc-if value="{{petted}}" hint-placeholder-val="{{ false }}"><svg x="{{blob.hx}}" y="{{blob.hy}}" width="26" height="26" viewBox="0 0 24 24"><path d="M12 7c-3-6-12-3-8 4l8 8 8-8c4-7-5-10-8-4z" fill="#F06FA8"/></svg></sc-if>
       </g>
     </sc-if>
+    <clipPath id="mochiStairClip"><polygon points="47.8,-200 420,-200 420,900 -20,900 -20,662.5 47.8,573.2"/><polygon points="47.8,253.2 6.4,231.6 6.4,641.6 47.8,573.2"/></clipPath>
+    <g id="stairFront" style="display:none">@@STAIR_FRONT@@</g>
   </svg>
 
   <sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><div class="roomFlash" style="position:absolute;inset:0;background:#EEF0FF;pointer-events:none"></div></sc-if>

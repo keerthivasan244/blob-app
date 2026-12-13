@@ -25,6 +25,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -138,7 +141,21 @@ private fun ColourChoices(level: Int, color: BlobColor, onPick: (String) -> Unit
                             .border(3.dp, if (on) Palette.Plum else Color.Transparent, CircleShape)
                             .padding(5.dp)
                             .clip(CircleShape)
-                            .background(Brush.radialGradient(listOf(c.light, c.main)))
+                            // shaded exactly like his body, so the swatch is the colour he will be
+                            .drawBehind {
+                                drawCircle(
+                                    Brush.radialGradient(
+                                        listOf(c.light, c.main),
+                                        center = Offset(size.width * 0.35f, size.height * 0.30f),
+                                        radius = size.minDimension * 0.8f,
+                                    ),
+                                )
+                                drawOval(
+                                    Color.White.copy(alpha = 0.5f),
+                                    topLeft = Offset(size.width * 0.56f, size.height * 0.2f),
+                                    size = Size(size.width * 0.22f, size.height * 0.12f),
+                                )
+                            }
                             .clickable(enabled = !locked, role = Role.RadioButton, onClickLabel = c.name) { onPick(c.id) },
                         contentAlignment = Alignment.Center,
                     ) {

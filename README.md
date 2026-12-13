@@ -23,8 +23,11 @@ Walk away and stay away, and Blob grows.
   | Stairs (first steps, on the left) | Upstairs | | |
 
   Everything else (clock, hourglass, candle, plants, calendar, egg, toolbox) is just there to look
-  at. Every page has a "House" link at the top, and the back gesture also returns to the house.
-  Tap the stairs and Mochi hops across the floor and up the steps into the doorway; the house moves
+  at. Only a tap on the thing itself opens it: each one follows its own outline, so a tap just
+  beside it, or on its neighbour, does nothing. Pages slide in over the house, which stays loaded
+  underneath, so going back is instant. Every page has a "House" link at the top, and the back
+  gesture also returns to the house.
+  Tap the stairs and Mochi hops across the floor and up the steps, behind the railing, into the doorway; the house moves
   to the other floor and he runs in to his spot (and the same on the way down). Tap him and he
   jumps for joy. Rub him and his soft body leans a little after your finger, then wobbles back;
   keep rubbing and he squeezes his eyes shut, blushes and sparkles. Press and hold

@@ -6,6 +6,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -134,20 +144,42 @@ private fun BlobApp(requestedTab: MutableState<Tab?>) {
         if (sub == SubScreen.PICKER) sub = SubScreen.GUARD else home()
     }
 
-    if (inHouse) {
-        HouseScreen(store) { action ->
+    // The house stays alive underneath at all times, so coming back to it is instant: no reload,
+    // no flash. Pages slide in over it and slide away again.
+    Box(Modifier.fillMaxSize()) {
+        HouseScreen(store, visible = inHouse) { action ->
             when (action) {
                 is HouseAction.GoTab -> { tab = action.tab; sub = SubScreen.NONE }
                 is HouseAction.Open -> sub = action.sub
             }
         }
-        return
+        AnimatedContent(
+            targetState = if (inHouse) null else Pair(tab, sub),
+            transitionSpec = {
+                val opening = initialState == null || (targetState?.second == SubScreen.PICKER)
+                val closing = targetState == null || (initialState?.second == SubScreen.PICKER && targetState?.second == SubScreen.GUARD)
+                when {
+                    opening -> (slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 5 } + fadeIn(tween(220))) togetherWith fadeOut(tween(180))
+                    closing -> fadeIn(tween(200)) togetherWith (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 5 } + fadeOut(tween(220)))
+                    else -> fadeIn(tween(200)) togetherWith fadeOut(tween(200))
+                }
+            },
+            label = "page",
+        ) { page ->
+            if (page != null) PageFrame(page.first, page.second, store, home = home, onSub = { sub = it })
+        }
     }
+}
 
+/** A page shown over the house, with the way back to it at the top. */
+@Composable
+private fun PageFrame(tab: Tab, sub: SubScreen, store: BlobStore, home: () -> Unit, onSub: (SubScreen) -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
             .background(Palette.Lavender)
+            // the house underneath never sees touches meant for the page
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Final).changes.forEach { it.consume() } } }
             .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -159,8 +191,8 @@ private fun BlobApp(requestedTab: MutableState<Tab?>) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (sub) {
                     SubScreen.DREAM -> DreamScreen(store)
-                    SubScreen.GUARD -> GuardScreen(store, onAddApps = { sub = SubScreen.PICKER })
-                    SubScreen.PICKER -> AppPickerScreen(store, onDone = { sub = SubScreen.GUARD })
+                    SubScreen.GUARD -> GuardScreen(store, onAddApps = { onSub(SubScreen.PICKER) })
+                    SubScreen.PICKER -> AppPickerScreen(store, onDone = { onSub(SubScreen.GUARD) })
                     SubScreen.STATS -> TodayScreen(store)
                     SubScreen.NONE -> when (tab) {
                         Tab.TODAY -> Unit

@@ -60,23 +60,30 @@ object MochiArt {
             setValues(floatArrayOf(sx, -lean / 144f, 100f - sx * 100f + lean / 144f * 178f, 0f, sy, 178f - sy * 178f, 0f, 0f, 1f))
         })
 
-        val body = RadialGradient(70f, 60f, 160f, color.light.toArgb(), color.main.toArgb(), Shader.TileMode.CLAMP)
-        fun blob(draw: () -> Unit) { fill.shader = body; draw(); fill.shader = null }
+        // The same shading as the house's SVG: each part gets its own soft gradient, lightest a third of
+        // the way in from its top-left and reaching the full colour at its edge, so the colour you pick
+        // reads the same here, in the house, in the widget and on the swatches.
+        fun shade(r: RectF) = RadialGradient(
+            r.left + r.width() * 0.35f, r.top + r.height() * 0.30f, 0.8f * (r.width() + r.height()) / 2f,
+            color.light.toArgb(), color.main.toArgb(), Shader.TileMode.CLAMP,
+        )
+        fun part(r: RectF, draw: () -> Unit) { fill.shader = shade(r); draw(); fill.shader = null }
 
         for (cx in floatArrayOf(72f, 128f)) {
             val r = RectF(cx - 17f, 168f, cx + 17f, 184f)
-            blob { c.drawOval(r, fill) }; c.drawOval(r, edge)
+            part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
         }
         for ((cx, rot) in listOf(30f to -30f, 170f to 30f)) {
             c.save(); c.rotate(rot, cx, 132f)
             val r = RectF(cx - 12f, 124f, cx + 12f, 140f)
-            blob { c.drawOval(r, fill) }; c.drawOval(r, edge)
+            part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
             c.restore()
         }
-        blob { c.drawPath(SPROUT, fill) }
+        part(BODY_BOX) { c.drawPath(SPROUT, fill) }
         c.drawPath(SPROUT, edge)
-        c.save(); c.rotate(-25f, 72f, 62f)
-        fill.color = Color.argb(166, 255, 255, 255); c.drawOval(RectF(57f, 54f, 87f, 70f), fill)
+        // the soft shine, as in the house
+        c.save(); c.rotate(25f, 128f, 62f)
+        fill.color = Color.argb(128, 255, 255, 255); c.drawOval(RectF(113f, 54f, 143f, 70f), fill)
         c.restore()
 
         drawHat(c, hat)
@@ -245,6 +252,7 @@ object MochiArt {
     private val PLUM = Color.parseColor("#5B4BD6")
 
     private fun p(d: String): Path = PathParser.createPathFromPathData(d)
+    private val BODY_BOX = RectF(26f, 34f, 174f, 178f)
     private val SPROUT = p("M100 34C136 34 156 60 158 92C160 116 176 130 174 152C172 172 146 178 100 178C54 178 28 172 26 152C24 130 40 116 42 92C44 60 64 34 100 34Z")
     private val HAPPY_EYES = p("M66 100Q78 82 90 100M110 100Q122 82 134 100")
     private val SLEEPY_EYES = p("M66 96Q78 106 90 96M110 96Q122 106 134 96")
