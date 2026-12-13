@@ -136,6 +136,8 @@ private data class HomeData(
     val resistedToday: Int,
     val pending: List<BlobStore.PendingReward>,
     val colorIndex: Int,
+    val status: BlobStore.WatcherStatus,
+    val lastSeenLabel: String?,
 )
 
 private fun loadHome(context: Context, store: BlobStore): HomeData {
@@ -152,7 +154,20 @@ private fun loadHome(context: Context, store: BlobStore): HomeData {
         resistedToday = store.resistedToday(),
         pending = store.pendingRewards(),
         colorIndex = store.colorIndex(),
+        status = store.watcherStatus(),
+        lastSeenLabel = store.watcherStatus().lastSeenPkg?.let { PhoneAccess.appLabel(context, it) },
     )
+}
+
+private fun ago(millis: Long): String {
+    if (millis == 0L) return "never"
+    val minutes = (System.currentTimeMillis() - millis) / 60_000L
+    return when {
+        minutes < 1 -> "just now"
+        minutes < 60 -> "$minutes min ago"
+        minutes < 24 * 60 -> "${minutes / 60} h ago"
+        else -> "${minutes / (24 * 60)} days ago"
+    }
 }
 
 @Composable
@@ -222,6 +237,11 @@ private fun HomeScreen(onChooseApps: () -> Unit) {
             Spacer(Modifier.height(16.dp))
         }
 
+        if (data.watcherOn) {
+            WatcherStatusCard(data)
+            Spacer(Modifier.height(16.dp))
+        }
+
         BlobCard {
             Text("Today", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
             Spacer(Modifier.height(6.dp))
@@ -263,6 +283,35 @@ private fun HomeScreen(onChooseApps: () -> Unit) {
             }
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** Shows whether the watcher is really running, to help with setup problems. */
+@Composable
+private fun WatcherStatusCard(data: HomeData) {
+    val status = data.status
+    BlobCard {
+        Text("Blob Watcher", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Spacer(Modifier.height(6.dp))
+        if (status.lastSeenPkg == null) {
+            Text("✅  Switched on, but it hasn't noticed any app yet.")
+            Text(
+                "Open any app, then come back here. If this message stays, switch Blob Watcher " +
+                    "off and on again in Accessibility settings, and set Blob's battery use to Unrestricted.",
+                fontSize = 14.sp,
+                color = InkColor.copy(alpha = 0.7f),
+            )
+        } else {
+            Text("✅  Running. Last noticed: ${data.lastSeenLabel} (${ago(status.lastSeenAt)})")
+        }
+        if (status.overlayResult != null) {
+            val shown = status.overlayResult == "shown"
+            Text(
+                if (shown) "🫧  Last pause screen: shown ${ago(status.overlayAt)}"
+                else "⚠️  Last pause screen ${status.overlayResult} (${ago(status.overlayAt)})",
+                fontSize = 14.sp,
+            )
+        }
     }
 }
 

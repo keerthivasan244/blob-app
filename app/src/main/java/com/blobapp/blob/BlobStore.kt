@@ -125,6 +125,36 @@ class BlobStore(context: Context) {
         return granted
     }
 
+    // ---- Diagnostics, shown on the home screen to help with setup ----
+
+    fun noteWatcherConnected() {
+        prefs.edit().putLong("watcher_connected_at", now()).apply()
+    }
+
+    fun noteSeen(pkg: String) {
+        prefs.edit().putString("seen_pkg", pkg).putLong("seen_at", now()).apply()
+    }
+
+    fun noteOverlay(result: String) {
+        prefs.edit().putString("overlay_result", result).putLong("overlay_at", now()).apply()
+    }
+
+    data class WatcherStatus(
+        val connectedAt: Long,
+        val lastSeenPkg: String?,
+        val lastSeenAt: Long,
+        val overlayResult: String?,
+        val overlayAt: Long,
+    )
+
+    fun watcherStatus() = WatcherStatus(
+        connectedAt = prefs.getLong("watcher_connected_at", 0L),
+        lastSeenPkg = prefs.getString("seen_pkg", null),
+        lastSeenAt = prefs.getLong("seen_at", 0L),
+        overlayResult = prefs.getString("overlay_result", null),
+        overlayAt = prefs.getLong("overlay_at", 0L),
+    )
+
     // ---- Customisation ----
 
     fun colorIndex(): Int = prefs.getInt("color", 0)

@@ -1,11 +1,5 @@
 package com.blobapp.blob
 
-import android.content.Intent
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
@@ -26,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,84 +34,35 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalContext
 
-/**
- * The screen Blob shows before a limited app. Unskippable for a few seconds
- * (longer the more often you open that app today), then asks if you really want in.
- */
-class PauseActivity : ComponentActivity() {
-
-    companion object {
-        const val EXTRA_PACKAGE = "target_package"
-    }
-
-    private var target by mutableStateOf("")
-    private var visit by mutableIntStateOf(0)
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        val pkg = intent.getStringExtra(EXTRA_PACKAGE)
-        if (pkg == null) {
-            finish()
-            return
-        }
-        target = pkg
-
-        // Back never sneaks you into the app: it takes you home instead.
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = goHome()
-        })
-
-        val store = BlobStore(this)
-        setContent {
-            BlobTheme {
-                key(target, visit) {
-                    val opens = store.opensToday(target)
-                    PauseScreen(
-                        appName = PhoneAccess.appLabel(this, target),
-                        opensToday = opens,
-                        countdownSeconds = when {
-                            opens >= 10 -> 15
-                            opens >= 5 -> 10
-                            else -> 5
-                        },
-                        level = BlobLevel.levelFor(store.xp()),
-                        color = BlobColors[store.colorIndex() % BlobColors.size],
-                        onEnter = { minutes ->
-                            store.grantPass(target, minutes)
-                            finish() // the app underneath comes back
-                        },
-                        onWalkAway = {
-                            store.scheduleResistReward(target)
-                            goHome()
-                        },
-                    )
-                }
-            }
-        }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_PACKAGE)?.let {
-            target = it
-            visit++
-        }
-    }
-
-    private fun goHome() {
-        startActivity(
-            Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-        finish()
-    }
+/** Works out what to show for [pkg], then shows the pause screen. */
+@Composable
+internal fun PauseFlow(
+    pkg: String,
+    store: BlobStore,
+    onEnter: (minutes: Int) -> Unit,
+    onWalkAway: () -> Unit,
+) {
+    val context = LocalContext.current
+    val opens = remember(pkg) { store.opensToday(pkg) }
+    PauseScreen(
+        appName = remember(pkg) { PhoneAccess.appLabel(context, pkg) },
+        opensToday = opens,
+        countdownSeconds = when {
+            opens >= 10 -> 15
+            opens >= 5 -> 10
+            else -> 5
+        },
+        level = remember { BlobLevel.levelFor(store.xp()) },
+        color = remember { BlobColors[store.colorIndex() % BlobColors.size] },
+        onEnter = onEnter,
+        onWalkAway = onWalkAway,
+    )
 }
 
 @Composable
-private fun PauseScreen(
+internal fun PauseScreen(
     appName: String,
     opensToday: Int,
     countdownSeconds: Int,

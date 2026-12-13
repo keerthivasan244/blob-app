@@ -44,7 +44,8 @@ To work on it locally instead, open the folder in Android Studio.
 ```
 app/src/main/java/com/blobapp/blob/
   MainActivity.kt        Home screen, setup card, app picker, theme
-  PauseActivity.kt       The pause screen shown before a guarded app
+  PauseScreen.kt         The pause screen UI (countdown, question, choices)
+  PauseOverlay.kt        Draws the pause screen on top of the app that was opened
   BlobWatcherService.kt  Accessibility service that notices which app opened
   BlobView.kt            The blob character, drawn and animated in code
   BlobStore.kt           XP, levels, passes, delayed rewards (on-device storage)

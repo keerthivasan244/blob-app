@@ -32,14 +32,6 @@
             </intent-filter>
         </activity>
 
-        <!-- The pause screen. Its own task, so closing it returns to the app underneath. -->
-        <activity
-            android:name=".PauseActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.blobapp.blob.pause" />
-
         <service
             android:name=".BlobWatcherService"
             android:exported="false"
