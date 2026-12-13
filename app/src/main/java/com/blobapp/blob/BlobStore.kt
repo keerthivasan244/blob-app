@@ -58,6 +58,10 @@ class BlobStore(context: Context) {
         const val RESIST_HOLD_MINUTES = 20L
         const val TASK_XP = 15
         const val FOCUS_BONUS_XP = 10
+        const val START_COINS = 20
+        const val TASK_COINS = 3
+        const val FOCUS_COINS = 10
+        const val WALK_AWAY_COINS = 5
         const val MINUTES_SAVED_PER_WALK_AWAY = 10
         const val BUD_STREAK_DAYS = 30
         private const val HOLD_MILLIS = RESIST_HOLD_MINUTES * 60_000L
@@ -118,6 +122,36 @@ class BlobStore(context: Context) {
             .putInt("xp", (xp() + amount).coerceAtLeast(0))
             .putInt("xp_gain_$day", xpGained(LocalDate.now()) + amount)
             .apply()
+    }
+
+    // ---- Coins and the house shop ----
+    // Coins come from the same good habits as XP: +3 a task, +10 a finished focus
+    // session, +5 a walk-away. They buy things for Mochi's house.
+
+    fun coins(): Int {
+        if (!prefs.getBoolean("coins_started", false)) {
+            prefs.edit().putBoolean("coins_started", true).putInt("coins", START_COINS).apply()
+        }
+        return prefs.getInt("coins", 0)
+    }
+
+    private fun addCoins(amount: Int) {
+        if (amount == 0) return
+        val now = coins()
+        prefs.edit().putInt("coins", (now + amount).coerceAtLeast(0)).apply()
+    }
+
+    fun ownedItems(): Set<String> = prefs.getStringSet("owned_items", null)?.toSet() ?: emptySet()
+
+    /** Buys a house item. Returns false if it is already owned, still locked or too dear. */
+    fun buy(item: ShopItem): Boolean {
+        if (item.id in ownedItems() || level() < item.level || coins() < item.price) return false
+        prefs.edit()
+            .putInt("coins", coins() - item.price)
+            .putStringSet("owned_items", ownedItems() + item.id)
+            .apply()
+        changed()
+        return true
     }
 
     /** Small bonus for setting things up, so the blob grows on day one. */
@@ -260,6 +294,7 @@ class BlobStore(context: Context) {
         if (granted > 0) editor.putInt("resist_xp_$day", resistXpToday() + granted)
         editor.apply()
         gainXp(granted)
+        addCoins(resistedCount * WALK_AWAY_COINS)
         if (pending.size != countBefore) changed()
         return granted
     }
@@ -321,11 +356,13 @@ class BlobStore(context: Context) {
             tasks[i] = t.copy(doneDay = day)
             prefs.edit().putInt(doneKey, prefs.getInt(doneKey, 0) + 1).apply()
             gainXp(t.xp)
+            addCoins(TASK_COINS)
         } else {
             tasks[i] = t.copy(doneDay = null)
             if (t.doneDay == day) {
                 prefs.edit().putInt(doneKey, (prefs.getInt(doneKey, 0) - 1).coerceAtLeast(0)).apply()
                 gainXp(-t.xp)
+                addCoins(-TASK_COINS)
             }
         }
         saveTasks(tasks)
@@ -417,6 +454,7 @@ class BlobStore(context: Context) {
             .apply()
         val xp = minutes / 5 + bonus
         gainXp(xp)
+        if (bonus > 0) addCoins(FOCUS_COINS)
         return xp
     }
 
@@ -524,3 +562,12 @@ object BlobLevel {
         return (xp - start).toFloat() / (end - start)
     }
 }
+
+/** Things for Mochi's house. Each one shows up in the house once bought. */
+data class ShopItem(val id: String, val name: String, val price: Int, val level: Int, val description: String)
+
+val HouseShop = listOf(
+    ShopItem("lights", "Fairy lights", 80, 1, "Strung along the ceiling. They glow at night."),
+    ShopItem("sunny", "Sunny wallpaper", 60, 1, "Warm yellow walls in the study."),
+    ShopItem("starrug", "Star rug", 90, 2, "A soft rug with a gold star, under Mochi."),
+)
