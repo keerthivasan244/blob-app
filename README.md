@@ -4,22 +4,30 @@ A focus pet for Android. Pick the apps you want to use less. Whenever you open o
 Blob appears first, breathes with you for a few seconds, and asks if you really want in.
 Walk away and stay away, and Blob grows.
 
-## What the prototype does
+## What the app does
 
-- **App picker:** choose the apps Blob guards (common distractions are listed first).
-- **Pause screen:** an unskippable countdown before a guarded app opens. 5 seconds at first,
-  10 seconds from the 5th open of the day, 15 seconds from the 10th.
-- **Choices:** "No, take me back", "Quick (2 min)" or "Yes, 10 min". Entering gives a pass,
-  so Blob doesn't pop up again until it runs out.
+- **Onboarding:** meet your blob, name it, pick its colour and choose the apps it guards.
+- **Today:** a week strip of your blob's moods, your blob in its little scene, level and XP,
+  today's walk-aways, focus minutes and tasks, and any reward that is on its way.
+- **Pause screen:** a calm, breathing countdown before a guarded app opens. Its length depends
+  on the pause strength you choose (Gentle 5–15 s, Firm 10–20 s, Strict 15–30 s) and grows the
+  more you open the same app in a day. Choose "No, take me back", "Yes, 2 min" or "Yes, 10 min",
+  or "Focus with your blob instead". During a focus session it reminds you that you're focusing.
 - **Fair XP:** walking away earns +10 XP, but only if you stay off that app for 20 minutes.
   Opening it again cancels the reward. Walking-away XP is capped at 100 a day.
-- **The blob:** drawn in code. It wobbles, blinks, breathes, grows with each level, changes mood,
-  and comes in five colours.
-- **Stats:** pauses per app today, plus real open counts if you grant usage access.
-- **Home-screen widget:** your blob in its current mood and colour, your level, an XP bar and
-  today's progress. It updates whenever something changes, gets sleepy at night (11 pm–6 am),
-  happy after you walk away, and worried after 10+ pauses with no walk-aways. Tap it to open Blob.
-  Add it from the card in the app, or long-press your home screen → Widgets → Blob.
+- **Focus timer:** 15, 25, 45 or 60 minutes, tied to a task if you like. Pause, add 5 minutes
+  or end early. It keeps running with the app closed, and a notification says well done.
+  1 XP per 5 minutes, +10 bonus for finishing.
+- **Tasks:** today's to-do list with tags. +15 XP for each one you tick.
+- **Dress up:** six colours and four hats, unlocked as your blob levels up. Rename it any time.
+- **Weekly dream:** your last 7 days: walk-aways, focus minutes per day, tasks, XP, streak and
+  time saved, with a share button.
+- **Guarded apps:** switch apps on and off, add or remove apps, set the pause strength, check
+  that the watcher works, add widgets.
+- **Friends:** invite a friend through any app. Co-focus and baby blobs need a server and are
+  marked "coming soon".
+- **Widgets:** your blob on your home screen (mood, outfit, level, today), and a one-tap
+  "Focus with your blob" shortcut.
 
 Everything stays on the phone. Blob only sees the *name* of the app in front, never the screen.
 
@@ -47,14 +55,20 @@ To work on it locally instead, open the folder in Android Studio.
 
 ```
 app/src/main/java/com/blobapp/blob/
-  MainActivity.kt        Home screen, setup card, app picker, theme
-  PauseScreen.kt         The pause screen UI (countdown, question, choices)
+  MainActivity.kt        App shell: tabs, sub-screens, links from widgets and the pause screen
+  ScreensToday.kt        Today, weekly dream, setup card
+  ScreensFocus.kt        Focus timer and tasks
+  ScreensBlob.kt         Dress up and friends
+  ScreensSetup.kt        Onboarding, guarded apps, app picker
+  BlobUi.kt              Colours, fonts, icons and shared building blocks
+  PauseScreen.kt         The pause screen UI
   PauseOverlay.kt        Draws the pause screen on top of the app that was opened
   BlobWatcherService.kt  Accessibility service that notices which app opened
-  BlobView.kt            The blob character, drawn and animated in code
-  BlobBitmap.kt          A still picture of the blob, for the widget
-  BlobWidget.kt          The home-screen widget
-  BlobMoods.kt           Mood rules shared by the app and the widget
-  BlobStore.kt           XP, levels, passes, delayed rewards (on-device storage)
+  BlobView.kt            The blob character, hats and moods, drawn and animated in code
+  BlobBitmap.kt          A still picture of the blob, for the widgets
+  BlobWidget.kt          The two home-screen widgets
+  BlobMoods.kt           Mood rules shared by the app and the widgets
+  FocusAlarm.kt          Ends focus sessions on time and says well done
+  BlobStore.kt           Everything Blob remembers (on-device storage)
   PhoneAccess.kt         Permission checks, settings shortcuts, app list, usage stats
 ```

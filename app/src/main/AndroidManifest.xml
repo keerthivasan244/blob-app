@@ -7,6 +7,9 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Lets Blob say "well done" when a focus session ends. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Lets Blob list the apps on your phone so you can pick which to limit. -->
     <queries>
         <intent>
@@ -25,7 +28,9 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -55,6 +60,22 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/blob_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".FocusDoneReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".FocusWidgetProvider"
+            android:exported="false"
+            android:label="@string/focus_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/focus_widget_info" />
         </receiver>
     </application>
 </manifest>

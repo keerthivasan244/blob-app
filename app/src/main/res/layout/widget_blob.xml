@@ -6,7 +6,23 @@
     android:background="@drawable/widget_background"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/stats_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/widget_pill"
+        android:fontFamily="@font/nunito_bold"
+        android:gravity="center"
+        android:maxLines="2"
+        android:paddingStart="10dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="4dp"
+        android:text="@string/widget_preview_stats"
+        android:textColor="#FF1F1B4D"
+        android:textSize="11sp" />
 
     <ImageView
         android:id="@+id/blob_image"
@@ -21,32 +37,21 @@
         android:id="@+id/level_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/fredoka_bold"
         android:text="@string/widget_preview_level"
-        android:textColor="#FF2B2140"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        android:textColor="#FF1F1B4D"
+        android:textSize="14sp" />
 
     <ProgressBar
         android:id="@+id/xp_bar"
         style="@android:style/Widget.ProgressBar.Horizontal"
         android:layout_width="match_parent"
         android:layout_height="6dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="12dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginEnd="14dp"
         android:max="100"
         android:progress="40"
-        android:progressBackgroundTint="#FFDCD3F5"
-        android:progressTint="#FF6C4CF1" />
-
-    <TextView
-        android:id="@+id/stats_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center"
-        android:maxLines="2"
-        android:text="@string/widget_preview_stats"
-        android:textColor="#B32B2140"
-        android:textSize="11sp" />
+        android:progressBackgroundTint="#FFD9D1FF"
+        android:progressTint="#FF5B4BD6" />
 </LinearLayout>

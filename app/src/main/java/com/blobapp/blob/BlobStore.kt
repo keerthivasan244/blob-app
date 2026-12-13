@@ -1,7 +1,42 @@
 package com.blobapp.blob
 
 import android.content.Context
+import androidx.compose.runtime.mutableIntStateOf
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
+
+/** Bumped whenever stored data changes, so open screens redraw. */
+object BlobState {
+    val version = mutableIntStateOf(0)
+    fun bump() { version.intValue++ }
+}
+
+data class BlobTask(val id: Long, val title: String, val tag: String, val xp: Int, val doneDay: String?) {
+    val done: Boolean get() = doneDay != null
+}
+
+data class DayStats(
+    val day: LocalDate,
+    val attempts: Int,
+    val resisted: Int,
+    val focusMinutes: Int,
+    val tasksDone: Int,
+    val xpGained: Int,
+)
+
+data class FocusState(
+    val running: Boolean,
+    val paused: Boolean,
+    val endAt: Long,
+    val leftMillis: Long,
+    val totalMinutes: Int,
+    val task: String?,
+) {
+    val active: Boolean get() = running || paused
+    fun remainingMillis(now: Long = System.currentTimeMillis()): Long =
+        if (paused) leftMillis else (endAt - now).coerceAtLeast(0L)
+}
 
 /**
  * Everything Blob remembers, kept on the phone only.
@@ -17,26 +52,131 @@ class BlobStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("blob", Context.MODE_PRIVATE)
 
-    /** Keep the home-screen widget in step with the data. */
-    private fun refreshWidget() = BlobWidget.refresh(appContext)
-
     companion object {
         const val RESIST_XP = 10
         const val DAILY_RESIST_XP_CAP = 100
         const val RESIST_HOLD_MINUTES = 20L
+        const val TASK_XP = 15
+        const val FOCUS_BONUS_XP = 10
+        const val MINUTES_SAVED_PER_WALK_AWAY = 10
+        const val BUD_STREAK_DAYS = 30
         private const val HOLD_MILLIS = RESIST_HOLD_MINUTES * 60_000L
     }
 
     private fun now() = System.currentTimeMillis()
     private fun today() = LocalDate.now().toString()
 
-    // ---- Apps the user wants to limit ----
+    /** Tell open screens and the widget that something changed. */
+    private fun changed() {
+        BlobState.bump()
+        BlobWidget.refresh(appContext)
+    }
 
-    fun limitedApps(): Set<String> =
-        prefs.getStringSet("limited", null)?.toSet() ?: emptySet()
+    // ---- Profile ----
+
+    fun isOnboarded(): Boolean = prefs.getBoolean("onboarded", false)
+
+    fun setOnboarded() {
+        prefs.edit().putBoolean("onboarded", true).apply()
+        changed()
+    }
+
+    fun name(): String = prefs.getString("name", null)?.takeIf { it.isNotBlank() } ?: "Mochi"
+
+    fun setName(name: String) {
+        prefs.edit().putString("name", name.trim().take(16)).apply()
+        changed()
+    }
+
+    fun color(): BlobColor {
+        val id = prefs.getString("color_id", null)
+        return BlobColors.firstOrNull { it.id == id } ?: BlobColors[0]
+    }
+
+    fun setColor(id: String) {
+        prefs.edit().putString("color_id", id).apply()
+        changed()
+    }
+
+    fun hat(): BlobHat = runCatching { BlobHat.valueOf(prefs.getString("hat", "NONE")!!) }.getOrDefault(BlobHat.NONE)
+
+    fun setHat(hat: BlobHat) {
+        prefs.edit().putString("hat", hat.name).apply()
+        changed()
+    }
+
+    // ---- XP and level ----
+
+    fun xp(): Int = prefs.getInt("xp", 0)
+
+    fun level(): Int = BlobLevel.levelFor(xp())
+
+    private fun gainXp(amount: Int) {
+        if (amount == 0) return
+        val day = today()
+        prefs.edit()
+            .putInt("xp", (xp() + amount).coerceAtLeast(0))
+            .putInt("xp_gain_$day", xpGained(LocalDate.now()) + amount)
+            .apply()
+    }
+
+    /** Small bonus for setting things up, so the blob grows on day one. */
+    fun claimWelcomeXpOnce() {
+        if (!prefs.getBoolean("welcome", false)) {
+            prefs.edit().putBoolean("welcome", true).apply()
+            gainXp(20)
+            changed()
+        }
+    }
+
+    // ---- Guarded apps ----
+
+    fun limitedApps(): Set<String> = prefs.getStringSet("limited", null)?.toSet() ?: emptySet()
+
+    /** Apps the user has ever guarded; the Guard screen shows each with an on/off switch. */
+    fun knownApps(): Set<String> = (prefs.getStringSet("known", null)?.toSet() ?: emptySet()) + limitedApps()
 
     fun setLimitedApps(packages: Set<String>) {
-        prefs.edit().putStringSet("limited", HashSet(packages)).apply()
+        prefs.edit()
+            .putStringSet("limited", HashSet(packages))
+            .putStringSet("known", HashSet(knownApps() + packages))
+            .apply()
+        changed()
+    }
+
+    fun setGuarded(pkg: String, on: Boolean) {
+        setLimitedApps(if (on) limitedApps() + pkg else limitedApps() - pkg)
+    }
+
+    fun forgetApp(pkg: String) {
+        prefs.edit()
+            .putStringSet("limited", HashSet(limitedApps() - pkg))
+            .putStringSet("known", HashSet(knownApps() - pkg))
+            .apply()
+        changed()
+    }
+
+    enum class Strength(val label: String, val first: Int, val second: Int, val after: Int) {
+        GENTLE("Gentle", 5, 10, 15),
+        FIRM("Firm", 10, 15, 20),
+        STRICT("Strict", 15, 20, 30),
+    }
+
+    fun strength(): Strength = runCatching { Strength.valueOf(prefs.getString("strength", "GENTLE")!!) }.getOrDefault(Strength.GENTLE)
+
+    fun setStrength(strength: Strength) {
+        prefs.edit().putString("strength", strength.name).apply()
+        changed()
+    }
+
+    /** How long the pause lasts; it grows with each open of the same app today. */
+    fun pauseSeconds(opensToday: Int): Int {
+        val s = strength()
+        return when {
+            opensToday <= 1 -> s.first
+            opensToday == 2 -> s.second
+            else -> s.after
+        }
     }
 
     // ---- Passes: "Yes, let me in for N minutes" ----
@@ -56,22 +196,16 @@ class BlobStore(context: Context) {
             .putInt("attempts_$day", attemptsToday() + 1)
             .putLong("last_open_$pkg", now())
             .apply()
-        refreshWidget()
+        changed()
     }
 
     fun opensToday(pkg: String): Int = prefs.getInt("opens_${today()}_$pkg", 0)
 
-    fun attemptsToday(): Int = prefs.getInt("attempts_${today()}", 0)
+    fun attemptsToday(): Int = attempts(LocalDate.now())
 
-    // ---- XP and level ----
+    fun resistedToday(): Int = resisted(LocalDate.now())
 
-    fun xp(): Int = prefs.getInt("xp", 0)
-
-    private fun addXp(amount: Int) {
-        prefs.edit().putInt("xp", xp() + amount).apply()
-    }
-
-    fun resistedToday(): Int = prefs.getInt("resisted_${today()}", 0)
+    fun resistedToday(pkg: String): Int = prefs.getInt("resisted_${today()}_$pkg", 0)
 
     private fun resistXpToday(): Int = prefs.getInt("resist_xp_${today()}", 0)
 
@@ -87,7 +221,7 @@ class BlobStore(context: Context) {
             .putStringSet("pending", pending)
             .putLong("pending_at_$pkg", now())
             .apply()
-        refreshWidget()
+        changed()
     }
 
     fun pendingRewards(): List<PendingReward> {
@@ -101,6 +235,7 @@ class BlobStore(context: Context) {
         val pending = prefs.getStringSet("pending", null)?.toMutableSet() ?: return 0
         if (pending.isEmpty()) return 0
         val countBefore = pending.size
+        val day = today()
         var granted = 0
         var resistedCount = 0
         val editor = prefs.edit()
@@ -115,28 +250,235 @@ class BlobStore(context: Context) {
                     val room = (DAILY_RESIST_XP_CAP - resistXpToday() - granted).coerceAtLeast(0)
                     granted += minOf(RESIST_XP, room)
                     resistedCount++
+                    editor.putInt("resisted_${day}_$pkg", resistedToday(pkg) + 1)
                     iterator.remove()
                 }
             }
         }
         editor.putStringSet("pending", pending)
-        if (resistedCount > 0) {
-            editor.putInt("resisted_${today()}", resistedToday() + resistedCount)
-        }
-        if (granted > 0) {
-            editor.putInt("resist_xp_${today()}", resistXpToday() + granted)
-            editor.putInt("xp", xp() + granted)
-        }
+        if (resistedCount > 0) editor.putInt("resisted_$day", resistedToday() + resistedCount)
+        if (granted > 0) editor.putInt("resist_xp_$day", resistXpToday() + granted)
         editor.apply()
-        if (pending.size != countBefore) refreshWidget()
+        gainXp(granted)
+        if (pending.size != countBefore) changed()
         return granted
     }
 
-    // ---- Diagnostics, shown on the home screen to help with setup ----
+    // ---- Tasks ----
+
+    private fun loadTasks(): MutableList<BlobTask> {
+        val raw = prefs.getString("tasks", null) ?: return mutableListOf()
+        return runCatching {
+            val arr = JSONArray(raw)
+            MutableList(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                BlobTask(
+                    id = o.getLong("id"),
+                    title = o.getString("title"),
+                    tag = o.optString("tag", ""),
+                    xp = o.optInt("xp", TASK_XP),
+                    doneDay = if (o.isNull("done")) null else o.optString("done").ifBlank { null },
+                )
+            }
+        }.getOrDefault(mutableListOf())
+    }
+
+    private fun saveTasks(tasks: List<BlobTask>) {
+        val arr = JSONArray()
+        tasks.forEach { t ->
+            arr.put(
+                JSONObject()
+                    .put("id", t.id).put("title", t.title).put("tag", t.tag).put("xp", t.xp)
+                    .put("done", t.doneDay ?: JSONObject.NULL)
+            )
+        }
+        prefs.edit().putString("tasks", arr.toString()).apply()
+    }
+
+    /** Open tasks, plus the ones finished today. Tasks finished on earlier days drop off. */
+    fun todaysTasks(): List<BlobTask> {
+        val day = today()
+        return loadTasks().filter { it.doneDay == null || it.doneDay == day }
+    }
+
+    fun addTask(title: String, tag: String) {
+        val clean = title.trim()
+        if (clean.isEmpty()) return
+        val tasks = loadTasks()
+        tasks.add(BlobTask(now(), clean.take(80), tag, TASK_XP, null))
+        saveTasks(tasks)
+        changed()
+    }
+
+    fun toggleTask(id: Long) {
+        val tasks = loadTasks()
+        val i = tasks.indexOfFirst { it.id == id }
+        if (i < 0) return
+        val t = tasks[i]
+        val day = today()
+        val doneKey = "tasks_done_$day"
+        if (t.doneDay == null) {
+            tasks[i] = t.copy(doneDay = day)
+            prefs.edit().putInt(doneKey, prefs.getInt(doneKey, 0) + 1).apply()
+            gainXp(t.xp)
+        } else {
+            tasks[i] = t.copy(doneDay = null)
+            if (t.doneDay == day) {
+                prefs.edit().putInt(doneKey, (prefs.getInt(doneKey, 0) - 1).coerceAtLeast(0)).apply()
+                gainXp(-t.xp)
+            }
+        }
+        saveTasks(tasks)
+        changed()
+    }
+
+    fun deleteTask(id: Long) {
+        saveTasks(loadTasks().filterNot { it.id == id })
+        changed()
+    }
+
+    fun firstOpenTask(): BlobTask? = todaysTasks().firstOrNull { !it.done }
+
+    // ---- Focus sessions ----
+
+    fun focus(): FocusState {
+        val end = prefs.getLong("focus_end", 0L)
+        val paused = prefs.getBoolean("focus_paused", false)
+        return FocusState(
+            running = !paused && end > 0L,
+            paused = paused,
+            endAt = end,
+            leftMillis = prefs.getLong("focus_left", 0L),
+            totalMinutes = prefs.getInt("focus_total", 0),
+            task = prefs.getString("focus_task", null),
+        )
+    }
+
+    fun startFocus(minutes: Int, task: String?) {
+        val end = now() + minutes * 60_000L
+        prefs.edit()
+            .putLong("focus_end", end)
+            .putBoolean("focus_paused", false)
+            .putLong("focus_left", 0L)
+            .putInt("focus_total", minutes)
+            .putString("focus_task", task)
+            .apply()
+        FocusAlarm.schedule(appContext, end)
+        changed()
+    }
+
+    fun pauseFocus() {
+        val f = focus()
+        if (!f.running) return
+        prefs.edit()
+            .putBoolean("focus_paused", true)
+            .putLong("focus_left", f.remainingMillis(now()))
+            .apply()
+        FocusAlarm.cancel(appContext)
+        changed()
+    }
+
+    fun resumeFocus() {
+        val f = focus()
+        if (!f.paused) return
+        val end = now() + f.leftMillis
+        prefs.edit().putBoolean("focus_paused", false).putLong("focus_end", end).apply()
+        FocusAlarm.schedule(appContext, end)
+        changed()
+    }
+
+    fun addFocusMinutes(minutes: Int) {
+        val f = focus()
+        if (!f.active) return
+        val edit = prefs.edit().putInt("focus_total", f.totalMinutes + minutes)
+        if (f.paused) {
+            edit.putLong("focus_left", f.leftMillis + minutes * 60_000L).apply()
+        } else {
+            val end = f.endAt + minutes * 60_000L
+            edit.putLong("focus_end", end).apply()
+            FocusAlarm.schedule(appContext, end)
+        }
+        changed()
+    }
+
+    private fun clearFocus() {
+        prefs.edit()
+            .remove("focus_end").remove("focus_paused").remove("focus_left")
+            .remove("focus_total").remove("focus_task")
+            .apply()
+        FocusAlarm.cancel(appContext)
+    }
+
+    private fun creditFocus(minutes: Int, bonus: Int): Int {
+        val day = today()
+        prefs.edit()
+            .putInt("focus_min_$day", prefs.getInt("focus_min_$day", 0) + minutes)
+            .putInt("focus_sessions_$day", prefs.getInt("focus_sessions_$day", 0) + 1)
+            .apply()
+        val xp = minutes / 5 + bonus
+        gainXp(xp)
+        return xp
+    }
+
+    /** Stops early: the minutes done still count, without the finishing bonus. Returns minutes done. */
+    fun endFocusEarly(): Int {
+        val f = focus()
+        if (!f.active) return 0
+        val doneMillis = f.totalMinutes * 60_000L - f.remainingMillis(now())
+        val minutes = (doneMillis / 60_000L).toInt().coerceIn(0, f.totalMinutes)
+        clearFocus()
+        if (minutes > 0) creditFocus(minutes, 0)
+        changed()
+        return minutes
+    }
+
+    /** If the running session has reached its end, credit it in full. Returns minutes credited (0 if not finished). */
+    fun checkFocusFinished(): Int {
+        val f = focus()
+        if (!f.running || f.endAt > now()) return 0
+        val minutes = f.totalMinutes
+        clearFocus()
+        creditFocus(minutes, FOCUS_BONUS_XP)
+        changed()
+        return minutes
+    }
+
+    fun focusSessionsToday(): Int = prefs.getInt("focus_sessions_${today()}", 0)
+
+    // ---- History ----
+
+    fun attempts(day: LocalDate): Int = prefs.getInt("attempts_$day", 0)
+    fun resisted(day: LocalDate): Int = prefs.getInt("resisted_$day", 0)
+    fun focusMinutes(day: LocalDate): Int = prefs.getInt("focus_min_$day", 0)
+    fun tasksDone(day: LocalDate): Int = prefs.getInt("tasks_done_$day", 0)
+    fun xpGained(day: LocalDate): Int = prefs.getInt("xp_gain_$day", 0)
+
+    fun stats(day: LocalDate) = DayStats(day, attempts(day), resisted(day), focusMinutes(day), tasksDone(day), xpGained(day))
+
+    /** The last [n] days, oldest first, ending today. */
+    fun lastDays(n: Int = 7): List<DayStats> {
+        val today = LocalDate.now()
+        return (n - 1 downTo 0).map { stats(today.minusDays(it.toLong())) }
+    }
+
+    /** Days in a row (ending today, or yesterday if today has nothing yet) with any good deed. */
+    fun streak(): Int {
+        fun good(d: LocalDate) = resisted(d) > 0 || focusMinutes(d) > 0 || tasksDone(d) > 0
+        var day = LocalDate.now()
+        if (!good(day)) day = day.minusDays(1)
+        var count = 0
+        while (good(day) && count < 3650) {
+            count++
+            day = day.minusDays(1)
+        }
+        return count
+    }
+
+    // ---- Diagnostics, shown in Guard settings to help with setup ----
 
     fun noteWatcherConnected() {
         prefs.edit().putLong("watcher_connected_at", now()).apply()
-        refreshWidget() // the blob wakes up
+        changed() // the blob wakes up
     }
 
     fun noteSeen(pkg: String) {
@@ -162,24 +504,6 @@ class BlobStore(context: Context) {
         overlayResult = prefs.getString("overlay_result", null),
         overlayAt = prefs.getLong("overlay_at", 0L),
     )
-
-    // ---- Customisation ----
-
-    fun colorIndex(): Int = prefs.getInt("color", 0)
-
-    fun setColorIndex(index: Int) {
-        prefs.edit().putInt("color", index).apply()
-        refreshWidget()
-    }
-
-    /** Small bonus for setting things up, so the blob grows on day one. */
-    fun claimWelcomeXpOnce() {
-        if (!prefs.getBoolean("welcome", false)) {
-            prefs.edit().putBoolean("welcome", true).apply()
-            addXp(20)
-            refreshWidget()
-        }
-    }
 }
 
 object BlobLevel {

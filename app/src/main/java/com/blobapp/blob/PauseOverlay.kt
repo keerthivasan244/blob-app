@@ -2,6 +2,7 @@ package com.blobapp.blob
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
@@ -57,6 +58,10 @@ class PauseOverlay(private val service: AccessibilityService) {
                             store.scheduleResistReward(pkg)
                             goHomeAndHide()
                         },
+                        onFocusInstead = {
+                            store.scheduleResistReward(pkg)
+                            openFocusAndHide(startMinutes = if (store.focus().active) 0 else 25)
+                        },
                     )
                 }
             }
@@ -106,6 +111,20 @@ class PauseOverlay(private val service: AccessibilityService) {
     }
 
     private fun hideSoon() = mainHandler.post { hide() }
+
+    /** Leaves the app for Blob's focus timer, starting a session if none is running. */
+    private fun openFocusAndHide(startMinutes: Int) {
+        val intent = Intent(service, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .putExtra(BlobWidget.EXTRA_TAB, "focus")
+        if (startMinutes > 0) intent.putExtra(BlobWidget.EXTRA_START_FOCUS, startMinutes)
+        try {
+            service.startActivity(intent)
+            hideSoon()
+        } catch (_: Exception) {
+            goHomeAndHide()
+        }
+    }
 
     private fun goHomeAndHide() {
         service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)

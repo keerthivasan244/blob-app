@@ -55,6 +55,7 @@ class BlobWatcherService : AccessibilityService() {
         if (pause != null && pause.isShowing && pause.target != pkg) pause.hide()
 
         store.processPendingRewards()
+        store.checkFocusFinished()
 
         if (pkg in store.limitedApps() && !store.hasActivePass(pkg)) {
             store.recordOpenAttempt(pkg)
