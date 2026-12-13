@@ -193,6 +193,8 @@
   function onStairs(on) {
     var f = document.getElementById('stairFront'), e = els();
     if (f) f.style.display = on ? '' : 'none';
+    var base = document.getElementById('stairRail');
+    if (base) base.style.visibility = on ? 'hidden' : '';
     if (e.run) { if (on) e.run.setAttribute('clip-path', 'url(#mochiStairClip)'); else e.run.removeAttribute('clip-path'); }
   }
   function unpose() {
@@ -257,8 +259,10 @@
       move(to);
       var s0 = inn[0];
       pose(s0.x, s0.y, 0, s0.k, 1, 1, 0, 0);
-      if (to === 'g') onStairs(true);
-      later('arrive', 760, function () {
+      // the railing in front of him only goes up once the ground floor has finished sliding in,
+      // so it never floats over the room while the house moves
+      later('arrive', 820, function () {
+        if (to === 'g') onStairs(true);
         play(hops(inn), function () { onStairs(false); unpose(); motion.busy = false; });
       });
     });

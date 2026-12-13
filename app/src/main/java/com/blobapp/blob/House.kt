@@ -190,6 +190,8 @@ private fun makeHouseView(context: Context, bridge: HouseBridge): WebView = WebV
     isHorizontalScrollBarEnabled = false
     overScrollMode = View.OVER_SCROLL_NEVER
     isHapticFeedbackEnabled = true
+    // no system focus glow over the house when it is tapped
+    defaultFocusHighlightEnabled = false
     bridge.view = this
     addJavascriptInterface(bridge, "Android")
     webViewClient = object : WebViewClient() {
