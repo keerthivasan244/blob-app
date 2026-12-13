@@ -25,20 +25,6 @@ import java.time.LocalTime
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** A still blob, cheap enough to draw many times (week strip, hat previews). */
-@Composable
-fun StaticBlob(
-    modifier: Modifier,
-    level: Int = 3,
-    mood: BlobMood = BlobMood.CALM,
-    color: BlobColor = BlobColors[0],
-    hat: BlobHat = BlobHat.NONE,
-) {
-    Canvas(modifier) {
-        drawBlobFrame(level, mood, color, hat, phase = 0.8f, breath = 1f, blink = 1f, bob = 0.5f, breathing = false)
-    }
-}
-
 private fun greeting(): String = when (LocalTime.now().hour) {
     in 5..11 -> "Good morning"
     in 12..16 -> "Good afternoon"
@@ -47,13 +33,7 @@ private fun greeting(): String = when (LocalTime.now().hour) {
 }
 
 @Composable
-fun TodayScreen(
-    store: BlobStore,
-    onOpenDream: () -> Unit,
-    onOpenGuard: () -> Unit,
-    onGoTo: (Tab) -> Unit,
-    onBack: (() -> Unit)? = null,
-) {
+fun TodayScreen(store: BlobStore) {
     val context = LocalContext.current
     dataVersion()
     val name = store.name()
@@ -63,11 +43,10 @@ fun TodayScreen(
     val level = BlobLevel.levelFor(xp)
     val days = store.lastDays(7)
     val tasks = store.todaysTasks()
-    val focus = store.focus()
     val pending = store.pendingRewards().firstOrNull()
     val today = days.last()
 
-    Page(title = greeting(), subtitle = "$name is ${moodWord(mood)} today", top = onBack?.let { back -> { BackLink("Home", back) } }) {
+    Page(title = greeting(), subtitle = "$name is ${moodWord(mood)} today") {
         WeekStrip(days, store.color())
 
         SceneBox(Modifier.fillMaxWidth().height(250.dp)) {
@@ -125,30 +104,6 @@ fun TodayScreen(
                 }
             }
         }
-
-        val next = tasks.firstOrNull { !it.done }
-        BlobCard(color = Palette.PeachTint, onClick = { onGoTo(Tab.FOCUS) }) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LetterTile(if (focus.active) "▶" else "25", Palette.PeachDeep, Palette.Orange, 46.dp)
-                Column(Modifier.weight(1f)) {
-                    Text(if (focus.active) "Focus session in progress" else "Focus with $name", style = Type.BodyBold)
-                    Text(
-                        when {
-                            focus.active -> "Tap to see the timer"
-                            next != null -> "Next up: ${next.title}"
-                            else -> "25 calm minutes, +${BlobStore.FOCUS_BONUS_XP} bonus XP"
-                        },
-                        style = Type.Small,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LinkTile(Modifier.weight(1f), Icons.Star, "Weekly dream", "Your week with $name", onOpenDream)
-            LinkTile(Modifier.weight(1f), Icons.Shield, "Guarded apps", "${store.limitedApps().size} guarded", onOpenGuard)
-        }
     }
 }
 
@@ -205,16 +160,6 @@ fun StatTile(modifier: Modifier, value: String, label: String, background: Color
     }
 }
 
-@Composable
-private fun LinkTile(modifier: Modifier, icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    BlobCard(modifier, onClick = onClick) {
-        LineIcon(icon, Palette.Plum, 24.dp)
-        Spacer(Modifier.height(8.dp))
-        Text(title, style = Type.BodyBold)
-        Text(subtitle, style = Type.Small, maxLines = 1)
-    }
-}
-
 /** Shown until the watcher is on: how to switch it on, including Android's restricted-settings step. */
 @Composable
 fun SetupCard() {
@@ -245,7 +190,7 @@ fun SetupCard() {
 // ---------------------------------------------------------------- Weekly dream
 
 @Composable
-fun DreamScreen(store: BlobStore, onBack: () -> Unit) {
+fun DreamScreen(store: BlobStore) {
     val context = LocalContext.current
     dataVersion()
     val days = store.lastDays(7)
@@ -261,7 +206,6 @@ fun DreamScreen(store: BlobStore, onBack: () -> Unit) {
     Page(
         title = "$name's weekly dream",
         subtitle = "What you two did these 7 days",
-        top = { BackLink("Today", onBack) },
     ) {
         SceneBox(Modifier.fillMaxWidth().height(200.dp), background = Palette.SceneDeep) {
             Blob(

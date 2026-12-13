@@ -7,21 +7,38 @@ Walk away and stay away, and Blob grows.
 ## What the app does
 
 - **Onboarding:** meet your blob, name it, pick its colour and choose the apps it guards.
-- **Home: Mochi's house.** The app opens inside Mochi's two-floor house. Tap things to use the
-  app: the desk to focus, the fridge for tasks (finished ones turn into gold stars on the door),
-  the bed for your weekly dream, the wardrobe to dress up. The locker upstairs holds your guarded
-  apps: tap it and the padlock opens, the door swings out and you see them inside.
+- **Home: Mochi's house.** The app opens inside Mochi's two-floor house, and the house is the
+  only way around the app: there is no tab bar. Each page is opened by exactly one thing in the house:
+
+  | Ground floor (study) | Opens | First floor (bedroom) | Opens |
+  |---|---|---|---|
+  | Desk | Focus | Locker | Guarded apps (the padlock opens and you see them inside first) |
+  | Fridge | Tasks (done ones become gold stars on the door) | Bed | Weekly dream |
+  | Mailbox | Friends | Wardrobe | Dress up |
+  | Firefly jar | Today's numbers | Stairs doorway | Back downstairs |
+  | Window | Weather card | | |
+  | Piggy bank | Shop | | |
+  | Stairs (first steps, on the left) | Upstairs | | |
+
+  Everything else (clock, hourglass, candle, plants, calendar, egg, toolbox) is just there to look
+  at. Every page has a "House" link at the top, and the back gesture also returns to the house.
   Rub Mochi and his soft body leans and stretches after your finger, then wobbles back; keep
-  rubbing and he squeezes his eyes shut, blushes and sparkles. Press and hold anywhere empty and
-  his eyes follow your finger.
+  rubbing (or just tap him) and he squeezes his eyes shut, blushes and sparkles. Press and hold
+  anywhere empty and his eyes follow your finger.
+- **One Mochi everywhere:** the pages, the pause screen and both widgets all draw the same Mochi as
+  the house, with faces for each mood (happy, calm, sleepy, worried, focused, hungry).
+- **Any screen size:** the house always shows the part that matters as large as the screen allows,
+  keeps its top bar clear of the status bar, and sits on a night-sky backdrop on tablets. Pages keep
+  a comfortable reading width on tablets and stay clear of the system bars.
 - **Mochi widget:** just Mochi on your home screen, no box and no background, in his colour and
   hat. Tap him and he squeezes his eyes shut, blushes and sparkles for a moment.
 - **Window weather (optional):** the view outside moves (clouds, birds, a swaying tree) and can
   show the real weather where you are: rain, thunderstorms with lightning, clear nights. It is off
   until you turn it on in the window card. Then Blob sends only your rough area (about 10 km) to
   Open-Meteo every 30 minutes while the house is open. You can also preview each weather.
-- **Coins and the shop:** +3 coins a task, +10 a finished focus session, +5 a walk-away. Spend them
-  on fairy lights, sunny wallpaper or a star rug for the house.
+- **Coins and the shop:** +3 coins a task, +10 a finished focus session, +5 a walk-away. Tap the
+  piggy bank to open the shop: a picture card for each thing (fairy lights, sunny wallpaper, a star
+  rug), with what you can afford, what unlocks at a later level, and what is already in your house.
 - **Today's numbers:** a week strip of your blob's moods, your blob in its little scene, level and XP,
   today's walk-aways, focus minutes and tasks, and any reward that is on its way.
 - **Pause screen:** a calm, breathing countdown before a guarded app opens. Its length depends
@@ -71,7 +88,10 @@ To work on it locally instead, open the folder in Android Studio.
 
 ```
 app/src/main/java/com/blobapp/blob/
-  MainActivity.kt        App shell: tabs, sub-screens, links from widgets and the pause screen
+  MainActivity.kt        App shell: the house, the pages it opens, links from widgets and the pause screen
+  House.kt               The house (WebView), where each object leads, the weather card
+  Shop.kt                The illustrated shop
+  MochiArt.kt            Mochi's drawing, shared by every screen and widget
   ScreensToday.kt        Today, weekly dream, setup card
   ScreensFocus.kt        Focus timer and tasks
   ScreensBlob.kt         Dress up and friends
@@ -80,7 +100,7 @@ app/src/main/java/com/blobapp/blob/
   PauseScreen.kt         The pause screen UI
   PauseOverlay.kt        Draws the pause screen on top of the app that was opened
   BlobWatcherService.kt  Accessibility service that notices which app opened
-  BlobView.kt            The blob character, hats and moods, drawn and animated in code
+  BlobView.kt            Colours, hats and moods; Mochi on a page, gently animated
   BlobBitmap.kt          A still picture of the blob, for the widgets
   BlobWidget.kt          The two home-screen widgets
   BlobMoods.kt           Mood rules shared by the app and the widgets

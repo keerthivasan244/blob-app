@@ -4,7 +4,7 @@ def poly(q, fill, extra=''):
     return f'<polygon points="{pts(q)}" fill="{fill}" {extra}/>'
 
 def desk():
-    a0, a1, s0, s1, top, ap = -12, 98, 1.0, 1.14, 450, 462
+    a0, a1, s0, s1, top, ap = -60, 104, 1.0, 1.16, 450, 462
     o = []
     # floor shadow under the desk
     o.append(poly([P(a0, 520, s0), P(a1, 520, s0), P(a1 + 4, 520, s1 + 0.03), P(a0 - 2, 520, s1 + 0.03)], '#3B2A6B', 'opacity="0.13"'))
@@ -13,9 +13,9 @@ def desk():
         b, t = P(xw, 520, s0 + 0.01), P(xw, ap, s0 + 0.01)
         o.append(f'<rect x="{R(b[0]-3.5)}" y="{t[1]}" width="7" height="{R(b[1]-t[1])}" fill="#93603C"/>')
     # drawer box under the right side
-    dq = [P(52, ap, s1), P(a1 - 2, ap, s1), P(a1 - 2, 488, s1), P(52, 488, s1)]
+    dq = [P(56, ap, s1), P(a1 - 2, ap, s1), P(a1 - 2, 488, s1), P(56, 488, s1)]
     o.append(poly(dq, 'url(#woodV2)', 'stroke="#A86A43" stroke-width="1.2"'))
-    c = P((52 + a1 - 2) / 2, 475, s1)
+    c = P((56 + a1 - 2) / 2, 475, s1)
     o.append(f'<rect x="{R(c[0]-8)}" y="{R(c[1]-2)}" width="16" height="4" rx="2" fill="#8A5634"/><path d="M{R(dq[0][0]+3)} {R(dq[0][1]+3)}H{R(dq[1][0]-3)}" stroke="#FFFFFF" stroke-opacity="0.35"/>')
     for xw in (a0 + 2, a1 - 3):
         b, t = P(xw, 520, s1), P(xw, ap, s1)
@@ -23,7 +23,7 @@ def desk():
     # top surface with grain running toward the vanishing point
     tq = [P(a0, top, s0), P(a1, top, s0), P(a1, top, s1), P(a0, top, s1)]
     o.append(poly(tq, 'url(#woodTop)', 'stroke="#A86A43" stroke-width="1.2" stroke-linejoin="round"'))
-    for xw in (8, 30, 55, 78):
+    for xw in (-36, -12, 12, 36, 60, 84):
         p, q = P(xw, top, s0 + 0.01), P(xw, top, s1 - 0.01)
         o.append(f'<path d="M{p[0]} {p[1]}L{q[0]} {q[1]}" stroke="#B9774D" stroke-opacity="0.35" stroke-width="0.8"/>')
     # front edge (apron)
@@ -85,7 +85,7 @@ def pillow(TL, TR, BR, BL, k=6):
             f'<path d="M{R(TL[0]+4)} {R(TL[1]+3)}Q{R(mt[0])} {R(mt[1]-k+2)} {R(TR[0]-6)} {R(TR[1]+2)}" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.9"/>')
 
 def bed():
-    L, Rr, s0, s1 = -40, 80, 1.0, 1.62
+    L, Rr, s0, s1 = -26, 74, 1.0, 1.62
     o = []
     # floor shadow
     o.append(poly([P(L - 4, 520, s0), P(Rr + 4, 520, s0), P(Rr + 6, 520, s1 + 0.04), P(L - 6, 520, s1 + 0.04)], '#3B2A6B', 'opacity="0.16"'))
@@ -108,8 +108,8 @@ def bed():
     front = [P(L, 450, s1), P(Rr, 450, s1), P(Rr, 478, s1), P(L, 478, s1)]
     o.append(poly(front, '#F2EEFB', 'stroke="#DCD2F2" stroke-width="1.5"'))
     # pillows, leaning against the headboard
-    o.append(pillow(P(-34, 414, 1.02), P(14, 414, 1.02), P(15, 450, 1.16), P(-35, 450, 1.16)))
-    o.append(pillow(P(26, 414, 1.02), P(74, 414, 1.02), P(75, 450, 1.16), P(25, 450, 1.16)))
+    o.append(pillow(P(-20, 414, 1.02), P(20, 414, 1.02), P(21, 450, 1.16), P(-21, 450, 1.16)))
+    o.append(pillow(P(28, 414, 1.02), P(68, 414, 1.02), P(69, 450, 1.16), P(27, 450, 1.16)))
     # duvet: lies over the mattress from s=1.2, drapes over the front and falls in soft folds
     d0, d1, dh = 1.2, s1 + 0.01, 446
     E, F, G, H = P(L - 2, dh, d0), P(Rr + 2, dh, d0), P(Rr + 2, dh, d1), P(L - 2, dh, d1)

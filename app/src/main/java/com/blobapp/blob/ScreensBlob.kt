@@ -53,57 +53,71 @@ fun WardrobeScreen(store: BlobStore) {
     val hat = store.hat()
     var open by rememberSaveable { mutableStateOf<Wardrobe?>(null) }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 10.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 4.dp)) {
         Text("Dress up ${store.name()}", style = Type.Title)
-        Text("Tap ${store.name()} to say hi", style = Type.Body.copy(color = Palette.Muted))
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
-        SceneBox(Modifier.fillMaxWidth().height(230.dp)) {
+        // Mochi stays in view while you dress him
+        SceneBox(Modifier.fillMaxWidth().height(210.dp)) {
             MochiPreview(
                 Modifier.fillMaxSize().padding(top = 8.dp),
                 color = color,
                 hat = hat,
-                description = "${store.name()}, wearing ${if (hat == BlobHat.NONE) "no hat" else hat.label.lowercase()}",
+                description = "${store.name()}, wearing ${if (hat == BlobHat.NONE) "no hat" else hat.label.lowercase()}. Tap to say hi",
             )
-            Pill("Level $level", Color.White, Palette.Plum, Modifier.align(Alignment.TopStart).padding(14.dp))
-            Pill("${BlobLevel.xpToReach(level + 1) - xp} XP to level ${level + 1}", Color.White, Palette.Muted, Modifier.align(Alignment.TopEnd).padding(14.dp))
         }
-        Spacer(Modifier.height(12.dp))
-
-        // what to change: nothing is open until you pick
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Wardrobe.entries.forEach { w ->
-                val on = open == w
-                val shape = RoundedCornerShape(18.dp)
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .height(52.dp)
-                        .clip(shape)
-                        .background(if (on) Palette.Plum else Color.White)
-                        .border(2.dp, if (on) Palette.Plum else Palette.LilacLine, shape)
-                        .clickable(role = Role.Tab) { open = if (on) null else w },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(w.label, style = Type.BodyBold.copy(color = if (on) Color.White else Palette.Ink))
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScrollCompat().padding(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            // 1. what to change, right under him: nothing is open until you pick
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Wardrobe.entries.forEach { w ->
+                    val on = open == w
+                    val shape = RoundedCornerShape(18.dp)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(52.dp)
+                            .clip(shape)
+                            .background(if (on) Palette.Plum else Color.White)
+                            .border(2.dp, if (on) Palette.Plum else Palette.LilacLine, shape)
+                            .clickable(role = Role.Tab) { open = if (on) null else w },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(w.label, style = Type.BodyBold.copy(color = if (on) Color.White else Palette.Ink))
+                    }
+                }
+            }
+
+            // 2. the choices for it
             when (open) {
                 null -> Text(
-                    "Pick Colour, Hat or Name to change how ${store.name()} looks. New colours and hats unlock as you level up.",
+                    "Pick Colour, Hat or Name to change how ${store.name()} looks. Tap ${store.name()} to say hi.",
                     style = Type.Small,
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
                 Wardrobe.COLOUR -> ColourChoices(level, color) { store.setColor(it) }
                 Wardrobe.HAT -> HatChoices(level, color, hat) { store.setHat(it) }
                 Wardrobe.NAME -> NameEditor(store.name(), onDone = { store.setName(it); open = null })
+            }
+
+            // 3. everything else comes after
+            Spacer(Modifier.height(6.dp))
+            BlobCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Level $level", style = Type.Heading)
+                        Text("${BlobLevel.xpToReach(level + 1) - xp} XP to level ${level + 1}", style = Type.Small)
+                    }
+                    Pill("${BlobColors.count { level >= it.unlockLevel }}/${BlobColors.size} colours · ${BlobHat.entries.count { level >= it.unlockLevel }}/${BlobHat.entries.size} hats", Palette.Lilac, Palette.PlumDark)
+                }
+                Spacer(Modifier.height(10.dp))
+                ProgressBar(BlobLevel.progress(xp))
+                Spacer(Modifier.height(8.dp))
+                Text("New colours and hats unlock as you level up.", style = Type.Small)
             }
         }
     }

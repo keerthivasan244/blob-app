@@ -38,7 +38,7 @@ import kotlinx.coroutines.delay
 // ---------------------------------------------------------------- Focus
 
 @Composable
-fun FocusScreen(store: BlobStore, onOpenTasks: () -> Unit) {
+fun FocusScreen(store: BlobStore) {
     val context = LocalContext.current
     dataVersion()
     val focus = store.focus()
@@ -119,7 +119,7 @@ fun FocusScreen(store: BlobStore, onOpenTasks: () -> Unit) {
             Text("Working on", style = Type.Section)
             BlobCard(
                 onClick = {
-                    if (openTasks.isEmpty()) onOpenTasks() else taskIndex = (taskIndex + 1) % (openTasks.size + 1)
+                    if (openTasks.isNotEmpty()) taskIndex = (taskIndex + 1) % (openTasks.size + 1)
                 },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -127,7 +127,7 @@ fun FocusScreen(store: BlobStore, onOpenTasks: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text(task?.title ?: "Nothing in particular", style = Type.BodyBold, maxLines = 1)
                         Text(
-                            if (openTasks.isEmpty()) "Tap to add tasks" else "Tap to switch task",
+                            if (openTasks.isEmpty()) "Write tasks on the fridge to pick one" else "Tap to switch task",
                             style = Type.Small,
                         )
                     }
@@ -180,7 +180,7 @@ private fun tagColors(tag: String): Pair<Color, Color> = when (tag) {
 }
 
 @Composable
-fun TasksScreen(store: BlobStore, onFocusOn: () -> Unit) {
+fun TasksScreen(store: BlobStore) {
     dataVersion()
     val tasks = store.todaysTasks()
     val done = tasks.count { it.done }
@@ -262,9 +262,6 @@ fun TasksScreen(store: BlobStore, onFocusOn: () -> Unit) {
 
         tasks.sortedBy { it.done }.forEach { t -> TaskRow(t, store) }
 
-        if (tasks.any { !it.done }) {
-            SoftButton("Focus on a task", Modifier.fillMaxWidth(), subtext = "start a timer with ${store.name()}", onClick = onFocusOn)
-        }
     }
 }
 

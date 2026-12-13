@@ -71,10 +71,10 @@
       floorName: g ? 'Ground floor · study' : 'First floor · bedroom',
       level: app.level,
       xpText: app.xpText,
-      levelLabel: 'Level ' + app.level + ', ' + app.xpText + '. Open the growth chart',
+      levelLabel: 'Level ' + app.level + ', ' + app.xpText,
       xpBar: Math.max(4, Math.round(104 * app.xpProgress)),
       coins: app.coins,
-      coinLabel: app.coins + ' coins: open the shop',
+      coinLabel: app.coins + ' coins',
       wSun: W === 'sun', wRain: W === 'rain', wStorm: W === 'storm', wNight: W === 'night',
       wet: W === 'rain' || W === 'storm',
       hillFar: tint[0], hillNear: tint[1], treeCol: tint[2],
@@ -148,8 +148,11 @@
     if (action === 'goUp') return move('f');
     if (action === 'goDown') return move('g');
     if (action === 'blobTap') {
+      // Mochi himself is not a door to anywhere: a tap just makes him happy
       if (rubbedNow) { rubbedNow = false; return; }
-      return bridge.open('blob');
+      bridge.haptic('tick');
+      set({ rubbed: true });
+      return later('rub', 1400, function () { set({ rubbed: false }); });
     }
     if (action === 'unlockLocker') {
       if (st.lockerOpen) return bridge.open('locker');
@@ -285,17 +288,43 @@
     el.addEventListener('pointercancel', end);
   }
 
-  // ---- fit the 390 x 844 house into whatever space the app gives it ----
+  // ---- fit the 390 x 844 house to any screen ----
+  // The part that matters (y 40..780) always shows whole and as large as the screen allows.
+  // Narrow, tall screens get more ceiling and floor; wide screens (tablets, landscape, foldables)
+  // get the house centred on a night-sky backdrop. The top bar is laid out in screen space, just
+  // below the status bar, at the same size everywhere.
+  var inset = { top: 24, bottom: 0 };
   function fit() {
-    var w = window.innerWidth, h = window.innerHeight, s = Math.min(w / 390, h / 844);
-    var stage = document.getElementById('stage');
-    stage.style.transform = 'translate(' + Math.round((w - 390 * s) / 2) + 'px,' + Math.round((h - 844 * s) / 2) + 'px) scale(' + s + ')';
+    var w = window.innerWidth, h = window.innerHeight;
+    var avail = h - inset.top - inset.bottom;
+    // up to 14px of each side wall may be trimmed on narrow screens
+    var s = Math.min(w / 362, (avail + 40) / 740);
+    var stage = document.getElementById('stage'), hud = document.getElementById('hud');
+    var tx = (w - 390 * s) / 2, ty;
+    if (844 * s <= h) ty = (h - 844 * s) / 2 + Math.max(0, Math.min((h - 844 * s) / 2, (inset.top - inset.bottom) / 2));
+    else ty = Math.min(0, Math.max(h - 844 * s, inset.top + avail / 2 - 410 * s));
+    stage.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px) scale(' + s + ')';
+    // a few pixels either side: carry the walls and floor on; a real gap: the night-sky backdrop
+    var root = document.documentElement, wide = tx > 48;
+    root.classList.toggle('wide', wide);
+    var fy = Math.round(ty + 652 * s);
+    root.style.background = wide ? '' : 'linear-gradient(#E3DBF8 0,#EFEAFD ' + fy + 'px,#C08A60 ' + fy + 'px,#A87048 100%)';
+    if (hud) {
+      var hw = Math.min(w, 520);
+      hud.style.width = hw + 'px';
+      hud.style.transform = 'translate(' + Math.round((w - hw) / 2) + 'px,' + Math.round(inset.top - 38) + 'px)';
+    }
   }
 
   // ---- what the app can call ----
   window.house = {
     set: function (data) {
       if (typeof data === 'string') data = JSON.parse(data);
+      if (data.insetTop != null || data.insetBottom != null) {
+        inset.top = data.insetTop != null ? data.insetTop : inset.top;
+        inset.bottom = data.insetBottom != null ? data.insetBottom : inset.bottom;
+        fit();
+      }
       for (var k in data) app[k] = data[k];
       apply();
     },
