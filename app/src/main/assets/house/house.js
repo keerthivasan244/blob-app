@@ -12,7 +12,7 @@
     tasks: [], focusing: false, weather: 'sun', night: false,
     owned: {}, apps: [],
   };
-  var st = { floor: 'g', leaving: null, enter: '', leave: '', lockerOpen: false, rubbed: false, lookAt: null, petted: false };
+  var st = { floor: 'g', leaving: null, enter: '', leave: '', lockerOpen: false, rubbed: false, lookAt: null, petted: false, jellyOn: false };
   var timers = {};
 
   function later(key, ms, fn) { clearTimeout(timers[key]); timers[key] = setTimeout(fn, ms); }
@@ -97,7 +97,7 @@
       apps: app.apps.slice(0, 6),
       eye: eye, rubbed: st.rubbed, sparkles: sparkles, hearts: hearts,
       faceRub: st.rubbed, faceCalm: !st.rubbed, faceLook: looking, faceHappy: !st.rubbed && !looking,
-      blobAnim: st.rubbed ? 'wiggle' : 'bob',
+      blobAnim: st.jellyOn ? '' : 'bob',
     };
   }
 
@@ -180,32 +180,107 @@
     el.addEventListener('pointercancel', end);
   }
 
-  // ---- touch: rub Mochi back and forth for a moment, and he wiggles, blushes and sparkles ----
+  // ---- touch: rubbing Mochi ----
+  // Mochi is a soft jelly anchored at his feet. While a finger is on him, his body is pulled
+  // toward it on a spring: the top leans and stretches after the finger, the feet stay put,
+  // and he keeps his volume (taller means thinner). Quick strokes add a kick, so a fast rub
+  // makes him jiggle. Let go and he wobbles back and settles. Rub for a moment and he
+  // squeezes his eyes shut with joy, blushes and sparkles.
+  var jelly = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, held: false, running: false, last: 0, el: null };
+  var MAX_LEAN = 26, MAX_PULL = 14;      // how far the top of Mochi can follow, in house units
+  function jellyFrame(t) {
+    var j = jelly;
+    var dt = Math.min(0.033, (t - (j.last || t)) / 1000) || 0.016;
+    j.last = t;
+    // stiffer and more damped while held (follows the finger), looser once let go (wobbles)
+    var k = j.held ? 260 : 190, c = j.held ? 16 : 7.5;
+    var steps = 4, h = dt / steps;
+    for (var i = 0; i < steps; i++) {
+      j.vx += (k * (j.tx - j.x) - c * j.vx) * h;
+      j.vy += (k * (j.ty - j.y) - c * j.vy) * h;
+      j.x += j.vx * h;
+      j.y += j.vy * h;
+    }
+    applyJelly();
+    var still = Math.abs(j.x) + Math.abs(j.y) + Math.abs(j.vx) / 20 + Math.abs(j.vy) / 20 < 0.05;
+    if (!j.held && still) {
+      j.x = j.y = j.vx = j.vy = 0; applyJelly();
+      j.running = false; j.last = 0;
+      set({ jellyOn: false });
+      return;
+    }
+    requestAnimationFrame(jellyFrame);
+  }
+  function runJelly() {
+    if (jelly.running) return;
+    jelly.running = true; jelly.last = 0;
+    set({ jellyOn: true });
+    requestAnimationFrame(jellyFrame);
+  }
+  function applyJelly() {
+    var el = jelly.el || (jelly.el = document.getElementById('jelly'));
+    if (!el) return;
+    var v = st.floor === 'g' ? { x: 150, y: 560 } : { x: 150, y: 626 };
+    // Mochi's feet, and his height, in house units (his body spans 34..178 of a 200 box drawn at 130)
+    var ax = v.x + 65, ay = v.y + 178 * 0.65, H = 144 * 0.65;
+    var lean = jelly.x, pull = jelly.y;
+    var sy = 1 - pull / H;                               // pulled up: taller; pressed down: squashed
+    sy = Math.max(0.82, Math.min(1.18, sy));
+    var sx = 1 / Math.sqrt(sy);                           // keeps his volume
+    var shear = lean / H;                                 // the top follows the finger, the feet stay
+    var a = sx, b = 0, cc = -shear, d = sy;
+    var e = ax - a * ax - cc * ay + lean * 0.12, f = ay - d * ay;
+    el.setAttribute('transform', 'matrix(' + [a, b, cc, d, e, f].map(function (n) { return n.toFixed(4); }).join(' ') + ')');
+  }
+
   function rubHandlers(el) {
     var r = null;
     el.addEventListener('pointerdown', function (e) {
       try { el.setPointerCapture(e.pointerId); } catch (_) { /* not supported */ }
-      r = { x: e.clientX, y: e.clientY, dist: 0, turns: 0, dir: 0, t: Date.now() };
+      var p = local(e);
+      r = { gx: p.x, gy: p.y, x: e.clientX, y: e.clientY, px: p.x, py: p.y, pt: performance.now(), dist: 0, turns: 0, dir: 0, t: Date.now() };
       rubbedNow = false;
+      jelly.held = true; jelly.tx = 0; jelly.ty = 0;
+      runJelly();
     });
     el.addEventListener('pointermove', function (e) {
       if (!r) return;
       var k = stageScale().k;
-      var dx = (e.clientX - r.x) / k, dy = (e.clientY - r.y) / k;
-      r.dist += Math.hypot(dx, dy);
-      var dir = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 2 * Math.sign(dy);
+      var p = local(e);
+      var now = performance.now();
+      // the body is pulled toward the finger, softly limited so he never tears
+      var dx = p.x - r.gx, dy = p.y - r.gy;
+      jelly.tx = MAX_LEAN * Math.tanh(dx * 0.75 / MAX_LEAN);
+      jelly.ty = MAX_PULL * Math.tanh(dy * 0.5 / MAX_PULL);
+      // a quick stroke gives the jelly a little kick in the same direction
+      var dtm = Math.max(8, now - r.pt);
+      jelly.vx += Math.max(-90, Math.min(90, (p.x - r.px) / dtm * 1000 * 0.06));
+      jelly.vy += Math.max(-60, Math.min(60, (p.y - r.py) / dtm * 1000 * 0.04));
+      r.px = p.x; r.py = p.y; r.pt = now;
+      runJelly();
+
+      // counting a real rub: back-and-forth strokes for half a second
+      var mx = (e.clientX - r.x) / k, my = (e.clientY - r.y) / k;
+      r.dist += Math.hypot(mx, my);
+      var dir = Math.abs(mx) >= Math.abs(my) ? Math.sign(mx) : 2 * Math.sign(my);
       if (dir && r.dir && dir !== r.dir) r.turns += 1;
       if (dir) r.dir = dir;
       r.x = e.clientX; r.y = e.clientY;
-      if (r.dist > 240 && r.turns >= 3 && Date.now() - r.t > 500) {
+      if (r.dist > 200 && r.turns >= 3 && Date.now() - r.t > 450) {
         rubbedNow = true;
         r.dist = 0; r.turns = 0; r.t = Date.now();
+        if (!st.rubbed) bridge.haptic('rub');
         set({ rubbed: true });
-        bridge.haptic('rub');
-        later('rub', 2600, function () { set({ rubbed: false }); });
       }
+      if (st.rubbed) later('rub', 1800, function () { set({ rubbed: false }); });
     });
-    var end = function () { if (r && r.dist > 30) rubbedNow = true; r = null; };
+    var end = function () {
+      if (r && r.dist > 30) rubbedNow = true;
+      r = null;
+      jelly.held = false; jelly.tx = 0; jelly.ty = 0;
+      runJelly();
+      if (st.rubbed) later('rub', 1800, function () { set({ rubbed: false }); });
+    };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
   }

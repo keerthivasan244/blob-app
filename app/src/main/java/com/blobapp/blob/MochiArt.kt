@@ -1,0 +1,229 @@
+package com.blobapp.blob
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.PathParser
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * Mochi as he looks in the house, drawn with Android's own canvas: the same shapes, in the
+ * house's 200 x 200 design units. Used for the home-screen widget and the Blob page.
+ */
+object MochiArt {
+    enum class Face { HAPPY, RUB, LOOK }
+
+    /**
+     * Draws Mochi in a [size] x [size] box at the canvas origin.
+     * [look] is a point in the box's own 0..200 units for the eyes to follow (with [Face.LOOK]).
+     * [sparkleMillis] is the time for the sparkle and heart animation, or null for none.
+     * [lean] tips the top of his body sideways (design units), [stretch] makes him taller (>1) or squashed (<1).
+     * Synchronized: the widget draws from a background thread, and the paints are shared.
+     */
+    @Synchronized
+    fun draw(
+        c: Canvas,
+        size: Float,
+        color: BlobColor,
+        hat: BlobHat,
+        face: Face = Face.HAPPY,
+        look: Pair<Float, Float>? = null,
+        sparkleMillis: Long? = null,
+        lean: Float = 0f,
+        stretch: Float = 1f,
+        shadow: Boolean = true,
+    ) {
+        val unit = size / 200f
+        c.save()
+        c.scale(unit, unit)
+        if (shadow) {
+            fill.color = Color.argb(41, 31, 27, 77)
+            c.drawOval(RectF(34f, 172f, 166f, 194f), fill)
+        }
+        // soft-body lean and stretch, anchored at the feet
+        c.save()
+        val sy = stretch
+        val sx = 1f / kotlin.math.sqrt(sy)
+        c.concat(Matrix().apply {
+            setValues(floatArrayOf(sx, -lean / 144f, 100f - sx * 100f + lean / 144f * 178f, 0f, sy, 178f - sy * 178f, 0f, 0f, 1f))
+        })
+
+        val body = RadialGradient(70f, 60f, 160f, color.light.toArgb(), color.main.toArgb(), Shader.TileMode.CLAMP)
+        fun blob(draw: () -> Unit) { fill.shader = body; draw(); fill.shader = null }
+
+        for (cx in floatArrayOf(72f, 128f)) {
+            val r = RectF(cx - 17f, 168f, cx + 17f, 184f)
+            blob { c.drawOval(r, fill) }; c.drawOval(r, edge)
+        }
+        for ((cx, rot) in listOf(30f to -30f, 170f to 30f)) {
+            c.save(); c.rotate(rot, cx, 132f)
+            val r = RectF(cx - 12f, 124f, cx + 12f, 140f)
+            blob { c.drawOval(r, fill) }; c.drawOval(r, edge)
+            c.restore()
+        }
+        blob { c.drawPath(SPROUT, fill) }
+        c.drawPath(SPROUT, edge)
+        c.save(); c.rotate(-25f, 72f, 62f)
+        fill.color = Color.argb(166, 255, 255, 255); c.drawOval(RectF(57f, 54f, 87f, 70f), fill)
+        c.restore()
+
+        drawHat(c, hat)
+
+        when (face) {
+            Face.RUB -> { stroke(8f); c.drawPath(RUB_EYES, line) }
+            Face.LOOK -> {
+                for (ex in floatArrayOf(78f, 122f)) {
+                    val r = RectF(ex - 15f, 77f, ex + 15f, 111f)
+                    fill.color = Color.WHITE; c.drawOval(r, fill)
+                    // as thick as the closed, happy eyes
+                    stroke(7f); c.drawOval(r, line)
+                    var px = ex
+                    var py = 94f
+                    if (look != null) {
+                        val dx = look.first - ex
+                        val dy = look.second - 94f
+                        val d = max(hypot(dx, dy), 1f)
+                        val m = min(6f, d / 14f)
+                        px += dx / d * m
+                        py += dy / d * m * 1.2f
+                    }
+                    fill.color = INK; c.drawCircle(px, py, 8f, fill)
+                    fill.color = Color.WHITE; c.drawCircle(px - 2.6f, py - 3f, 2.6f, fill)
+                }
+            }
+            Face.HAPPY -> { stroke(8f); c.drawPath(HAPPY_EYES, line) }
+        }
+        if (face == Face.RUB) {
+            fill.color = INK; c.drawPath(OPEN_MOUTH, fill)
+            fill.color = Color.parseColor("#FF7A9C"); c.drawPath(TONGUE, fill)
+            fill.color = Color.argb(204, 255, 111, 145)
+            c.drawOval(RectF(40f, 110f, 72f, 130f), fill); c.drawOval(RectF(128f, 110f, 160f, 130f), fill)
+        } else {
+            fill.color = INK; c.drawPath(SMILE, fill)
+            fill.color = Color.argb(115, 255, 111, 145)
+            c.drawOval(RectF(45f, 112f, 71f, 128f), fill); c.drawOval(RectF(129f, 112f, 155f, 128f), fill)
+        }
+        c.restore()
+
+        if (sparkleMillis != null) drawSparkles(c, sparkleMillis)
+        c.restore()
+    }
+
+    /** A still picture with room around Mochi for his sparkles; transparent everywhere else. */
+    fun bitmap(px: Int, color: BlobColor, hat: BlobHat, face: Face = Face.HAPPY, sparkleMillis: Long? = null): Bitmap {
+        val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val size = px * 0.7f
+        c.translate((px - size) / 2f, px * 0.28f)
+        draw(c, size, color, hat, face, sparkleMillis = sparkleMillis)
+        return bmp
+    }
+
+    private fun drawHat(c: Canvas, hat: BlobHat) {
+        when (hat) {
+            BlobHat.BERET -> {
+                fill.color = PLUM
+                c.save(); c.rotate(-10f, 100f, 34f); c.drawOval(RectF(54f, 21f, 146f, 47f), fill); c.restore()
+                c.drawCircle(100f, 20f, 7f, fill)
+            }
+            BlobHat.FLOWERS -> {
+                fill.color = Color.parseColor("#FF8FB1"); c.drawCircle(62f, 46f, 11f, fill); c.drawCircle(138f, 46f, 11f, fill)
+                fill.color = Color.parseColor("#FFD66B"); c.drawCircle(100f, 32f, 11f, fill)
+                fill.color = Color.WHITE; c.drawCircle(81f, 37f, 9f, fill); c.drawCircle(119f, 37f, 9f, fill)
+            }
+            BlobHat.PHONES -> {
+                line.strokeWidth = 9f; line.color = PLUM; c.drawPath(PHONES_BAND, line)
+                fill.color = Color.parseColor("#F06FA8")
+                c.drawRoundRect(RectF(30f, 80f, 52f, 118f), 10f, 10f, fill); c.drawRoundRect(RectF(148f, 80f, 170f, 118f), 10f, 10f, fill)
+            }
+            BlobHat.CROWN -> {
+                fill.shader = LinearGradient(0f, 8f, 0f, 46f, Color.parseColor("#FFE58A"), Color.parseColor("#F5B82E"), Shader.TileMode.CLAMP)
+                c.drawPath(CROWN, fill); fill.shader = null
+                line.strokeWidth = 3f; line.color = Color.parseColor("#C98A12"); c.drawPath(CROWN, line)
+                fill.color = Color.parseColor("#F06FA8"); c.drawCircle(100f, 30f, 4f, fill)
+            }
+            BlobHat.NONE -> Unit
+        }
+    }
+
+    /** Sparkles burst and hearts float up around Mochi, as in the house. In 200-unit space. */
+    private fun drawSparkles(c: Canvas, now: Long) {
+        val cx = 100f
+        val cy = 95f
+        val k = 200f / 130f
+        for (s in SPARKLES) {
+            val t = ((now + 1100 - s.delay) % 1100) / 1100f
+            val scale = when {
+                t < 0.3f -> t / 0.3f * 1.2f
+                t < 0.7f -> 1.2f - (t - 0.3f) / 0.4f * 0.3f
+                else -> 0.9f * (1f - (t - 0.7f) / 0.3f)
+            }
+            if (scale <= 0f) continue
+            val sz = s.size * k * scale
+            c.save()
+            c.translate(cx + s.dx * k, cy + s.dy * k)
+            if (t > 0.7f) c.rotate((t - 0.7f) / 0.3f * 60f)
+            c.scale(sz / 20f, sz / 20f)
+            c.translate(-10f, -10f)
+            fill.color = s.color
+            c.drawPath(STAR, fill)
+            c.restore()
+        }
+        for (h in HEARTS) {
+            val t = ((now + 1600 - h.delay) % 1600) / 1600f
+            val alpha = if (t < 0.2f) t / 0.2f else 1f - (t - 0.2f) / 0.8f
+            val sc = (0.6f + 0.5f * t) * 18f / 24f * k
+            c.save()
+            c.translate(cx + h.dx * k, cy + (h.dy - 36f * t) * k)
+            c.scale(sc, sc)
+            fill.color = Color.argb((alpha * 255).toInt().coerceIn(0, 255), 240, 111, 168)
+            c.drawPath(HEART, fill)
+            c.restore()
+        }
+    }
+
+    private fun stroke(width: Float) {
+        line.strokeWidth = width
+        line.color = INK
+    }
+
+    private class Spark(val dx: Float, val dy: Float, val size: Float, val delay: Long, val color: Int)
+    private class Heart(val dx: Float, val dy: Float, val delay: Long)
+
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.argb(46, 59, 42, 107) }
+    private val INK = Color.parseColor("#1F1B4D")
+    private val PLUM = Color.parseColor("#5B4BD6")
+
+    private fun p(d: String): Path = PathParser.createPathFromPathData(d)
+    private val SPROUT = p("M100 34C136 34 156 60 158 92C160 116 176 130 174 152C172 172 146 178 100 178C54 178 28 172 26 152C24 130 40 116 42 92C44 60 64 34 100 34Z")
+    private val HAPPY_EYES = p("M66 98Q78 84 90 98M110 98Q122 84 134 98")
+    private val RUB_EYES = p("M66 86L88 97L66 108M134 86L112 97L134 108")
+    private val SMILE = p("M82 122Q100 148 118 122Z")
+    private val OPEN_MOUTH = p("M78 118Q100 160 122 118Z")
+    private val TONGUE = p("M90 136Q100 146 110 136Q100 132 90 136Z")
+    private val PHONES_BAND = p("M44 94Q44 28 100 28Q156 28 156 94")
+    private val CROWN = p("M70 46L74 14L88 30L100 8L112 30L126 14L130 46Z")
+    private val STAR = p("M10 0l2.6 7.4L20 10l-7.4 2.6L10 20l-2.6-7.4L0 10l7.4-2.6z")
+    private val HEART = p("M12 7c-3-6-12-3-8 4l8 8 8-8c4-7-5-10-8-4z").apply { transform(Matrix().apply { setTranslate(-12f, -12f) }) }
+
+    private val GOLD = Color.parseColor("#FFD45E")
+    private val PINK = Color.parseColor("#FF9EC4")
+    private val SPARKLES = listOf(
+        Spark(-62f, -40f, 16f, 0, GOLD), Spark(54f, -52f, 13f, 350, Color.WHITE), Spark(66f, 4f, 18f, 700, GOLD),
+        Spark(-70f, 14f, 12f, 350, PINK), Spark(-30f, -70f, 11f, 700, Color.WHITE), Spark(24f, -78f, 15f, 0, PINK),
+        Spark(48f, 40f, 11f, 350, Color.WHITE),
+    )
+    private val HEARTS = listOf(Heart(-26f, -60f, 0), Heart(10f, -74f, 550), Heart(40f, -58f, 1100))
+}

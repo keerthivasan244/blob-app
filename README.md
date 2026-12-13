@@ -11,12 +11,11 @@ Walk away and stay away, and Blob grows.
   app: the desk to focus, the fridge for tasks (finished ones turn into gold stars on the door),
   the bed for your weekly dream, the wardrobe to dress up. The locker upstairs holds your guarded
   apps: tap it and the padlock opens, the door swings out and you see them inside.
-  Rub Mochi for a moment and he wiggles, blushes and sparkles. Press and hold anywhere empty and
+  Rub Mochi and his soft body leans and stretches after your finger, then wobbles back; keep
+  rubbing and he squeezes his eyes shut, blushes and sparkles. Press and hold anywhere empty and
   his eyes follow your finger.
-- **Mochi on your home screen:** in the Blob tab, pick a photo and tap "Put Mochi there". Mochi
-  becomes your live wallpaper: just Mochi standing on your photo, no box or background. Rub him
-  and he wiggles, blushes and sparkles; press and hold anywhere empty and his eyes follow your
-  finger. (A normal widget can't do this: widgets only get taps, never drags.)
+- **Mochi widget:** just Mochi on your home screen, no box and no background, in his colour and
+  hat. Tap him and he squeezes his eyes shut, blushes and sparkles for a moment.
 - **Window weather (optional):** the view outside moves (clouds, birds, a swaying tree) and can
   show the real weather where you are: rain, thunderstorms with lightning, clear nights. It is off
   until you turn it on in the window card. Then Blob sends only your rough area (about 10 km) to
@@ -35,15 +34,15 @@ Walk away and stay away, and Blob grows.
   or end early. It keeps running with the app closed, and a notification says well done.
   1 XP per 5 minutes, +10 bonus for finishing.
 - **Tasks:** today's to-do list with tags. +15 XP for each one you tick.
-- **Dress up:** six colours and four hats, unlocked as your blob levels up. Rename it any time.
+- **Dress up:** Mochi stays in view while you pick Colour, Hat or Name; six colours and four hats
+  unlock as your blob levels up.
 - **Weekly dream:** your last 7 days: walk-aways, focus minutes per day, tasks, XP, streak and
   time saved, with a share button.
 - **Guarded apps:** switch apps on and off, add or remove apps, set the pause strength, check
   that the watcher works, add widgets.
 - **Friends:** invite a friend through any app. Co-focus and baby blobs need a server and are
   marked "coming soon".
-- **Widgets:** your blob on your home screen (mood, outfit, level, today), and a one-tap
-  "Focus with your blob" shortcut.
+- **Widgets:** Mochi (see above), and a one-tap "Focus with your blob" shortcut.
 
 Everything stays on the phone, except the optional window weather (your rough area, sent to Open-Meteo).
 Blob only sees the *name* of the app in front, never the screen.

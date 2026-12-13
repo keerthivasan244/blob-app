@@ -3,21 +3,22 @@ package com.blobapp.blob
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateFormat
-import android.view.View
 import android.widget.RemoteViews
 import java.util.Date
 
 /**
- * The home-screen widget: a picture of your blob in its current mood and outfit,
- * its name and level, an XP bar and a line about today. Tapping it opens Blob.
+ * The Mochi widget: just Mochi, in his colour and hat, with no background at all.
+ * Tap him and he reacts like when you rub him in the house: eyes squeezed shut,
+ * a big smile, blushing, with sparkles and hearts, then he settles again.
  *
- * It refreshes whenever Blob's data changes (see [BlobWidget.refresh]) and every
- * 30 minutes, so night-time sleepiness and finished rewards show up on their own.
+ * Widgets only receive taps (never a finger moving), so rubbing and eye tracking
+ * live in the house; the widget answers a tap.
  */
 class BlobWidgetProvider : AppWidgetProvider() {
 
@@ -26,6 +27,15 @@ class BlobWidgetProvider : AppWidgetProvider() {
         store.processPendingRewards()
         store.checkFocusFinished()
         appWidgetIds.forEach { BlobWidget.draw(context, manager, it) }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == BlobWidget.ACTION_TAP) {
+            val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            if (id != AppWidgetManager.INVALID_APPWIDGET_ID) BlobWidget.react(context, id, goAsync())
+            return
+        }
+        super.onReceive(context, intent)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -48,6 +58,7 @@ class FocusWidgetProvider : AppWidgetProvider() {
 object BlobWidget {
 
     const val EXTRA_TAB = "tab"
+    const val ACTION_TAP = "com.blobapp.blob.MOCHI_TAP"
     const val EXTRA_START_FOCUS = "start_focus"
 
     private fun provider(context: Context) = ComponentName(context, BlobWidgetProvider::class.java)
@@ -77,30 +88,47 @@ object BlobWidget {
         return manager.requestPinAppWidget(if (focus) focusProvider(context) else provider(context), null, null)
     }
 
+    private const val PICTURE_PX = 300
+
     internal fun draw(context: Context, manager: AppWidgetManager, widgetId: Int) {
         val store = BlobStore(context)
-        val xp = store.xp()
-        val level = BlobLevel.levelFor(xp)
-        val watcherOn = PhoneAccess.isWatcherEnabled(context)
-        val mood = BlobMoods.current(context, store)
-
-        // Small widgets (around 2x1 or 1x1) show only the blob and level.
-        val options = manager.getAppWidgetOptions(widgetId)
-        val minHeightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
-        val compact = minHeightDp in 1 until 140
-
         val views = RemoteViews(context.packageName, R.layout.widget_blob)
-        views.setImageViewBitmap(R.id.blob_image, BlobBitmap.render(320, level, mood, store.color(), store.hat()))
-        views.setTextViewText(R.id.level_text, if (compact) "Lv $level" else "${store.name()} · Level $level")
-        views.setProgressBar(R.id.xp_bar, 100, (BlobLevel.progress(xp) * 100).toInt(), false)
-        views.setTextViewText(R.id.stats_text, statsLine(context, store, mood, watcherOn))
-
-        val detail = if (compact) View.GONE else View.VISIBLE
-        views.setViewVisibility(R.id.xp_bar, detail)
-        views.setViewVisibility(R.id.stats_text, detail)
-        views.setOnClickPendingIntent(R.id.widget_root, openApp(context, 0, null, false))
-
+        views.setImageViewBitmap(R.id.blob_image, MochiArt.bitmap(PICTURE_PX, store.color(), store.hat()))
+        views.setOnClickPendingIntent(R.id.widget_root, tap(context, widgetId))
         manager.updateAppWidget(widgetId, views)
+    }
+
+    /** Plays Mochi's happy reaction on one widget: a few frames over about two and a half seconds. */
+    internal fun react(context: Context, widgetId: Int, done: BroadcastReceiver.PendingResult) {
+        val app = context.applicationContext
+        Thread {
+            try {
+                val manager = AppWidgetManager.getInstance(app)
+                val store = BlobStore(app)
+                val color = store.color()
+                val hat = store.hat()
+                var t = 0L
+                while (t <= 2400L) {
+                    val views = RemoteViews(app.packageName, R.layout.widget_blob)
+                    views.setImageViewBitmap(R.id.blob_image, MochiArt.bitmap(PICTURE_PX, color, hat, MochiArt.Face.RUB, sparkleMillis = t))
+                    manager.partiallyUpdateAppWidget(widgetId, views)
+                    Thread.sleep(200)
+                    t += 200
+                }
+                draw(app, manager, widgetId)
+            } catch (_: Exception) {
+                // the widget went away: nothing to do
+            } finally {
+                done.finish()
+            }
+        }.start()
+    }
+
+    private fun tap(context: Context, widgetId: Int): PendingIntent {
+        val intent = Intent(context, BlobWidgetProvider::class.java)
+            .setAction(ACTION_TAP)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        return PendingIntent.getBroadcast(context, 1000 + widgetId, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     internal fun drawFocus(context: Context, manager: AppWidgetManager, widgetId: Int) {
@@ -131,28 +159,5 @@ object BlobWidget {
             context, requestCode, intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-    }
-
-    private fun statsLine(context: Context, store: BlobStore, mood: BlobMood, watcherOn: Boolean): String {
-        if (!watcherOn) return BlobMoods.line(mood, watcherOn = false)
-        val focus = store.focus()
-        if (focus.running) {
-            val at = DateFormat.getTimeFormat(context).format(Date(focus.endAt))
-            return "Focusing until $at"
-        }
-        val pending = store.pendingRewards().firstOrNull()
-        if (pending != null) {
-            // A clock time, because widgets don't redraw every minute.
-            val at = DateFormat.getTimeFormat(context).format(Date(pending.dueAtMillis))
-            return "+${BlobStore.RESIST_XP} XP at $at"
-        }
-        val resisted = store.resistedToday()
-        val tasks = store.todaysTasks()
-        val done = tasks.count { it.done }
-        return when {
-            tasks.isNotEmpty() && done < tasks.size -> "$done of ${tasks.size} tasks done"
-            resisted > 0 -> "$resisted walk-away${if (resisted == 1) "" else "s"} today"
-            else -> BlobMoods.line(mood, watcherOn = true)
-        }
     }
 }
