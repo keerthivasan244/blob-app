@@ -52,6 +52,7 @@ fun TodayScreen(
     onOpenDream: () -> Unit,
     onOpenGuard: () -> Unit,
     onGoTo: (Tab) -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     dataVersion()
@@ -66,7 +67,7 @@ fun TodayScreen(
     val pending = store.pendingRewards().firstOrNull()
     val today = days.last()
 
-    Page(title = greeting(), subtitle = "$name is ${moodWord(mood)} today") {
+    Page(title = greeting(), subtitle = "$name is ${moodWord(mood)} today", top = onBack?.let { back -> { BackLink("Home", back) } }) {
         WeekStrip(days, store.color())
 
         SceneBox(Modifier.fillMaxWidth().height(250.dp)) {

@@ -12,8 +12,8 @@ android {
         applicationId = "com.blobapp.blob"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
     }
 
     // A fixed debug key, so every cloud build can be installed over the previous one.

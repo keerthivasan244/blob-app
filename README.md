@@ -7,7 +7,23 @@ Walk away and stay away, and Blob grows.
 ## What the app does
 
 - **Onboarding:** meet your blob, name it, pick its colour and choose the apps it guards.
-- **Today:** a week strip of your blob's moods, your blob in its little scene, level and XP,
+- **Home: Mochi's house.** The app opens inside Mochi's two-floor house. Tap things to use the
+  app: the desk to focus, the fridge for tasks (finished ones turn into gold stars on the door),
+  the bed for your weekly dream, the wardrobe to dress up. The locker upstairs holds your guarded
+  apps: tap it and the padlock opens, the door swings out and you see them inside.
+  Rub Mochi for a moment and he wiggles, blushes and sparkles. Press and hold anywhere empty and
+  his eyes follow your finger.
+- **Mochi on your home screen:** in the Blob tab, pick a photo and tap "Put Mochi there". Mochi
+  becomes your live wallpaper: just Mochi standing on your photo, no box or background. Rub him
+  and he wiggles, blushes and sparkles; press and hold anywhere empty and his eyes follow your
+  finger. (A normal widget can't do this: widgets only get taps, never drags.)
+- **Window weather (optional):** the view outside moves (clouds, birds, a swaying tree) and can
+  show the real weather where you are: rain, thunderstorms with lightning, clear nights. It is off
+  until you turn it on in the window card. Then Blob sends only your rough area (about 10 km) to
+  Open-Meteo every 30 minutes while the house is open. You can also preview each weather.
+- **Coins and the shop:** +3 coins a task, +10 a finished focus session, +5 a walk-away. Spend them
+  on fairy lights, sunny wallpaper or a star rug for the house.
+- **Today's numbers:** a week strip of your blob's moods, your blob in its little scene, level and XP,
   today's walk-aways, focus minutes and tasks, and any reward that is on its way.
 - **Pause screen:** a calm, breathing countdown before a guarded app opens. Its length depends
   on the pause strength you choose (Gentle 5–15 s, Firm 10–20 s, Strict 15–30 s) and grows the
@@ -29,7 +45,8 @@ Walk away and stay away, and Blob grows.
 - **Widgets:** your blob on your home screen (mood, outfit, level, today), and a one-tap
   "Focus with your blob" shortcut.
 
-Everything stays on the phone. Blob only sees the *name* of the app in front, never the screen.
+Everything stays on the phone, except the optional window weather (your rough area, sent to Open-Meteo).
+Blob only sees the *name* of the app in front, never the screen.
 
 ## Install on your phone
 
@@ -72,3 +89,9 @@ app/src/main/java/com/blobapp/blob/
   BlobStore.kt           Everything Blob remembers (on-device storage)
   PhoneAccess.kt         Permission checks, settings shortcuts, app list, usage stats
 ```
+
+## The house drawing
+
+The house is generated, not hand-drawn. `design/house/` holds the generator shared with the design
+canvas. After changing it, run `python3 design/house/export_app.py` to rebuild
+`app/src/main/assets/house/` (the page, its runtime `house.js` and the fonts).

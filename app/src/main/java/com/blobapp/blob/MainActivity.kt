@@ -30,14 +30,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 
 enum class Tab(val label: String, val icon: ImageVector) {
-    TODAY("Today", Icons.Home),
+    TODAY("Home", Icons.Home),
     FOCUS("Focus", Icons.Timer),
     TASKS("Tasks", Icons.Tasks),
     BLOB("Blob", Icons.Blob),
     FRIENDS("Friends", Icons.Friends),
 }
 
-enum class SubScreen { NONE, DREAM, GUARD, PICKER }
+enum class SubScreen { NONE, DREAM, GUARD, PICKER, STATS }
 
 class MainActivity : ComponentActivity() {
 
@@ -155,13 +155,20 @@ private fun BlobApp(requestedTab: MutableState<Tab?>) {
                 SubScreen.DREAM -> DreamScreen(store, onBack = { sub = SubScreen.NONE })
                 SubScreen.GUARD -> GuardScreen(store, onBack = { sub = SubScreen.NONE }, onAddApps = { sub = SubScreen.PICKER })
                 SubScreen.PICKER -> AppPickerScreen(store, onDone = { sub = SubScreen.GUARD })
+                SubScreen.STATS -> TodayScreen(
+                    store,
+                    onOpenDream = { sub = SubScreen.DREAM },
+                    onOpenGuard = { sub = SubScreen.GUARD },
+                    onGoTo = { tab = it; sub = SubScreen.NONE },
+                    onBack = { sub = SubScreen.NONE },
+                )
                 SubScreen.NONE -> when (tab) {
-                    Tab.TODAY -> TodayScreen(
-                        store,
-                        onOpenDream = { sub = SubScreen.DREAM },
-                        onOpenGuard = { sub = SubScreen.GUARD },
-                        onGoTo = { tab = it },
-                    )
+                    Tab.TODAY -> HouseScreen(store) { action ->
+                        when (action) {
+                            is HouseAction.GoTab -> tab = action.tab
+                            is HouseAction.Open -> sub = action.sub
+                        }
+                    }
                     Tab.FOCUS -> FocusScreen(store, onOpenTasks = { tab = Tab.TASKS })
                     Tab.TASKS -> TasksScreen(store, onFocusOn = { tab = Tab.FOCUS })
                     Tab.BLOB -> WardrobeScreen(store)
