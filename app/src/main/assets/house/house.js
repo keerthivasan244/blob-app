@@ -190,13 +190,27 @@
   }
   // While Mochi is on the ground-floor stairs, the railing is drawn again in front of him, and
   // once he passes the wall he is only seen through the doorway.
+  // On the stairs Mochi is moved into the ground floor's own drawing, between the steps and the
+  // railing, so the real railing passes in front of him. Nothing is copied or redrawn, so the stairs
+  // look exactly the same whether he is on them or not. Off the stairs he goes back to his layer.
+  var home = null;
   function onStairs(on) {
-    var f = document.getElementById('stairFront'), e = els();
-    if (f) f.style.display = on ? '' : 'none';
-    var base = document.getElementById('stairRail');
-    if (base) base.style.visibility = on ? 'hidden' : '';
-    if (e.run) { if (on) e.run.setAttribute('clip-path', 'url(#mochiStairClip)'); else e.run.removeAttribute('clip-path'); }
+    var e = els(), rail = document.getElementById('stairRail');
+    if (!e.run || !rail) return;
+    if (on && !home) {
+      home = document.createComment('mochi');
+      e.sh.parentNode.insertBefore(home, e.sh);
+      rail.parentNode.insertBefore(e.sh, rail);
+      rail.parentNode.insertBefore(e.run, rail);
+      e.run.setAttribute('clip-path', 'url(#mochiStairClip)');
+    } else if (!on && home) {
+      home.parentNode.insertBefore(e.sh, home);
+      home.parentNode.insertBefore(e.run, home);
+      home.remove(); home = null;
+      e.run.removeAttribute('clip-path');
+    }
   }
+
   function unpose() {
     var e = els();
     if (!e.run) return;
@@ -482,7 +496,9 @@
         : 'polygon(' + pts.map(function (q) { return (q[0] - x0) + 'px ' + (q[1] - y0) + 'px'; }).join(',') + ')';
     });
     document.querySelectorAll('[data-tap]').forEach(function (el) {
-      el.addEventListener('click', function () { tap(el.getAttribute('data-tap')); });
+      // a tap never leaves the button focused (no glow or ring stays on the thing you tapped)
+      el.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+      el.addEventListener('click', function () { el.blur(); tap(el.getAttribute('data-tap')); });
     });
     document.querySelectorAll('[data-look]').forEach(lookHandlers);
     document.querySelectorAll('[data-rub]').forEach(rubHandlers);
