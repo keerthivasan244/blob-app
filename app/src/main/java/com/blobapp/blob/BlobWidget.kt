@@ -94,6 +94,7 @@ object BlobWidget {
         val store = BlobStore(context)
         val views = RemoteViews(context.packageName, R.layout.widget_blob)
         views.setImageViewBitmap(R.id.blob_image, MochiArt.bitmap(PICTURE_PX, store.color(), store.hat()))
+        views.setContentDescription(R.id.blob_image, "${store.name()}. Tap to make them happy")
         views.setOnClickPendingIntent(R.id.widget_root, tap(context, widgetId))
         manager.updateAppWidget(widgetId, views)
     }
@@ -137,6 +138,7 @@ object BlobWidget {
         val views = RemoteViews(context.packageName, R.layout.widget_focus)
         val mood = if (focus.running) BlobMood.FOCUSED else BlobMood.CALM
         views.setImageViewBitmap(R.id.focus_blob, BlobBitmap.render(160, store.level(), mood, store.color(), store.hat()))
+        views.setContentDescription(R.id.focus_blob, store.name())
         val label = when {
             focus.running -> {
                 val at = DateFormat.getTimeFormat(context).format(Date(focus.endAt))

@@ -18,6 +18,11 @@
   function later(key, ms, fn) { clearTimeout(timers[key]); timers[key] = setTimeout(fn, ms); }
   function set(patch) { for (var k in patch) st[k] = patch[k]; apply(); }
 
+  // Mochi's spot on each floor: the top-left of his 130 x 130 picture. His feet are at
+  // (x + 65, y + 116), and that is the point every run, jump and wobble is anchored to.
+  var SPOT = { g: { x: 150, y: 520 }, f: { x: 150, y: 584 } };
+  function feetOf(f) { var s = SPOT[f]; return { x: s.x + 65, y: s.y + 116 }; }
+
   function move(to) {
     if (st.floor === to) return;
     var up = to === 'f';
@@ -33,7 +38,8 @@
     var W = app.weather;
     var g = st.floor === 'g';
     var moving = !!st.leaving;
-    var blob = g ? { x: 150, y: 560, cx: 215, sy: 676, hx: 238, hy: 552 } : { x: 150, y: 626, cx: 215, sy: 742, hx: 238, hy: 618 };
+    var sp = SPOT[st.floor];
+    var blob = { x: sp.x, y: sp.y, cx: sp.x + 65, sy: sp.y + 116, hx: sp.x + 88, hy: sp.y - 8 };
     var tint = { sun: ['#BFE3A6', '#8FCB7A', '#5FA35A'], rain: ['#9BB39A', '#77997A', '#4E7A55'], storm: ['#7F9284', '#5F7666', '#3F5E49'], night: ['#45507A', '#36406A', '#2B3A5C'] }[W] || ['#BFE3A6', '#8FCB7A', '#5FA35A'];
 
     // fridge notes: today's first four tasks, on the fridge door in its perspective
@@ -50,11 +56,13 @@
     function eyeAt(cx, cy) {
       if (!st.lookAt) return [cx, cy];
       var dx = st.lookAt.x - (blob.x + cx * k), dy = st.lookAt.y - (blob.y + cy * k);
-      var dd = Math.hypot(dx, dy) || 1, m = Math.min(6, dd / 14);
+      var dd = Math.hypot(dx, dy) || 1, m = Math.min(3.5, dd / 20);
       return [Math.round((cx + dx / dd * m) * 10) / 10, Math.round((cy + dy / dd * m * 1.2) * 10) / 10];
     }
-    var l = eyeAt(78, 94), r = eyeAt(122, 94);
-    var eye = { lx: l[0], ly: l[1], rx: r[0], ry: r[1], lhx: l[0] - 2.6, lhy: l[1] - 3, rhx: r[0] - 2.6, rhy: r[1] - 3 };
+    var l = eyeAt(78, 96), r = eyeAt(122, 96);
+    // big, glossy eyes: a large sparkle up top and a little one below
+    var eye = { lx: l[0], ly: l[1], rx: r[0], ry: r[1], lhx: l[0] + 4, lhy: l[1] - 4.5, rhx: r[0] + 4, rhy: r[1] - 4.5,
+      lsx: l[0] - 4.5, lsy: l[1] + 5, rsx: r[0] - 4.5, rsy: r[1] + 5 };
 
     var cx = blob.x + 65, cy = blob.y + 62;
     var sparkles = [[-62, -40, 16, 0, '#FFD45E'], [54, -52, 13, 1, '#FFFFFF'], [66, 4, 18, 2, '#FFD45E'], [-70, 14, 12, 1, '#FF9EC4'], [-30, -70, 11, 2, '#FFFFFF'], [24, -78, 15, 0, '#FF9EC4'], [48, 40, 11, 1, '#FFFFFF']]
@@ -71,10 +79,10 @@
       floorName: g ? 'Ground floor · study' : 'First floor · bedroom',
       level: app.level,
       xpText: app.xpText,
-      levelLabel: 'Level ' + app.level + ', ' + app.xpText + '. Open the growth chart',
+      levelLabel: 'Level ' + app.level + ', ' + app.xpText,
       xpBar: Math.max(4, Math.round(104 * app.xpProgress)),
       coins: app.coins,
-      coinLabel: app.coins + ' coins: open the shop',
+      coinLabel: app.coins + ' coins',
       wSun: W === 'sun', wRain: W === 'rain', wStorm: W === 'storm', wNight: W === 'night',
       wet: W === 'rain' || W === 'storm',
       hillFar: tint[0], hillNear: tint[1], treeCol: tint[2],
@@ -96,6 +104,8 @@
       shackleClass: st.lockerOpen ? 'shackleUp' : '',
       apps: app.apps.slice(0, 6),
       eye: eye, rubbed: st.rubbed, sparkles: sparkles, hearts: hearts,
+      name: app.name,
+      plateFont: app.name.length <= 8 ? 15 : app.name.length <= 11 ? 13 : 11,
       faceRub: st.rubbed, faceCalm: !st.rubbed, faceLook: looking, faceHappy: !st.rubbed && !looking,
       blobAnim: st.jellyOn ? '' : 'bob',
     };
@@ -145,11 +155,12 @@
   // ---- taps ----
   var rubbedNow = false;
   function tap(action) {
-    if (action === 'goUp') return move('f');
-    if (action === 'goDown') return move('g');
+    if (action === 'goUp') return go('f');
+    if (action === 'goDown') return go('g');
     if (action === 'blobTap') {
+      // Mochi himself is not a door to anywhere: a tap makes him jump for joy
       if (rubbedNow) { rubbedNow = false; return; }
-      return bridge.open('blob');
+      return jump();
     }
     if (action === 'unlockLocker') {
       if (st.lockerOpen) return bridge.open('locker');
@@ -158,6 +169,118 @@
       return later('locker', 1050, function () { bridge.open('locker'); });
     }
     if (action.indexOf('open.') === 0) return bridge.open(action.slice(5));
+  }
+
+
+  // ---- Mochi on the move: running up and down the stairs, and jumping when tapped ----
+  // Every move is a list of hops between feet positions. Each hop lifts him in an arc, squashes
+  // him on landing and stretches him in the air; k is his size (smaller further back), op his
+  // opacity (he fades into the stair doorway).
+  var motion = { busy: false, raf: 0 };
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function els() { return { run: document.getElementById('mochiRun'), sh: document.getElementById('mochiShadow') }; }
+  function pose(px, py, hop, k, sx, sy, rot, op) {
+    var e = els(), F = feetOf(st.floor);
+    if (!e.run) return;
+    e.run.setAttribute('transform', 'translate(' + px.toFixed(1) + ' ' + (py - hop).toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(' +
+      (k * sx).toFixed(3) + ' ' + (k * sy).toFixed(3) + ') translate(' + (-F.x) + ' ' + (-F.y) + ')');
+    var ks = k * Math.max(0.55, 1 - hop / 90);
+    e.sh.setAttribute('transform', 'translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + ks.toFixed(3) + ') translate(' + (-F.x) + ' ' + (-F.y) + ')');
+    e.run.style.opacity = e.sh.style.opacity = op >= 1 ? '' : op.toFixed(2);
+  }
+  // While Mochi is on the ground-floor stairs, the railing is drawn again in front of him, and
+  // once he passes the wall he is only seen through the doorway.
+  function onStairs(on) {
+    var f = document.getElementById('stairFront'), e = els();
+    if (f) f.style.display = on ? '' : 'none';
+    if (e.run) { if (on) e.run.setAttribute('clip-path', 'url(#mochiStairClip)'); else e.run.removeAttribute('clip-path'); }
+  }
+  function unpose() {
+    var e = els();
+    if (!e.run) return;
+    e.run.removeAttribute('transform'); e.sh.removeAttribute('transform');
+    e.run.style.opacity = e.sh.style.opacity = '';
+  }
+  // hops from point to point; flat ground is split into short hops
+  function hops(points) {
+    var segs = [];
+    for (var i = 1; i < points.length; i++) {
+      var a = points[i - 1], b = points[i];
+      if (b.step) { segs.push({ a: a, b: b, hop: 15, ms: 200 }); continue; }
+      var d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(d / 38));
+      for (var j = 0; j < n; j++) {
+        var lerp = function (t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, k: a.k + (b.k - a.k) * t, op: a.op + (b.op - a.op) * t }; };
+        segs.push({ a: lerp(j / n), b: lerp((j + 1) / n), hop: 9, ms: 150 });
+      }
+    }
+    return segs;
+  }
+  function play(segs, done) {
+    var total = segs.reduce(function (s, g) { return s + g.ms; }, 0), t0 = performance.now();
+    cancelAnimationFrame(motion.raf);
+    (function frame(now) {
+      var el = now - t0, i = 0, acc = 0;
+      if (el >= total) { var z = segs[segs.length - 1].b; pose(z.x, z.y, 0, z.k, 1, 1, 0, z.op); return done(); }
+      while (acc + segs[i].ms < el) { acc += segs[i].ms; i++; }
+      var s = segs[i], t = (el - acc) / s.ms, e = t * t * (3 - 2 * t), arc = Math.sin(Math.PI * t);
+      var dx = s.b.x - s.a.x;
+      var sy = 0.9 + 0.17 * arc;
+      pose(s.a.x + dx * e, s.a.y + (s.b.y - s.a.y) * e, s.hop * arc, s.a.k + (s.b.k - s.a.k) * e,
+        1 / Math.sqrt(sy), sy, Math.max(-7, Math.min(7, dx * 0.25)), s.a.op + (s.b.op - s.a.op) * e);
+      motion.raf = requestAnimationFrame(frame);
+    })(t0);
+  }
+  // the stairs on the ground floor, as feet positions: the floor in front, three steps, the doorway
+  function P(xw, h, s) { return { x: 195 + xw * s, y: 330 + (h - 330) * s }; }
+  function pt(p, k, op, step) { return { x: p.x, y: p.y, k: k, op: op, step: step }; }
+  function groundStairs(op) {
+    return [pt(P(-54, 520, 1.44), 0.92, 1), pt(P(-74, 494, 1.44), 0.9, 1, 1), pt(P(-90, 468, 1.44), 0.88, 1, 1),
+            pt(P(-106, 442, 1.44), 0.86, 1, 1), pt(P(-128, 416, 1.44), 0.84, op, 1)];
+  }
+  function spotPt(f, op) { var F = feetOf(f); return pt(F, 1, op); }
+  var upDoor = function (op) { return pt(P(-112, 520, 1.5), 0.8, op); };
+
+  function go(to) {
+    if (st.floor === to || motion.busy || st.leaving) return;
+    if (reduced || app.focusing) return move(to);
+    motion.busy = true;
+    set({ lookAt: null, rubbed: false });
+    var from = st.floor;
+    var out = from === 'g' ? [spotPt('g', 1)].concat(groundStairs(0)) : [spotPt('f', 1), upDoor(1), upDoor(0)];
+    var inn = to === 'f' ? [upDoor(0), upDoor(1), spotPt('f', 1)] : groundStairs(0).reverse().map(function (p, i) { p.op = i === 0 ? 0 : 1; return p; }).concat([spotPt('g', 1)]);
+    // steps going down are hops too
+    if (to === 'g') inn.forEach(function (p, i) { p.step = i > 0 && i < 5 ? 1 : 0; });
+    if (from === 'f') out[1].step = 0;
+    if (from === 'g') onStairs(true);
+    play(hops(out), function () {
+      onStairs(false);
+      move(to);
+      var s0 = inn[0];
+      pose(s0.x, s0.y, 0, s0.k, 1, 1, 0, 0);
+      if (to === 'g') onStairs(true);
+      later('arrive', 760, function () {
+        play(hops(inn), function () { onStairs(false); unpose(); motion.busy = false; });
+      });
+    });
+  }
+
+  // a tap: crouch, spring up with a little stretch, land with a squash, one small bounce
+  function jump() {
+    if (motion.busy || st.leaving || app.focusing && st.floor === 'g') return;
+    motion.busy = true;
+    set({ lookAt: null });
+    bridge.haptic('tick');
+    var F = feetOf(st.floor), t0 = performance.now(), T = 760, landed = false;
+    cancelAnimationFrame(motion.raf);
+    (function frame(now) {
+      var t = Math.min(1, (now - t0) / T), hop = 0, sy = 1, u;
+      if (t < 0.14) { u = t / 0.14; sy = 1 - 0.16 * Math.sin(Math.PI / 2 * u); }
+      else if (t < 0.62) { u = (t - 0.14) / 0.48; hop = 46 * Math.sin(Math.PI * u); sy = 1.1 - 0.16 * u; }
+      else if (t < 0.76) { u = (t - 0.62) / 0.14; sy = 1 - 0.15 * Math.sin(Math.PI * u); if (!landed) { landed = true; bridge.haptic('tick'); } }
+      else { u = (t - 0.76) / 0.24; hop = 9 * Math.sin(Math.PI * u); sy = 1 + 0.04 * Math.sin(Math.PI * u); }
+      pose(F.x, F.y, hop, 1, 1 / Math.sqrt(sy), sy, 0, 1);
+      if (t < 1) motion.raf = requestAnimationFrame(frame); else { unpose(); motion.busy = false; }
+    })(t0);
   }
 
   // ---- touch: press and hold anywhere empty, and Mochi's eyes follow your finger ----
@@ -187,7 +310,7 @@
   // makes him jiggle. Let go and he wobbles back and settles. Rub for a moment and he
   // squeezes his eyes shut with joy, blushes and sparkles.
   var jelly = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, held: false, running: false, last: 0, el: null };
-  var MAX_LEAN = 26, MAX_PULL = 14;      // how far the top of Mochi can follow, in house units
+  var MAX_LEAN = 10, MAX_PULL = 4;      // how far the top of Mochi can follow, in house units
   function jellyFrame(t) {
     var j = jelly;
     var dt = Math.min(0.033, (t - (j.last || t)) / 1000) || 0.016;
@@ -220,12 +343,13 @@
   function applyJelly() {
     var el = jelly.el || (jelly.el = document.getElementById('jelly'));
     if (!el) return;
-    var v = st.floor === 'g' ? { x: 150, y: 560 } : { x: 150, y: 626 };
+    var v = SPOT[st.floor];
     // Mochi's feet, and his height, in house units (his body spans 34..178 of a 200 box drawn at 130)
     var ax = v.x + 65, ay = v.y + 178 * 0.65, H = 144 * 0.65;
-    var lean = jelly.x, pull = jelly.y;
+    // a gentle give: even with a wobble overshooting, he never leans or stretches more than a little
+    var lean = Math.max(-14, Math.min(14, jelly.x)), pull = jelly.y;
     var sy = 1 - pull / H;                               // pulled up: taller; pressed down: squashed
-    sy = Math.max(0.82, Math.min(1.18, sy));
+    sy = Math.max(0.95, Math.min(1.05, sy));
     var sx = 1 / Math.sqrt(sy);                           // keeps his volume
     var shear = lean / H;                                 // the top follows the finger, the feet stay
     var a = sx, b = 0, cc = -shear, d = sy;
@@ -237,6 +361,7 @@
     var r = null;
     el.addEventListener('pointerdown', function (e) {
       try { el.setPointerCapture(e.pointerId); } catch (_) { /* not supported */ }
+      if (motion.busy) return;
       var p = local(e);
       r = { gx: p.x, gy: p.y, x: e.clientX, y: e.clientY, px: p.x, py: p.y, pt: performance.now(), dist: 0, turns: 0, dir: 0, t: Date.now() };
       rubbedNow = false;
@@ -254,8 +379,8 @@
       jelly.ty = MAX_PULL * Math.tanh(dy * 0.5 / MAX_PULL);
       // a quick stroke gives the jelly a little kick in the same direction
       var dtm = Math.max(8, now - r.pt);
-      jelly.vx += Math.max(-90, Math.min(90, (p.x - r.px) / dtm * 1000 * 0.06));
-      jelly.vy += Math.max(-60, Math.min(60, (p.y - r.py) / dtm * 1000 * 0.04));
+      jelly.vx += Math.max(-35, Math.min(35, (p.x - r.px) / dtm * 1000 * 0.025));
+      jelly.vy += Math.max(-15, Math.min(15, (p.y - r.py) / dtm * 1000 * 0.015));
       r.px = p.x; r.py = p.y; r.pt = now;
       runJelly();
 
@@ -285,17 +410,43 @@
     el.addEventListener('pointercancel', end);
   }
 
-  // ---- fit the 390 x 844 house into whatever space the app gives it ----
+  // ---- fit the 390 x 844 house to any screen ----
+  // The part that matters (y 40..780) always shows whole and as large as the screen allows.
+  // Narrow, tall screens get more ceiling and floor; wide screens (tablets, landscape, foldables)
+  // get the house centred on a night-sky backdrop. The top bar is laid out in screen space, just
+  // below the status bar, at the same size everywhere.
+  var inset = { top: 24, bottom: 0 };
   function fit() {
-    var w = window.innerWidth, h = window.innerHeight, s = Math.min(w / 390, h / 844);
-    var stage = document.getElementById('stage');
-    stage.style.transform = 'translate(' + Math.round((w - 390 * s) / 2) + 'px,' + Math.round((h - 844 * s) / 2) + 'px) scale(' + s + ')';
+    var w = window.innerWidth, h = window.innerHeight;
+    var avail = h - inset.top - inset.bottom;
+    // up to 14px of each side wall may be trimmed on narrow screens
+    var s = Math.min(w / 362, (avail + 40) / 740);
+    var stage = document.getElementById('stage'), hud = document.getElementById('hud');
+    var tx = (w - 390 * s) / 2, ty;
+    if (844 * s <= h) ty = (h - 844 * s) / 2 + Math.max(0, Math.min((h - 844 * s) / 2, (inset.top - inset.bottom) / 2));
+    else ty = Math.min(0, Math.max(h - 844 * s, inset.top + avail / 2 - 410 * s));
+    stage.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px) scale(' + s + ')';
+    // a few pixels either side: carry the walls and floor on; a real gap: the night-sky backdrop
+    var root = document.documentElement, wide = tx > 48;
+    root.classList.toggle('wide', wide);
+    var fy = Math.round(ty + 652 * s);
+    root.style.background = wide ? '' : 'linear-gradient(#E3DBF8 0,#EFEAFD ' + fy + 'px,#C08A60 ' + fy + 'px,#A87048 100%)';
+    if (hud) {
+      var hw = Math.min(w, 520);
+      hud.style.width = hw + 'px';
+      hud.style.transform = 'translate(' + Math.round((w - hw) / 2) + 'px,' + Math.round(inset.top - 38) + 'px)';
+    }
   }
 
   // ---- what the app can call ----
   window.house = {
     set: function (data) {
       if (typeof data === 'string') data = JSON.parse(data);
+      if (data.insetTop != null || data.insetBottom != null) {
+        inset.top = data.insetTop != null ? data.insetTop : inset.top;
+        inset.bottom = data.insetBottom != null ? data.insetBottom : inset.bottom;
+        fit();
+      }
       for (var k in data) app[k] = data[k];
       apply();
     },
@@ -306,6 +457,26 @@
 
   function init() {
     scan();
+    // Each hot spot takes only taps on its own object: its outline (in house units, data-clip)
+    // clips the button, so a tap just beside it, or on a neighbouring thing, does nothing.
+    document.querySelectorAll('[data-clip]').forEach(function (el) {
+      var spec = el.getAttribute('data-clip').split(':'), pts;
+      if (spec[0] === 'ellipse') {
+        var v = spec[1].split(',').map(Number);
+        pts = [[v[0] - v[2], v[1] - v[3]], [v[0] + v[2], v[1] + v[3]]];
+      } else {
+        pts = spec[1].trim().split(/\s+/).map(function (pt) { return pt.split(',').map(Number); });
+      }
+      // the button is exactly the outline's box, and the outline clips it
+      var xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
+      var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
+      el.style.left = x0 + 'px'; el.style.top = y0 + 'px';
+      el.style.width = (Math.max.apply(null, xs) - x0) + 'px'; el.style.height = (Math.max.apply(null, ys) - y0) + 'px';
+      el.style.borderRadius = '0';
+      el.style.clipPath = spec[0] === 'ellipse'
+        ? 'ellipse(' + v[2] + 'px ' + v[3] + 'px at ' + (v[0] - x0) + 'px ' + (v[1] - y0) + 'px)'
+        : 'polygon(' + pts.map(function (q) { return (q[0] - x0) + 'px ' + (q[1] - y0) + 'px'; }).join(',') + ')';
+    });
     document.querySelectorAll('[data-tap]').forEach(function (el) {
       el.addEventListener('click', function () { tap(el.getAttribute('data-tap')); });
     });

@@ -25,6 +25,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -53,57 +56,71 @@ fun WardrobeScreen(store: BlobStore) {
     val hat = store.hat()
     var open by rememberSaveable { mutableStateOf<Wardrobe?>(null) }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 10.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 4.dp)) {
         Text("Dress up ${store.name()}", style = Type.Title)
-        Text("Tap ${store.name()} to say hi", style = Type.Body.copy(color = Palette.Muted))
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
-        SceneBox(Modifier.fillMaxWidth().height(230.dp)) {
+        // Mochi stays in view while you dress him
+        SceneBox(Modifier.fillMaxWidth().height(210.dp)) {
             MochiPreview(
                 Modifier.fillMaxSize().padding(top = 8.dp),
                 color = color,
                 hat = hat,
-                description = "${store.name()}, wearing ${if (hat == BlobHat.NONE) "no hat" else hat.label.lowercase()}",
+                description = "${store.name()}, wearing ${if (hat == BlobHat.NONE) "no hat" else hat.label.lowercase()}. Tap to say hi",
             )
-            Pill("Level $level", Color.White, Palette.Plum, Modifier.align(Alignment.TopStart).padding(14.dp))
-            Pill("${BlobLevel.xpToReach(level + 1) - xp} XP to level ${level + 1}", Color.White, Palette.Muted, Modifier.align(Alignment.TopEnd).padding(14.dp))
         }
-        Spacer(Modifier.height(12.dp))
-
-        // what to change: nothing is open until you pick
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Wardrobe.entries.forEach { w ->
-                val on = open == w
-                val shape = RoundedCornerShape(18.dp)
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .height(52.dp)
-                        .clip(shape)
-                        .background(if (on) Palette.Plum else Color.White)
-                        .border(2.dp, if (on) Palette.Plum else Palette.LilacLine, shape)
-                        .clickable(role = Role.Tab) { open = if (on) null else w },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(w.label, style = Type.BodyBold.copy(color = if (on) Color.White else Palette.Ink))
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScrollCompat().padding(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            // 1. what to change, right under him: nothing is open until you pick
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Wardrobe.entries.forEach { w ->
+                    val on = open == w
+                    val shape = RoundedCornerShape(18.dp)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(52.dp)
+                            .clip(shape)
+                            .background(if (on) Palette.Plum else Color.White)
+                            .border(2.dp, if (on) Palette.Plum else Palette.LilacLine, shape)
+                            .clickable(role = Role.Tab) { open = if (on) null else w },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(w.label, style = Type.BodyBold.copy(color = if (on) Color.White else Palette.Ink))
+                    }
+                }
+            }
+
+            // 2. the choices for it
             when (open) {
                 null -> Text(
-                    "Pick Colour, Hat or Name to change how ${store.name()} looks. New colours and hats unlock as you level up.",
+                    "Pick Colour, Hat or Name to change how ${store.name()} looks. Tap ${store.name()} to say hi.",
                     style = Type.Small,
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
                 Wardrobe.COLOUR -> ColourChoices(level, color) { store.setColor(it) }
                 Wardrobe.HAT -> HatChoices(level, color, hat) { store.setHat(it) }
-                Wardrobe.NAME -> NameEditor(store.name(), onDone = { store.setName(it); open = null })
+                Wardrobe.NAME -> NameEditor(store.name(), store.freeRenamesLeft(), store.renameCost(), store.coins(), onDone = { if (store.rename(it)) open = null })
+            }
+
+            // 3. everything else comes after
+            Spacer(Modifier.height(6.dp))
+            BlobCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Level $level", style = Type.Heading)
+                        Text("${BlobLevel.xpToReach(level + 1) - xp} XP to level ${level + 1}", style = Type.Small)
+                    }
+                    Pill("${BlobColors.count { level >= it.unlockLevel }}/${BlobColors.size} colours · ${BlobHat.entries.count { level >= it.unlockLevel }}/${BlobHat.entries.size} hats", Palette.Lilac, Palette.PlumDark)
+                }
+                Spacer(Modifier.height(10.dp))
+                ProgressBar(BlobLevel.progress(xp))
+                Spacer(Modifier.height(8.dp))
+                Text("New colours and hats unlock as you level up.", style = Type.Small)
             }
         }
     }
@@ -124,7 +141,21 @@ private fun ColourChoices(level: Int, color: BlobColor, onPick: (String) -> Unit
                             .border(3.dp, if (on) Palette.Plum else Color.Transparent, CircleShape)
                             .padding(5.dp)
                             .clip(CircleShape)
-                            .background(Brush.radialGradient(listOf(c.light, c.main)))
+                            // shaded exactly like his body, so the swatch is the colour he will be
+                            .drawBehind {
+                                drawCircle(
+                                    Brush.radialGradient(
+                                        listOf(c.light, c.main),
+                                        center = Offset(size.width * 0.35f, size.height * 0.30f),
+                                        radius = size.minDimension * 0.8f,
+                                    ),
+                                )
+                                drawOval(
+                                    Color.White.copy(alpha = 0.5f),
+                                    topLeft = Offset(size.width * 0.56f, size.height * 0.2f),
+                                    size = Size(size.width * 0.22f, size.height * 0.12f),
+                                )
+                            }
                             .clickable(enabled = !locked, role = Role.RadioButton, onClickLabel = c.name) { onPick(c.id) },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -220,24 +251,44 @@ fun MochiStill(modifier: Modifier, color: BlobColor, hat: BlobHat) {
 }
 
 @Composable
-fun NameEditor(initial: String, onDone: (String) -> Unit) {
+fun NameEditor(initial: String, freeLeft: Int, cost: Int, coins: Int, onDone: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial) }
+    val changed = text.trim().isNotEmpty() && text.trim() != initial
+    val affordable = cost == 0 || coins >= cost
+    val can = changed && affordable
     BlobCard {
-        Text("Name your blob", style = Type.Label)
+        Text("Rename your blob", style = Type.Label)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NameField(text, { text = it }, Modifier.weight(1f)) { if (text.isNotBlank()) onDone(text) }
-            Box(
+            NameField(text, { text = it }, Modifier.weight(1f)) { if (can) onDone(text) }
+            Row(
                 Modifier
-                    .size(48.dp)
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (text.isBlank()) Palette.Periwinkle else Palette.Plum)
-                    .clickable(enabled = text.isNotBlank(), role = Role.Button, onClickLabel = "Save name") { onDone(text) },
-                contentAlignment = Alignment.Center,
+                    .background(if (can) Palette.Plum else Palette.Periwinkle)
+                    .clickable(enabled = can, role = Role.Button, onClickLabel = "Save name") { onDone(text) }
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                LineIcon(Icons.Check, Color.White, 24.dp, "Save name")
+                if (cost > 0) {
+                    Coin(18.dp)
+                    Text("$cost", style = Type.Label.copy(color = Color.White))
+                } else {
+                    LineIcon(Icons.Check, Color.White, 24.dp, "Save name")
+                }
             }
         }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            when {
+                freeLeft >= 2 -> "You can change the name $freeLeft times for free. After that, each change costs ${BlobStore.RENAME_COINS} coins."
+                freeLeft == 1 -> "1 free name change left. After that, each change costs ${BlobStore.RENAME_COINS} coins."
+                affordable -> "Your free name changes are used up. This change costs $cost coins (you have $coins)."
+                else -> "Your free name changes are used up. A change costs $cost coins; you have $coins. Earn more with tasks, focus and walk-aways."
+            },
+            style = Type.Small,
+        )
     }
 }
 

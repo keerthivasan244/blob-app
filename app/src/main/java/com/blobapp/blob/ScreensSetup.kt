@@ -142,7 +142,7 @@ private fun StepDots(current: Int) {
 // ---------------------------------------------------------------- Guard settings
 
 @Composable
-fun GuardScreen(store: BlobStore, onBack: () -> Unit, onAddApps: () -> Unit) {
+fun GuardScreen(store: BlobStore, onAddApps: () -> Unit) {
     val context = LocalContext.current
     dataVersion()
     val watcherOn = PhoneAccess.isWatcherEnabled(context)
@@ -152,7 +152,7 @@ fun GuardScreen(store: BlobStore, onBack: () -> Unit, onAddApps: () -> Unit) {
     val systemOpens = remember(limited, usageAccess) { PhoneAccess.systemOpensToday(context, limited) }
     val strength = store.strength()
 
-    Page(title = "Guarded apps", subtitle = "${store.name()} pauses you before these", top = { BackLink("Today", onBack) }) {
+    Page(title = "Guarded apps", subtitle = "${store.name()} pauses you before these") {
         if (!watcherOn) {
             SetupCard()
         } else {

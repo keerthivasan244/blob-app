@@ -70,7 +70,11 @@ def convert(body):
     assert 'sc-for' not in body
     out, pos, in_svg, ifs = [], 0, 0, []
     for m in TAG.finditer(body):
-        out.append(body[pos:m.start()])
+        chunk = body[pos:m.start()]
+        if in_svg:
+            # text inside a drawing must stay SVG: an HTML span there would end the drawing
+            chunk = re.sub(r'\{\{([\w.]+)\}\}', r'<tspan data-text="\1"></tspan>', chunk)
+        out.append(chunk)
         pos = m.end()
         close, name, attrs = m.group(1), m.group(2), m.group(3)
         self_close = attrs.rstrip().endswith('/')
@@ -117,6 +121,11 @@ FONTS = [('Fredoka', 600, 'fredoka_semibold.ttf'), ('Fredoka', 700, 'fredoka_bol
 def main():
     helmet, body = source()
     html_body = convert(body)
+    # the top bar lives outside the scaled stage, so the app can keep it clear of the status bar
+    a = html_body.index('<!-- top bar')
+    b = html_body.rindex('</div>')
+    hud = html_body[a:b]
+    html_body = html_body[:a] + html_body[b:]
     faces = ''.join(f"@font-face{{font-family:'{f}';font-weight:{w};src:url(fonts/{n})}}" for f, w, n in FONTS)
     page = f'''<!DOCTYPE html>
 <html lang="en">
@@ -124,8 +133,13 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>{faces}
-html,body{{margin:0;height:100%;overflow:hidden;background:#3B2F6E;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}}
-#stage{{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0}}
+html,body{{margin:0;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}}
+html{{background:#3B2F6E}}
+html.wide{{background:radial-gradient(120% 70% at 50% 35%,#5A4BA8,#2E2560 70%)}}
+#stage{{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden}}
+html.wide #stage{{box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 60px rgba(0,0,0,0.35)}}
+#hud{{position:absolute;left:0;top:0;width:390px;height:100px;pointer-events:none}}
+#hud > *{{pointer-events:auto}}
 </style>
 {helmet}
 <style>.hot:hover{{background:transparent;box-shadow:none}}</style>
@@ -133,6 +147,9 @@ html,body{{margin:0;height:100%;overflow:hidden;background:#3B2F6E;-webkit-tap-h
 <body>
 <div id="stage">
 {html_body}
+</div>
+<div id="hud">
+{hud}
 </div>
 <script src="house.js"></script>
 </body>

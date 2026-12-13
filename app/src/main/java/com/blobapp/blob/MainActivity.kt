@@ -6,36 +6,33 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 
-enum class Tab(val label: String, val icon: ImageVector) {
-    TODAY("Home", Icons.Home),
-    FOCUS("Focus", Icons.Timer),
-    TASKS("Tasks", Icons.Tasks),
-    BLOB("Blob", Icons.Blob),
-    FRIENDS("Friends", Icons.Friends),
-}
+/** The app's pages. TODAY is the house itself; each of the others is opened by one thing in it. */
+enum class Tab { TODAY, FOCUS, TASKS, BLOB, FRIENDS }
 
 enum class SubScreen { NONE, DREAM, GUARD, PICKER, STATS }
 
@@ -118,8 +115,11 @@ private fun BlobApp(requestedTab: MutableState<Tab?>) {
     }
 
     if (!store.isOnboarded()) {
-        Box(Modifier.fillMaxSize().background(Palette.Lavender)) {
-            Onboarding(store)
+        Box(
+            Modifier.fillMaxSize().background(Palette.Lavender).windowInsetsPadding(WindowInsets.safeDrawing),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(Modifier.fillMaxHeight().widthIn(max = 600.dp).fillMaxWidth()) { Onboarding(store) }
         }
         return
     }
@@ -136,84 +136,72 @@ private fun BlobApp(requestedTab: MutableState<Tab?>) {
         }
     }
 
-    BackHandler(enabled = sub != SubScreen.NONE || tab != Tab.TODAY) {
-        when {
-            sub == SubScreen.PICKER -> sub = SubScreen.GUARD
-            sub != SubScreen.NONE -> sub = SubScreen.NONE
-            else -> tab = Tab.TODAY
-        }
+    // The house is the only way around the app: every page is one object in it, and every page
+    // leads back to it (the link at the top, or the system back gesture).
+    val home = { tab = Tab.TODAY; sub = SubScreen.NONE }
+    val inHouse = sub == SubScreen.NONE && tab == Tab.TODAY
+    BackHandler(enabled = !inHouse) {
+        if (sub == SubScreen.PICKER) sub = SubScreen.GUARD else home()
     }
 
-    Column(Modifier.fillMaxSize().background(Palette.Lavender)) {
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-        ) {
-            when (sub) {
-                SubScreen.DREAM -> DreamScreen(store, onBack = { sub = SubScreen.NONE })
-                SubScreen.GUARD -> GuardScreen(store, onBack = { sub = SubScreen.NONE }, onAddApps = { sub = SubScreen.PICKER })
-                SubScreen.PICKER -> AppPickerScreen(store, onDone = { sub = SubScreen.GUARD })
-                SubScreen.STATS -> TodayScreen(
-                    store,
-                    onOpenDream = { sub = SubScreen.DREAM },
-                    onOpenGuard = { sub = SubScreen.GUARD },
-                    onGoTo = { tab = it; sub = SubScreen.NONE },
-                    onBack = { sub = SubScreen.NONE },
-                )
-                SubScreen.NONE -> when (tab) {
-                    Tab.TODAY -> HouseScreen(store) { action ->
-                        when (action) {
-                            is HouseAction.GoTab -> tab = action.tab
-                            is HouseAction.Open -> sub = action.sub
-                        }
-                    }
-                    Tab.FOCUS -> FocusScreen(store, onOpenTasks = { tab = Tab.TASKS })
-                    Tab.TASKS -> TasksScreen(store, onFocusOn = { tab = Tab.FOCUS })
-                    Tab.BLOB -> WardrobeScreen(store)
-                    Tab.FRIENDS -> FriendsScreen(store)
-                }
+    // The house stays alive underneath at all times, so coming back to it is instant: no reload,
+    // no flash. Pages slide in over it and slide away again.
+    Box(Modifier.fillMaxSize()) {
+        HouseScreen(store, visible = inHouse) { action ->
+            when (action) {
+                is HouseAction.GoTab -> { tab = action.tab; sub = SubScreen.NONE }
+                is HouseAction.Open -> sub = action.sub
             }
         }
-        if (sub != SubScreen.PICKER) {
-            BottomBar(tab) { tab = it; sub = SubScreen.NONE }
+        AnimatedContent(
+            targetState = if (inHouse) null else Pair(tab, sub),
+            transitionSpec = {
+                val opening = initialState == null || (targetState?.second == SubScreen.PICKER)
+                val closing = targetState == null || (initialState?.second == SubScreen.PICKER && targetState?.second == SubScreen.GUARD)
+                when {
+                    opening -> (slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 5 } + fadeIn(tween(220))) togetherWith fadeOut(tween(180))
+                    closing -> fadeIn(tween(200)) togetherWith (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 5 } + fadeOut(tween(220)))
+                    else -> fadeIn(tween(200)) togetherWith fadeOut(tween(200))
+                }
+            },
+            label = "page",
+        ) { page ->
+            if (page != null) PageFrame(page.first, page.second, store, home = home, onSub = { sub = it })
         }
     }
 }
 
+/** A page shown over the house, with the way back to it at the top. */
 @Composable
-private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
-    Row(
+private fun PageFrame(tab: Tab, sub: SubScreen, store: BlobStore, home: () -> Unit, onSub: (SubScreen) -> Unit) {
+    Box(
         Modifier
-            .fillMaxWidth()
-            .shadow(16.dp, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), ambientColor = Palette.Ink.copy(alpha = 0.2f), spotColor = Palette.Ink.copy(alpha = 0.2f))
-            .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
-            .background(Color.White)
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceAround,
+            .fillMaxSize()
+            .background(Palette.Lavender)
+            // the house underneath never sees touches meant for the page
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Final).changes.forEach { it.consume() } } }
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Tab.entries.forEach { tab ->
-            val on = tab == selected
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(role = Role.Tab, onClick = { onSelect(tab) })
-                    .padding(vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(if (on) Palette.Lilac else Color.Transparent)
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                ) {
-                    LineIcon(tab.icon, if (on) Palette.Plum else Palette.Muted, 22.dp)
+        // Phones use the full width; tablets and landscape keep a comfortable reading column.
+        Column(Modifier.fillMaxHeight().widthIn(max = 600.dp).fillMaxWidth()) {
+            if (sub != SubScreen.PICKER) {
+                Box(Modifier.padding(start = 10.dp, top = 4.dp)) { BackLink("House", home) }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                when (sub) {
+                    SubScreen.DREAM -> DreamScreen(store)
+                    SubScreen.GUARD -> GuardScreen(store, onAddApps = { onSub(SubScreen.PICKER) })
+                    SubScreen.PICKER -> AppPickerScreen(store, onDone = { onSub(SubScreen.GUARD) })
+                    SubScreen.STATS -> TodayScreen(store)
+                    SubScreen.NONE -> when (tab) {
+                        Tab.TODAY -> Unit
+                        Tab.FOCUS -> FocusScreen(store)
+                        Tab.TASKS -> TasksScreen(store)
+                        Tab.BLOB -> WardrobeScreen(store)
+                        Tab.FRIENDS -> FriendsScreen(store)
+                    }
                 }
-                Spacer(Modifier.height(2.dp))
-                Text(tab.label, style = Type.Label.copy(fontSize = 11.sp, color = if (on) Palette.Plum else Palette.Muted))
             }
         }
     }

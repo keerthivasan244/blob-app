@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,7 +61,7 @@ sealed interface HouseAction {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HouseScreen(store: BlobStore, onAction: (HouseAction) -> Unit) {
+fun HouseScreen(store: BlobStore, visible: Boolean = true, onAction: (HouseAction) -> Unit) {
     val context = LocalContext.current
     val v = dataVersion()
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -75,10 +76,20 @@ fun HouseScreen(store: BlobStore, onAction: (HouseAction) -> Unit) {
         }
     }
 
-    // Coming back to the house closes the locker again.
     val owner = LocalLifecycleOwner.current
+    // A page over the house pauses it; coming back resumes it where it was (and closes the locker).
+    LaunchedEffect(visible, web) {
+        val w = web ?: return@LaunchedEffect
+        if (visible) {
+            w.onResume()
+            w.evaluateJavascript("window.house&&house.resume()", null)
+        } else {
+            w.onPause()
+        }
+    }
+    val shown by rememberUpdatedState(visible)
     DisposableEffect(owner, web) {
-        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) web?.evaluateJavascript("window.house&&house.resume()", null) }
+        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME && shown) web?.evaluateJavascript("window.house&&house.resume()", null) }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
@@ -88,7 +99,7 @@ fun HouseScreen(store: BlobStore, onAction: (HouseAction) -> Unit) {
             onOpen = { key ->
                 when (key) {
                     "window" -> sheet = "window"
-                    "piggy", "shop" -> sheet = "shop"
+                    "piggy" -> sheet = "shop"
                     else -> houseRoute(key)?.let(onAction)
                 }
             },
@@ -104,6 +115,16 @@ fun HouseScreen(store: BlobStore, onAction: (HouseAction) -> Unit) {
         if (ready) w.evaluateJavascript("house.set(${JSONObject.quote(json)})", null)
     }
 
+    // The house is drawn edge to edge; it keeps its top bar clear of the status bar and Mochi clear
+    // of the navigation bar using these.
+    val density = LocalDensity.current
+    val insetTop = with(density) { WindowInsets.safeDrawing.getTop(this).toDp().value }
+    val insetBottom = with(density) { WindowInsets.safeDrawing.getBottom(this).toDp().value }
+    LaunchedEffect(insetTop, insetBottom, ready, web) {
+        val w = web ?: return@LaunchedEffect
+        if (ready) w.evaluateJavascript("house.set({insetTop:$insetTop,insetBottom:$insetBottom})", null)
+    }
+
     Box(Modifier.fillMaxSize().background(Color(0xFF3B2F6E))) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -117,19 +138,20 @@ fun HouseScreen(store: BlobStore, onAction: (HouseAction) -> Unit) {
             WindowSheet(weather)
         }
         "shop" -> ModalBottomSheet(onDismissRequest = { sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color.White) {
-            ShopSheet(store)
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { ShopSheet(store) }
         }
     }
 }
 
+/** Exactly one thing in the house opens each page (the window and the piggy bank open sheets). */
 private fun houseRoute(key: String): HouseAction? = when (key) {
-    "desk", "candle" -> HouseAction.GoTab(Tab.FOCUS)
+    "desk" -> HouseAction.GoTab(Tab.FOCUS)
     "fridge" -> HouseAction.GoTab(Tab.TASKS)
-    "blob", "wardrobe", "nameplate" -> HouseAction.GoTab(Tab.BLOB)
-    "mailbox", "chair", "egg" -> HouseAction.GoTab(Tab.FRIENDS)
-    "locker", "nightlight", "toolbox" -> HouseAction.Open(SubScreen.GUARD)
+    "wardrobe" -> HouseAction.GoTab(Tab.BLOB)
+    "mailbox" -> HouseAction.GoTab(Tab.FRIENDS)
+    "locker" -> HouseAction.Open(SubScreen.GUARD)
     "bed" -> HouseAction.Open(SubScreen.DREAM)
-    "marks", "plant", "jar", "hourglass", "calendar", "basket" -> HouseAction.Open(SubScreen.STATS)
+    "jar" -> HouseAction.Open(SubScreen.STATS)
     else -> null
 }
 
@@ -237,7 +259,7 @@ private fun WindowSheet(weather: WindowWeather) {
                 picked != "live" -> "A preview. Pick Live to see the real sky again."
                 weather.live -> "Live from your area"
                 live -> "Looking outside…"
-                else -> "Mochi can show the real weather where you are: rain, storms, clear nights."
+                else -> "The window can show the real weather where you are: rain, storms, clear nights."
             },
             style = Type.Body.copy(color = Palette.Muted),
         )
@@ -278,55 +300,6 @@ private fun WindowSheet(weather: WindowWeather) {
                 style = Type.Label.copy(color = Palette.Plum),
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { Weather.setLiveOn(context, false) }.padding(vertical = 12.dp),
             )
-        }
-    }
-}
-
-// ---------------------------------------------------------------- the shop
-
-@Composable
-private fun ShopSheet(store: BlobStore) {
-    dataVersion()
-    val coins = store.coins()
-    val level = store.level()
-    val owned = store.ownedItems()
-    Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Shop", style = Type.Small)
-        Text("$coins coins", style = Type.Big)
-        Text(
-            "Earn coins with good habits: +${BlobStore.TASK_COINS} a task, +${BlobStore.FOCUS_COINS} a finished focus session, +${BlobStore.WALK_AWAY_COINS} a walk-away.",
-            style = Type.Body.copy(color = Palette.Muted),
-        )
-        HouseShop.forEach { item ->
-            val have = item.id in owned
-            val locked = !have && level < item.level
-            val short = !have && !locked && coins < item.price
-            BlobCard(color = if (have) Palette.MintBg else Palette.LilacSoft) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text(item.name, style = Type.BodyBold)
-                        Text(item.description, style = Type.Small)
-                    }
-                    when {
-                        have -> Pill("In your house", Palette.MintTint, Palette.MintText)
-                        locked -> Pill("Level ${item.level}", Palette.Lilac, Palette.Muted)
-                        else -> {
-                            val shape = RoundedCornerShape(14.dp)
-                            Box(
-                                Modifier
-                                    .heightIn(min = 44.dp)
-                                    .clip(shape)
-                                    .background(if (short) Palette.Lilac else Palette.Plum)
-                                    .clickable(enabled = !short, role = Role.Button) { store.buy(item) }
-                                    .padding(horizontal = 14.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text("${item.price} coins", style = Type.Label.copy(color = if (short) Palette.Muted else Color.White))
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }
