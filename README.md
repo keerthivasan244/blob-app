@@ -13,6 +13,10 @@ Walk away and stay away, and Blob grows.
   apps: tap it and the padlock opens, the door swings out and you see them inside.
   Rub Mochi for a moment and he wiggles, blushes and sparkles. Press and hold anywhere empty and
   his eyes follow your finger.
+- **Mochi on your home screen:** in the Blob tab, pick a photo and tap "Put Mochi there". Mochi
+  becomes your live wallpaper: just Mochi standing on your photo, no box or background. Rub him
+  and he wiggles, blushes and sparkles; press and hold anywhere empty and his eyes follow your
+  finger. (A normal widget can't do this: widgets only get taps, never drags.)
 - **Window weather (optional):** the view outside moves (clouds, birds, a swaying tree) and can
   show the real weather where you are: rain, thunderstorms with lightning, clear nights. It is off
   until you turn it on in the window card. Then Blob sends only your rough area (about 10 km) to

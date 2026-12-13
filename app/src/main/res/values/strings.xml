@@ -10,4 +10,6 @@
     <string name="focus_widget_label">Focus with Blob</string>
     <string name="focus_widget_description">One tap starts a 25 minute focus session with your blob.</string>
     <string name="focus_widget_button">Focus 25 min</string>
+    <string name="wallpaper_label">Mochi</string>
+    <string name="wallpaper_description">Just Mochi on your home screen. Rub him, or hold anywhere empty and his eyes follow your finger.</string>
 </resources>

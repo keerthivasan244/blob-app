@@ -1,6 +1,11 @@
 package com.blobapp.blob
 
+import android.app.WallpaperManager
+import android.content.ComponentName
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,6 +71,8 @@ fun WardrobeScreen(store: BlobStore) {
                 ProgressBar(BlobLevel.progress(xp))
             }
         }
+
+        HomeScreenMochiCard()
 
         Text("Colours", style = Type.Section)
         BlobCard {
@@ -245,6 +252,50 @@ fun FriendsScreen(store: BlobStore) {
                 textAlign = TextAlign.End,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Mochi on the home screen
+
+/** Sets Mochi as a live wallpaper: just Mochi on your own photo, rub-able, eyes that follow you. */
+@Composable
+private fun HomeScreenMochiCard() {
+    val context = LocalContext.current
+    dataVersion()
+    val hasPhoto = MochiWallpaper.photoFile(context).exists()
+    val active = MochiWallpaper.isActive(context)
+    var failed by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            failed = !MochiWallpaper.savePhoto(context, uri)
+            BlobState.bump()
+        }
+    }
+    BlobCard(color = Palette.PeachTint) {
+        Text("Mochi on your home screen", style = Type.BodyBold)
+        Text(
+            if (active) "Mochi is on your home screen. Rub him, or press and hold anywhere empty and his eyes follow your finger."
+            else "Just Mochi, standing on your own photo. Rub him for a moment, or press and hold anywhere empty and his eyes follow your finger.",
+            style = Type.Small,
+        )
+        if (failed) Text("That photo couldn't be opened. Try another one.", style = Type.Small.copy(color = Palette.Rose))
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SoftButton(if (hasPhoto) "Change photo" else "Pick a photo", Modifier.weight(1f)) {
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+            SoftButton(if (active) "Set again" else "Put Mochi there", Modifier.weight(1f)) {
+                val component = ComponentName(context, MochiWallpaperService::class.java)
+                val direct = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                    .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component)
+                runCatching { context.startActivity(direct) }
+                    .onFailure { runCatching { context.startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) } }
+            }
+        }
+        if (!hasPhoto) {
+            Spacer(Modifier.height(6.dp))
+            Text("No photo yet: Mochi stands on a soft lilac background until you pick one.", style = Type.Small.copy(fontSize = 12.sp))
         }
     }
 }
