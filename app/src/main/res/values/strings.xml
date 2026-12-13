@@ -3,4 +3,8 @@
     <string name="app_name">Blob</string>
     <string name="watcher_label">Blob Watcher</string>
     <string name="watcher_description">Blob only notices which app you open, so it can pause you before the apps you chose to limit. It never reads what is on your screen, and nothing leaves your phone.</string>
+    <string name="widget_description">Your blob on your home screen: its mood, level and today\'s progress.</string>
+    <string name="widget_blob_description">Your blob</string>
+    <string name="widget_preview_level">Level 1</string>
+    <string name="widget_preview_stats">I\'m keeping watch for you</string>
 </resources>

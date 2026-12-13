@@ -138,6 +138,8 @@ private data class HomeData(
     val colorIndex: Int,
     val status: BlobStore.WatcherStatus,
     val lastSeenLabel: String?,
+    val mood: BlobMood,
+    val widgetPlaced: Boolean,
 )
 
 private fun loadHome(context: Context, store: BlobStore): HomeData {
@@ -156,7 +158,9 @@ private fun loadHome(context: Context, store: BlobStore): HomeData {
         colorIndex = store.colorIndex(),
         status = store.watcherStatus(),
         lastSeenLabel = store.watcherStatus().lastSeenPkg?.let { PhoneAccess.appLabel(context, it) },
-    )
+        mood = BlobMoods.current(context, store),
+        widgetPlaced = BlobWidget.isOnHomeScreen(context),
+    ).also { BlobWidget.refresh(context) } // e.g. the watcher was just switched on
 }
 
 private fun ago(millis: Long): String {
@@ -179,11 +183,7 @@ private fun HomeScreen(onChooseApps: () -> Unit) {
     val data = remember(tick, colorOverride) { loadHome(context, store) }
 
     val level = BlobLevel.levelFor(data.xp)
-    val mood = when {
-        !data.watcherOn -> BlobMood.SLEEPY
-        data.resistedToday > 0 || data.pending.isNotEmpty() -> BlobMood.HAPPY
-        else -> BlobMood.CALM
-    }
+    val mood = data.mood
 
     Column(
         Modifier
@@ -194,11 +194,8 @@ private fun HomeScreen(onChooseApps: () -> Unit) {
     ) {
         Text("Blob", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = InkColor)
         Text(
-            when (mood) {
-                BlobMood.SLEEPY -> "Zzz… wake me up below so I can help you"
-                BlobMood.HAPPY -> "You're doing great today!"
-                else -> "I'm keeping watch for you"
-            },
+            if (!data.watcherOn) "Zzz… wake me up below so I can help you"
+            else BlobMoods.line(mood, watcherOn = true),
             color = InkColor.copy(alpha = 0.6f),
         )
 
@@ -234,6 +231,11 @@ private fun HomeScreen(onChooseApps: () -> Unit) {
 
         if (!data.watcherOn || !data.usageAccess) {
             SetupCard(watcherOn = data.watcherOn, usageAccess = data.usageAccess)
+            Spacer(Modifier.height(16.dp))
+        }
+
+        if (!data.widgetPlaced) {
+            WidgetCard()
             Spacer(Modifier.height(16.dp))
         }
 
@@ -283,6 +285,33 @@ private fun HomeScreen(onChooseApps: () -> Unit) {
             }
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** Invites the user to put Blob on their home screen, until they have. */
+@Composable
+private fun WidgetCard() {
+    val context = LocalContext.current
+    var asked by remember { mutableStateOf(false) }
+    BlobCard {
+        Text("Put me on your home screen", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text(
+            "See my mood, your level and today's progress every time you unlock your phone.",
+            fontSize = 14.sp,
+        )
+        Spacer(Modifier.height(8.dp))
+        if (!asked) {
+            Button(onClick = { asked = true; BlobWidget.requestPin(context) }) {
+                Text("Add Blob widget")
+            }
+        } else {
+            Text(
+                "If nothing popped up: long-press an empty spot on your home screen → Widgets → " +
+                    "search \"Blob\" → drag it onto your home screen.",
+                fontSize = 14.sp,
+                color = InkColor.copy(alpha = 0.7f),
+            )
+        }
     }
 }
 

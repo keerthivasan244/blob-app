@@ -16,6 +16,10 @@ Walk away and stay away, and Blob grows.
 - **The blob:** drawn in code. It wobbles, blinks, breathes, grows with each level, changes mood,
   and comes in five colours.
 - **Stats:** pauses per app today, plus real open counts if you grant usage access.
+- **Home-screen widget:** your blob in its current mood and colour, your level, an XP bar and
+  today's progress. It updates whenever something changes, gets sleepy at night (11 pm–6 am),
+  happy after you walk away, and worried after 10+ pauses with no walk-aways. Tap it to open Blob.
+  Add it from the card in the app, or long-press your home screen → Widgets → Blob.
 
 Everything stays on the phone. Blob only sees the *name* of the app in front, never the screen.
 
@@ -48,6 +52,9 @@ app/src/main/java/com/blobapp/blob/
   PauseOverlay.kt        Draws the pause screen on top of the app that was opened
   BlobWatcherService.kt  Accessibility service that notices which app opened
   BlobView.kt            The blob character, drawn and animated in code
+  BlobBitmap.kt          A still picture of the blob, for the widget
+  BlobWidget.kt          The home-screen widget
+  BlobMoods.kt           Mood rules shared by the app and the widget
   BlobStore.kt           XP, levels, passes, delayed rewards (on-device storage)
   PhoneAccess.kt         Permission checks, settings shortcuts, app list, usage stats
 ```

@@ -14,8 +14,11 @@ import java.time.LocalDate
  */
 class BlobStore(context: Context) {
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences("blob", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("blob", Context.MODE_PRIVATE)
+
+    /** Keep the home-screen widget in step with the data. */
+    private fun refreshWidget() = BlobWidget.refresh(appContext)
 
     companion object {
         const val RESIST_XP = 10
@@ -53,6 +56,7 @@ class BlobStore(context: Context) {
             .putInt("attempts_$day", attemptsToday() + 1)
             .putLong("last_open_$pkg", now())
             .apply()
+        refreshWidget()
     }
 
     fun opensToday(pkg: String): Int = prefs.getInt("opens_${today()}_$pkg", 0)
@@ -83,6 +87,7 @@ class BlobStore(context: Context) {
             .putStringSet("pending", pending)
             .putLong("pending_at_$pkg", now())
             .apply()
+        refreshWidget()
     }
 
     fun pendingRewards(): List<PendingReward> {
@@ -95,6 +100,7 @@ class BlobStore(context: Context) {
     fun processPendingRewards(): Int {
         val pending = prefs.getStringSet("pending", null)?.toMutableSet() ?: return 0
         if (pending.isEmpty()) return 0
+        val countBefore = pending.size
         var granted = 0
         var resistedCount = 0
         val editor = prefs.edit()
@@ -122,6 +128,7 @@ class BlobStore(context: Context) {
             editor.putInt("xp", xp() + granted)
         }
         editor.apply()
+        if (pending.size != countBefore) refreshWidget()
         return granted
     }
 
@@ -129,6 +136,7 @@ class BlobStore(context: Context) {
 
     fun noteWatcherConnected() {
         prefs.edit().putLong("watcher_connected_at", now()).apply()
+        refreshWidget() // the blob wakes up
     }
 
     fun noteSeen(pkg: String) {
@@ -161,6 +169,7 @@ class BlobStore(context: Context) {
 
     fun setColorIndex(index: Int) {
         prefs.edit().putInt("color", index).apply()
+        refreshWidget()
     }
 
     /** Small bonus for setting things up, so the blob grows on day one. */
@@ -168,6 +177,7 @@ class BlobStore(context: Context) {
         if (!prefs.getBoolean("welcome", false)) {
             prefs.edit().putBoolean("welcome", true).apply()
             addXp(20)
+            refreshWidget()
         }
     }
 }
