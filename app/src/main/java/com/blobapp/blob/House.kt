@@ -249,7 +249,7 @@ private fun WindowSheet(weather: WindowWeather) {
                 picked != "live" -> "A preview. Pick Live to see the real sky again."
                 weather.live -> "Live from your area"
                 live -> "Looking outside…"
-                else -> "Mochi can show the real weather where you are: rain, storms, clear nights."
+                else -> "The window can show the real weather where you are: rain, storms, clear nights."
             },
             style = Type.Body.copy(color = Palette.Muted),
         )

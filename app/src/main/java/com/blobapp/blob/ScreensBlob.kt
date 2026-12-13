@@ -101,7 +101,7 @@ fun WardrobeScreen(store: BlobStore) {
                 )
                 Wardrobe.COLOUR -> ColourChoices(level, color) { store.setColor(it) }
                 Wardrobe.HAT -> HatChoices(level, color, hat) { store.setHat(it) }
-                Wardrobe.NAME -> NameEditor(store.name(), onDone = { store.setName(it); open = null })
+                Wardrobe.NAME -> NameEditor(store.name(), store.freeRenamesLeft(), store.renameCost(), store.coins(), onDone = { if (store.rename(it)) open = null })
             }
 
             // 3. everything else comes after
@@ -234,24 +234,44 @@ fun MochiStill(modifier: Modifier, color: BlobColor, hat: BlobHat) {
 }
 
 @Composable
-fun NameEditor(initial: String, onDone: (String) -> Unit) {
+fun NameEditor(initial: String, freeLeft: Int, cost: Int, coins: Int, onDone: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial) }
+    val changed = text.trim().isNotEmpty() && text.trim() != initial
+    val affordable = cost == 0 || coins >= cost
+    val can = changed && affordable
     BlobCard {
-        Text("Name your blob", style = Type.Label)
+        Text("Rename your blob", style = Type.Label)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NameField(text, { text = it }, Modifier.weight(1f)) { if (text.isNotBlank()) onDone(text) }
-            Box(
+            NameField(text, { text = it }, Modifier.weight(1f)) { if (can) onDone(text) }
+            Row(
                 Modifier
-                    .size(48.dp)
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (text.isBlank()) Palette.Periwinkle else Palette.Plum)
-                    .clickable(enabled = text.isNotBlank(), role = Role.Button, onClickLabel = "Save name") { onDone(text) },
-                contentAlignment = Alignment.Center,
+                    .background(if (can) Palette.Plum else Palette.Periwinkle)
+                    .clickable(enabled = can, role = Role.Button, onClickLabel = "Save name") { onDone(text) }
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                LineIcon(Icons.Check, Color.White, 24.dp, "Save name")
+                if (cost > 0) {
+                    Coin(18.dp)
+                    Text("$cost", style = Type.Label.copy(color = Color.White))
+                } else {
+                    LineIcon(Icons.Check, Color.White, 24.dp, "Save name")
+                }
             }
         }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            when {
+                freeLeft >= 2 -> "You can change the name $freeLeft times for free. After that, each change costs ${BlobStore.RENAME_COINS} coins."
+                freeLeft == 1 -> "1 free name change left. After that, each change costs ${BlobStore.RENAME_COINS} coins."
+                affordable -> "Your free name changes are used up. This change costs $cost coins (you have $coins)."
+                else -> "Your free name changes are used up. A change costs $cost coins; you have $coins. Earn more with tasks, focus and walk-aways."
+            },
+            style = Type.Small,
+        )
     }
 }
 

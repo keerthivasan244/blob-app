@@ -196,7 +196,7 @@ private fun ComingSoon(modifier: Modifier) {
         Text("✨", fontSize = 30.sp)
         Spacer(Modifier.height(6.dp))
         Text("More soon", style = Type.BodyBold)
-        Text("New things for the house arrive as Mochi grows.", style = Type.Small.copy(fontSize = 12.sp), textAlign = TextAlign.Center)
+        Text("New things for the house arrive as your blob grows.", style = Type.Small.copy(fontSize = 12.sp), textAlign = TextAlign.Center)
     }
 }
 

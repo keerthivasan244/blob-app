@@ -7,6 +7,8 @@ Walk away and stay away, and Blob grows.
 ## What the app does
 
 - **Onboarding:** meet your blob, name it, pick its colour and choose the apps it guards.
+- **Its name everywhere:** the name you choose shows on the board above the bed, on every page and in the
+  widgets. You can rename it twice for free in the wardrobe; after that each change costs 30 coins.
 - **Home: Mochi's house.** The app opens inside Mochi's two-floor house, and the house is the
   only way around the app: there is no tab bar. Each page is opened by exactly one thing in the house:
 
@@ -22,8 +24,10 @@ Walk away and stay away, and Blob grows.
 
   Everything else (clock, hourglass, candle, plants, calendar, egg, toolbox) is just there to look
   at. Every page has a "House" link at the top, and the back gesture also returns to the house.
-  Rub Mochi and his soft body leans and stretches after your finger, then wobbles back; keep
-  rubbing (or just tap him) and he squeezes his eyes shut, blushes and sparkles. Press and hold
+  Tap the stairs and Mochi hops across the floor and up the steps into the doorway; the house moves
+  to the other floor and he runs in to his spot (and the same on the way down). Tap him and he
+  jumps for joy. Rub him and his soft body leans a little after your finger, then wobbles back;
+  keep rubbing and he squeezes his eyes shut, blushes and sparkles. Press and hold
   anywhere empty and his eyes follow your finger.
 - **One Mochi everywhere:** the pages, the pause screen and both widgets all draw the same Mochi as
   the house, with faces for each mood (happy, calm, sleepy, worried, focused, hungry).

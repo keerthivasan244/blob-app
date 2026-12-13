@@ -62,6 +62,9 @@ class BlobStore(context: Context) {
         const val TASK_COINS = 3
         const val FOCUS_COINS = 10
         const val WALK_AWAY_COINS = 5
+        /** Renames after the first naming: two are free, then each costs coins. */
+        const val FREE_RENAMES = 2
+        const val RENAME_COINS = 30
         const val MINUTES_SAVED_PER_WALK_AWAY = 10
         const val BUD_STREAK_DAYS = 30
         private const val HOLD_MILLIS = RESIST_HOLD_MINUTES * 60_000L
@@ -87,9 +90,32 @@ class BlobStore(context: Context) {
 
     fun name(): String = prefs.getString("name", null)?.takeIf { it.isNotBlank() } ?: "Mochi"
 
+    /** Sets the name with no charge (used when you first name your blob). */
     fun setName(name: String) {
         prefs.edit().putString("name", name.trim().take(16)).apply()
         changed()
+    }
+
+    fun freeRenamesLeft(): Int = (FREE_RENAMES - prefs.getInt("renames_used", 0)).coerceAtLeast(0)
+
+    /** What the next rename costs in coins: nothing while free renames are left. */
+    fun renameCost(): Int = if (freeRenamesLeft() > 0) 0 else RENAME_COINS
+
+    /**
+     * Renames the blob from the wardrobe. The first [FREE_RENAMES] are free; after that each costs
+     * [RENAME_COINS]. Returns false (and changes nothing) if there are not enough coins.
+     */
+    fun rename(name: String): Boolean {
+        val clean = name.trim().take(16)
+        if (clean.isEmpty()) return false
+        if (clean == name()) return true
+        val free = freeRenamesLeft() > 0
+        if (!free && coins() < RENAME_COINS) return false
+        val e = prefs.edit().putString("name", clean)
+        if (free) e.putInt("renames_used", prefs.getInt("renames_used", 0) + 1) else e.putInt("coins", coins() - RENAME_COINS)
+        e.apply()
+        changed()
+        return true
     }
 
     fun color(): BlobColor {
@@ -569,5 +595,5 @@ data class ShopItem(val id: String, val name: String, val price: Int, val level:
 val HouseShop = listOf(
     ShopItem("lights", "Fairy lights", 80, 1, "Strung along the ceiling. They glow at night."),
     ShopItem("sunny", "Sunny wallpaper", 60, 1, "Warm yellow walls in the study."),
-    ShopItem("starrug", "Star rug", 90, 2, "A soft rug with a gold star, under Mochi."),
+    ShopItem("starrug", "Star rug", 90, 2, "A soft rug with a gold star, right where your blob stands."),
 )

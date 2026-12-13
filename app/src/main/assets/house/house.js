@@ -18,6 +18,11 @@
   function later(key, ms, fn) { clearTimeout(timers[key]); timers[key] = setTimeout(fn, ms); }
   function set(patch) { for (var k in patch) st[k] = patch[k]; apply(); }
 
+  // Mochi's spot on each floor: the top-left of his 130 x 130 picture. His feet are at
+  // (x + 65, y + 116), and that is the point every run, jump and wobble is anchored to.
+  var SPOT = { g: { x: 150, y: 520 }, f: { x: 150, y: 584 } };
+  function feetOf(f) { var s = SPOT[f]; return { x: s.x + 65, y: s.y + 116 }; }
+
   function move(to) {
     if (st.floor === to) return;
     var up = to === 'f';
@@ -33,7 +38,8 @@
     var W = app.weather;
     var g = st.floor === 'g';
     var moving = !!st.leaving;
-    var blob = g ? { x: 150, y: 560, cx: 215, sy: 676, hx: 238, hy: 552 } : { x: 150, y: 626, cx: 215, sy: 742, hx: 238, hy: 618 };
+    var sp = SPOT[st.floor];
+    var blob = { x: sp.x, y: sp.y, cx: sp.x + 65, sy: sp.y + 116, hx: sp.x + 88, hy: sp.y - 8 };
     var tint = { sun: ['#BFE3A6', '#8FCB7A', '#5FA35A'], rain: ['#9BB39A', '#77997A', '#4E7A55'], storm: ['#7F9284', '#5F7666', '#3F5E49'], night: ['#45507A', '#36406A', '#2B3A5C'] }[W] || ['#BFE3A6', '#8FCB7A', '#5FA35A'];
 
     // fridge notes: today's first four tasks, on the fridge door in its perspective
@@ -98,6 +104,8 @@
       shackleClass: st.lockerOpen ? 'shackleUp' : '',
       apps: app.apps.slice(0, 6),
       eye: eye, rubbed: st.rubbed, sparkles: sparkles, hearts: hearts,
+      name: app.name,
+      plateFont: app.name.length <= 8 ? 15 : app.name.length <= 11 ? 13 : 11,
       faceRub: st.rubbed, faceCalm: !st.rubbed, faceLook: looking, faceHappy: !st.rubbed && !looking,
       blobAnim: st.jellyOn ? '' : 'bob',
     };
@@ -147,14 +155,12 @@
   // ---- taps ----
   var rubbedNow = false;
   function tap(action) {
-    if (action === 'goUp') return move('f');
-    if (action === 'goDown') return move('g');
+    if (action === 'goUp') return go('f');
+    if (action === 'goDown') return go('g');
     if (action === 'blobTap') {
-      // Mochi himself is not a door to anywhere: a tap just makes him happy
+      // Mochi himself is not a door to anywhere: a tap makes him jump for joy
       if (rubbedNow) { rubbedNow = false; return; }
-      bridge.haptic('tick');
-      set({ rubbed: true });
-      return later('rub', 1400, function () { set({ rubbed: false }); });
+      return jump();
     }
     if (action === 'unlockLocker') {
       if (st.lockerOpen) return bridge.open('locker');
@@ -163,6 +169,108 @@
       return later('locker', 1050, function () { bridge.open('locker'); });
     }
     if (action.indexOf('open.') === 0) return bridge.open(action.slice(5));
+  }
+
+
+  // ---- Mochi on the move: running up and down the stairs, and jumping when tapped ----
+  // Every move is a list of hops between feet positions. Each hop lifts him in an arc, squashes
+  // him on landing and stretches him in the air; k is his size (smaller further back), op his
+  // opacity (he fades into the stair doorway).
+  var motion = { busy: false, raf: 0 };
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function els() { return { run: document.getElementById('mochiRun'), sh: document.getElementById('mochiShadow') }; }
+  function pose(px, py, hop, k, sx, sy, rot, op) {
+    var e = els(), F = feetOf(st.floor);
+    if (!e.run) return;
+    e.run.setAttribute('transform', 'translate(' + px.toFixed(1) + ' ' + (py - hop).toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(' +
+      (k * sx).toFixed(3) + ' ' + (k * sy).toFixed(3) + ') translate(' + (-F.x) + ' ' + (-F.y) + ')');
+    var ks = k * Math.max(0.55, 1 - hop / 90);
+    e.sh.setAttribute('transform', 'translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + ks.toFixed(3) + ') translate(' + (-F.x) + ' ' + (-F.y) + ')');
+    e.run.style.opacity = e.sh.style.opacity = op >= 1 ? '' : op.toFixed(2);
+  }
+  function unpose() {
+    var e = els();
+    if (!e.run) return;
+    e.run.removeAttribute('transform'); e.sh.removeAttribute('transform');
+    e.run.style.opacity = e.sh.style.opacity = '';
+  }
+  // hops from point to point; flat ground is split into short hops
+  function hops(points) {
+    var segs = [];
+    for (var i = 1; i < points.length; i++) {
+      var a = points[i - 1], b = points[i];
+      if (b.step) { segs.push({ a: a, b: b, hop: 15, ms: 200 }); continue; }
+      var d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(d / 38));
+      for (var j = 0; j < n; j++) {
+        var lerp = function (t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, k: a.k + (b.k - a.k) * t, op: a.op + (b.op - a.op) * t }; };
+        segs.push({ a: lerp(j / n), b: lerp((j + 1) / n), hop: 9, ms: 150 });
+      }
+    }
+    return segs;
+  }
+  function play(segs, done) {
+    var total = segs.reduce(function (s, g) { return s + g.ms; }, 0), t0 = performance.now();
+    cancelAnimationFrame(motion.raf);
+    (function frame(now) {
+      var el = now - t0, i = 0, acc = 0;
+      if (el >= total) { var z = segs[segs.length - 1].b; pose(z.x, z.y, 0, z.k, 1, 1, 0, z.op); return done(); }
+      while (acc + segs[i].ms < el) { acc += segs[i].ms; i++; }
+      var s = segs[i], t = (el - acc) / s.ms, e = t * t * (3 - 2 * t), arc = Math.sin(Math.PI * t);
+      var dx = s.b.x - s.a.x;
+      var sy = 0.9 + 0.17 * arc;
+      pose(s.a.x + dx * e, s.a.y + (s.b.y - s.a.y) * e, s.hop * arc, s.a.k + (s.b.k - s.a.k) * e,
+        1 / Math.sqrt(sy), sy, Math.max(-7, Math.min(7, dx * 0.25)), s.a.op + (s.b.op - s.a.op) * e);
+      motion.raf = requestAnimationFrame(frame);
+    })(t0);
+  }
+  // the stairs on the ground floor, as feet positions: the floor in front, three steps, the doorway
+  function P(xw, h, s) { return { x: 195 + xw * s, y: 330 + (h - 330) * s }; }
+  function pt(p, k, op, step) { return { x: p.x, y: p.y, k: k, op: op, step: step }; }
+  function groundStairs(op) {
+    return [pt(P(-56, 520, 1.46), 0.92, 1), pt(P(-74, 490, 1.46), 0.9, 1, 1), pt(P(-90, 460, 1.46), 0.88, 1, 1),
+            pt(P(-106, 430, 1.46), 0.86, 1, 1), pt(P(-126, 400, 1.46), 0.84, op, 1)];
+  }
+  function spotPt(f, op) { var F = feetOf(f); return pt(F, 1, op); }
+  var upDoor = function (op) { return pt(P(-112, 520, 1.5), 0.8, op); };
+
+  function go(to) {
+    if (st.floor === to || motion.busy || st.leaving) return;
+    if (reduced || app.focusing) return move(to);
+    motion.busy = true;
+    set({ lookAt: null, rubbed: false });
+    var from = st.floor;
+    var out = from === 'g' ? [spotPt('g', 1)].concat(groundStairs(0)) : [spotPt('f', 1), upDoor(1), upDoor(0)];
+    var inn = to === 'f' ? [upDoor(0), upDoor(1), spotPt('f', 1)] : groundStairs(0).reverse().map(function (p, i) { p.op = i === 0 ? 0 : 1; return p; }).concat([spotPt('g', 1)]);
+    // steps going down are hops too
+    if (to === 'g') inn.forEach(function (p, i) { p.step = i > 0 && i < 5 ? 1 : 0; });
+    if (from === 'f') out[1].step = 0;
+    play(hops(out), function () {
+      move(to);
+      var s0 = inn[0];
+      pose(s0.x, s0.y, 0, s0.k, 1, 1, 0, 0);
+      later('arrive', 760, function () {
+        play(hops(inn), function () { unpose(); motion.busy = false; });
+      });
+    });
+  }
+
+  // a tap: crouch, spring up with a little stretch, land with a squash, one small bounce
+  function jump() {
+    if (motion.busy || st.leaving || app.focusing && st.floor === 'g') return;
+    motion.busy = true;
+    set({ lookAt: null });
+    bridge.haptic('tick');
+    var F = feetOf(st.floor), t0 = performance.now(), T = 760, landed = false;
+    cancelAnimationFrame(motion.raf);
+    (function frame(now) {
+      var t = Math.min(1, (now - t0) / T), hop = 0, sy = 1, u;
+      if (t < 0.14) { u = t / 0.14; sy = 1 - 0.16 * Math.sin(Math.PI / 2 * u); }
+      else if (t < 0.62) { u = (t - 0.14) / 0.48; hop = 46 * Math.sin(Math.PI * u); sy = 1.1 - 0.16 * u; }
+      else if (t < 0.76) { u = (t - 0.62) / 0.14; sy = 1 - 0.15 * Math.sin(Math.PI * u); if (!landed) { landed = true; bridge.haptic('tick'); } }
+      else { u = (t - 0.76) / 0.24; hop = 9 * Math.sin(Math.PI * u); sy = 1 + 0.04 * Math.sin(Math.PI * u); }
+      pose(F.x, F.y, hop, 1, 1 / Math.sqrt(sy), sy, 0, 1);
+      if (t < 1) motion.raf = requestAnimationFrame(frame); else { unpose(); motion.busy = false; }
+    })(t0);
   }
 
   // ---- touch: press and hold anywhere empty, and Mochi's eyes follow your finger ----
@@ -225,7 +333,7 @@
   function applyJelly() {
     var el = jelly.el || (jelly.el = document.getElementById('jelly'));
     if (!el) return;
-    var v = st.floor === 'g' ? { x: 150, y: 560 } : { x: 150, y: 626 };
+    var v = SPOT[st.floor];
     // Mochi's feet, and his height, in house units (his body spans 34..178 of a 200 box drawn at 130)
     var ax = v.x + 65, ay = v.y + 178 * 0.65, H = 144 * 0.65;
     // a gentle give: even with a wobble overshooting, he never leans or stretches more than a little
@@ -243,6 +351,7 @@
     var r = null;
     el.addEventListener('pointerdown', function (e) {
       try { el.setPointerCapture(e.pointerId); } catch (_) { /* not supported */ }
+      if (motion.busy) return;
       var p = local(e);
       r = { gx: p.x, gy: p.y, x: e.clientX, y: e.clientY, px: p.x, py: p.y, pt: performance.now(), dist: 0, turns: 0, dir: 0, t: Date.now() };
       rubbedNow = false;

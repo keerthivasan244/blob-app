@@ -70,7 +70,11 @@ def convert(body):
     assert 'sc-for' not in body
     out, pos, in_svg, ifs = [], 0, 0, []
     for m in TAG.finditer(body):
-        out.append(body[pos:m.start()])
+        chunk = body[pos:m.start()]
+        if in_svg:
+            # text inside a drawing must stay SVG: an HTML span there would end the drawing
+            chunk = re.sub(r'\{\{([\w.]+)\}\}', r'<tspan data-text="\1"></tspan>', chunk)
+        out.append(chunk)
         pos = m.end()
         close, name, attrs = m.group(1), m.group(2), m.group(3)
         self_close = attrs.rstrip().endswith('/')
