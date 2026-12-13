@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Blob</string>
+    <string name="watcher_label">Blob Watcher</string>
+    <string name="watcher_description">Blob only notices which app you open, so it can pause you before the apps you chose to limit. It never reads what is on your screen, and nothing leaves your phone.</string>
+</resources>
