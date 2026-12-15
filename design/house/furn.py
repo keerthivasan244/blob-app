@@ -4,32 +4,65 @@ def poly(q, fill, extra=''):
     return f'<polygon points="{pts(q)}" fill="{fill}" {extra}/>'
 
 def desk():
+    """A writing desk against the back wall, in the room's perspective: a thick top, a front apron,
+    four square tapered legs set in from the corners (back ones further away, so smaller and higher),
+    and a drawer box hung under the right side of the top, flush with the apron."""
     a0, a1, s0, s1, top, ap = -60, 104, 1.0, 1.16, 450, 462
+    sb, sf = s0 + 0.03, s1 - 0.012          # depth of the back and front legs (set in from the edges)
+    lx0, lx1 = a0 + 6, a1 - 6               # their x, set in from the ends
     o = []
-    # floor shadow under the desk
-    o.append(poly([P(a0, 520, s0), P(a1, 520, s0), P(a1 + 4, 520, s1 + 0.03), P(a0 - 2, 520, s1 + 0.03)], '#3B2A6B', 'opacity="0.13"'))
-    # back legs, then front legs
-    for xw in (a0 + 3, a1 - 4):
-        b, t = P(xw, 520, s0 + 0.01), P(xw, ap, s0 + 0.01)
-        o.append(f'<rect x="{R(b[0]-3.5)}" y="{t[1]}" width="7" height="{R(b[1]-t[1])}" fill="#93603C"/>')
-    # drawer box under the right side
-    dq = [P(56, ap, s1), P(a1 - 2, ap, s1), P(a1 - 2, 488, s1), P(56, 488, s1)]
-    o.append(poly(dq, 'url(#woodV2)', 'stroke="#A86A43" stroke-width="1.2"'))
-    c = P((56 + a1 - 2) / 2, 475, s1)
-    o.append(f'<rect x="{R(c[0]-8)}" y="{R(c[1]-2)}" width="16" height="4" rx="2" fill="#8A5634"/><path d="M{R(dq[0][0]+3)} {R(dq[0][1]+3)}H{R(dq[1][0]-3)}" stroke="#FFFFFF" stroke-opacity="0.35"/>')
-    for xw in (a0 + 2, a1 - 3):
-        b, t = P(xw, 520, s1), P(xw, ap, s1)
-        o.append(f'<rect x="{R(b[0]-4.5)}" y="{t[1]}" width="9" height="{R(b[1]-t[1])}" rx="1.5" fill="#A86A43"/><rect x="{R(b[0]-4.5)}" y="{t[1]}" width="3" height="{R(b[1]-t[1])}" fill="#FFFFFF" opacity="0.15"/>')
+    # soft floor shadow under the whole desk
+    o.append(poly([P(a0 + 2, 520, s0), P(a1 - 2, 520, s0), P(a1 + 2, 520, s1), P(a0 - 2, 520, s1)], '#3B2A6B', 'opacity="0.13"'))
+
+    def leg(xw, s, w, inner):
+        """A square post from under the top to the floor, a little narrower at the foot.
+        Its face toward the middle of the room shows as a thin darker strip."""
+        t, b_ = P(xw, top + 5, s), P(xw, 520, s)
+        wt, wb = w * s, w * s * 0.78
+        face = [(t[0] - wt / 2, t[1]), (t[0] + wt / 2, t[1]), (b_[0] + wb / 2, b_[1]), (b_[0] - wb / 2, b_[1])]
+        side = 2.2 * s
+        if inner > 0:   # left legs: we see their right-hand face
+            sq = [face[1], (face[1][0] + side, face[1][1]), (face[2][0] + side * 0.8, face[2][1]), face[2]]
+        else:           # right legs: we see their left-hand face
+            sq = [(face[0][0] - side, face[0][1]), face[0], face[3], (face[3][0] - side * 0.8, face[3][1])]
+        R2 = lambda q: [(R(x), R(y)) for x, y in q]
+        return (f'<ellipse cx="{R(b_[0])}" cy="{R(b_[1])}" rx="{R(wb * 0.9)}" ry="{R(1.6 * s)}" fill="#3B2A6B" opacity="0.18"/>'
+                + poly(R2(sq), '#8A5634')
+                + poly(R2(face), '#A86A43')
+                + f'<path d="M{R(face[0][0] + 1.6 * s)} {R(face[0][1])}L{R(face[3][0] + 1.3 * s)} {R(face[3][1] - 1)}" stroke="#D9A070" stroke-width="{R(1.1 * s)}" stroke-opacity="0.7"/>')
+
+    # back legs first (further away, so drawn first and partly hidden)
+    o.append(leg(lx0, sb, 6.5, 1))
+    o.append(leg(lx1, sb, 6.5, -1))
+
+    # drawer box hung under the right side: its left side face (seen at an angle), then its front
+    dx0, dx1, dbot = 52, lx1 - 3.6, 482
+    o.append(poly([P(dx0, top + 5, s0 + 0.04), P(dx0, top + 5, sf), P(dx0, dbot, sf), P(dx0, dbot, s0 + 0.04)], '#93603C', 'stroke="#8A5634" stroke-width="0.8" stroke-linejoin="round"'))
+    dq = [P(dx0, top + 5, sf), P(dx1, top + 5, sf), P(dx1, dbot, sf), P(dx0, dbot, sf)]
+    o.append(poly(dq, 'url(#woodV2)', 'stroke="#8A5634" stroke-width="1"'))
+    # the drawer front, set into the box, with its pull
+    g = [P(dx0 + 4, top + 8, sf), P(dx1 - 4, top + 8, sf), P(dx1 - 4, dbot - 3, sf), P(dx0 + 4, dbot - 3, sf)]
+    o.append(poly(g, 'none', 'stroke="#8A5634" stroke-opacity="0.55" stroke-width="1"'))
+    c = P((dx0 + dx1) / 2, (top + 5 + dbot) / 2, sf)
+    o.append(f'<rect x="{R(c[0] - 8)}" y="{R(c[1] - 2)}" width="16" height="4" rx="2" fill="#7A4A2A"/>'
+             f'<path d="M{R(c[0] - 6)} {R(c[1] - 1.2)}H{R(c[0] + 6)}" stroke="#C98E62" stroke-width="0.8"/>')
+
+    # front legs, right under the front corners of the top
+    o.append(leg(lx0, sf, 7.5, 1))
+    o.append(leg(lx1, sf, 7.5, -1))
+
     # top surface with grain running toward the vanishing point
     tq = [P(a0, top, s0), P(a1, top, s0), P(a1, top, s1), P(a0, top, s1)]
     o.append(poly(tq, 'url(#woodTop)', 'stroke="#A86A43" stroke-width="1.2" stroke-linejoin="round"'))
     for xw in (-36, -12, 12, 36, 60, 84):
         p, q = P(xw, top, s0 + 0.01), P(xw, top, s1 - 0.01)
         o.append(f'<path d="M{p[0]} {p[1]}L{q[0]} {q[1]}" stroke="#B9774D" stroke-opacity="0.35" stroke-width="0.8"/>')
-    # front edge (apron)
-    fq = [P(a0, top, s1), P(a1, top, s1), P(a1, ap, s1), P(a0, ap, s1)]
-    o.append(poly(fq, '#B9774D', 'stroke="#8A5634" stroke-width="1"'))
-    o.append(f'<path d="M{fq[0][0]} {R(fq[0][1]+1)}H{fq[1][0]}" stroke="#E7B48A" stroke-width="1.2"/>')
+    # thick front edge of the top, then the apron just under it (set back a touch)
+    fe = [P(a0, top, s1), P(a1, top, s1), P(a1, top + 5, s1), P(a0, top + 5, s1)]
+    o.append(poly(fe, '#B9774D', 'stroke="#8A5634" stroke-width="1"'))
+    o.append(f'<path d="M{fe[0][0]} {R(fe[0][1] + 1)}H{fe[1][0]}" stroke="#E7B48A" stroke-width="1.2"/>')
+    apq = [P(lx0, top + 5, sf), P(dx0, top + 5, sf), P(dx0, ap, sf), P(lx0, ap, sf)]
+    o.append(poly(apq, '#A86A43', 'stroke="#8A5634" stroke-width="0.8"'))
     return "".join(o)
 
 def chair():

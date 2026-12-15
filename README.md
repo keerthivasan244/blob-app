@@ -32,6 +32,11 @@ Walk away and stay away, and Blob grows.
   jumps for joy. Rub him and his soft body leans a little after your finger, then wobbles back;
   keep rubbing and he squeezes his eyes shut, blushes and sparkles. Press and hold
   anywhere empty and his eyes follow your finger.
+- **Music and sounds:** a gentle two-minute lullaby plays while the app is open. It fades in from
+  silence and out to silence, then begins again after a short breath, so it never cuts. Leaving the
+  app fades it away; coming back fades it in. Mochi makes a soft pat with each hop on the floor and
+  the stairs, a little "boing" when he jumps, and a happy coo now and then while you rub him.
+  The music and sounds were made with ElevenLabs (`app/src/main/res/raw`).
 - **One Mochi everywhere:** the pages, the pause screen and both widgets all draw the same Mochi as
   the house, with faces for each mood (happy, calm, sleepy, worried, focused, hungry).
 - **Any screen size:** the house always shows the part that matters as large as the screen allows,

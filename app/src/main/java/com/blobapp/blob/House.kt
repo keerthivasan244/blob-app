@@ -172,6 +172,12 @@ private class HouseBridge(val onOpen: (String) -> Unit, val onReady: () -> Unit)
         }
     }
 
+    /** Mochi's little sounds: "hop", "jump" or "rub". */
+    @JavascriptInterface
+    fun sound(name: String, volume: Float) {
+        view?.post { Sound.play(name, volume) }
+    }
+
     @JavascriptInterface
     fun ready() {
         view?.post { onReady() }
