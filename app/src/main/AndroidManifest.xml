@@ -10,6 +10,7 @@
     <!-- Optional, off until you turn it on: the real weather outside Mochi's window.
          Only your rough area (about 10 km) is used, to ask Open-Meteo for the weather. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- Lets Blob say "well done" when a focus session ends. -->

@@ -67,7 +67,7 @@ object MochiArt {
             r.left + r.width() * 0.35f, r.top + r.height() * 0.30f, 0.8f * (r.width() + r.height()) / 2f,
             color.light.toArgb(), color.main.toArgb(), Shader.TileMode.CLAMP,
         )
-        fun part(r: RectF, draw: () -> Unit) { fill.shader = shade(r); draw(); fill.shader = null }
+        fun part(r: RectF, draw: () -> Unit) { fill.color = Color.BLACK; fill.shader = shade(r); draw(); fill.shader = null }
 
         for (cx in floatArrayOf(72f, 128f)) {
             val r = RectF(cx - 17f, 168f, cx + 17f, 184f)
@@ -182,9 +182,24 @@ object MochiArt {
                 c.drawCircle(100f, 20f, 7f, fill)
             }
             BlobHat.FLOWERS -> {
-                fill.color = Color.parseColor("#FF8FB1"); c.drawCircle(62f, 46f, 11f, fill); c.drawCircle(138f, 46f, 11f, fill)
-                fill.color = Color.parseColor("#FFD66B"); c.drawCircle(100f, 32f, 11f, fill)
-                fill.color = Color.WHITE; c.drawCircle(81f, 37f, 9f, fill); c.drawCircle(119f, 37f, 9f, fill)
+                // a flower crown: a vine over the head, leaves peeking out, five little flowers
+                line.strokeWidth = 3.4f; line.color = LEAF_EDGE; c.drawPath(VINE, line)
+                for (l in LEAVES) {
+                    c.save(); c.rotate(l[2], l[0], l[1])
+                    val r = RectF(l[0] - 7.2f, l[1] - 3.3f, l[0] + 7.2f, l[1] + 3.3f)
+                    fill.color = LEAF; c.drawOval(r, fill)
+                    line.strokeWidth = 1.2f; line.color = LEAF_EDGE; c.drawOval(r, line)
+                    c.restore()
+                }
+                for (f in CROWN_FLOWERS) {
+                    for (i in 0 until 5) {
+                        val px = f.petals[i * 2]; val py = f.petals[i * 2 + 1]
+                        fill.color = f.petal; c.drawCircle(px, py, f.r, fill)
+                        line.strokeWidth = 1.3f; line.color = f.edge; c.drawCircle(px, py, f.r, line)
+                    }
+                    fill.color = f.centre; c.drawCircle(f.x, f.y, f.r * 0.62f, fill)
+                    fill.color = Color.argb(179, 255, 255, 255); c.drawCircle(f.x - f.r * 0.18f, f.y - f.r * 0.2f, f.r * 0.2f, fill)
+                }
             }
             BlobHat.PHONES -> {
                 line.strokeWidth = 9f; line.color = PLUM; c.drawPath(PHONES_BAND, line)
@@ -192,6 +207,7 @@ object MochiArt {
                 c.drawRoundRect(RectF(30f, 80f, 52f, 118f), 10f, 10f, fill); c.drawRoundRect(RectF(148f, 80f, 170f, 118f), 10f, 10f, fill)
             }
             BlobHat.CROWN -> {
+                fill.color = Color.BLACK
                 fill.shader = LinearGradient(0f, 8f, 0f, 46f, Color.parseColor("#FFE58A"), Color.parseColor("#F5B82E"), Shader.TileMode.CLAMP)
                 c.drawPath(CROWN, fill); fill.shader = null
                 line.strokeWidth = 3f; line.color = Color.parseColor("#C98A12"); c.drawPath(CROWN, line)
@@ -241,6 +257,31 @@ object MochiArt {
         line.strokeWidth = width
         line.color = INK
     }
+
+    private class Flower(val x: Float, val y: Float, val r: Float, petal: String, edge: String, centre: String, val petals: FloatArray) {
+        val petal = Color.parseColor(petal)
+        val edge = Color.parseColor(edge)
+        val centre = Color.parseColor(centre)
+    }
+    private val LEAF = Color.parseColor("#7FD3A6")
+    private val LEAF_EDGE = Color.parseColor("#4FA872")
+    private val VINE by lazy { p("M50 58Q100 14 150 58") }
+    /** x, y and turn of each leaf (same numbers as the house's SVG, from design/house/crown.py). */
+    private val LEAVES = listOf(
+        floatArrayOf(48.9f, 60.9f, -40.2f),
+        floatArrayOf(67.7f, 35.6f, 63.4f),
+        floatArrayOf(89.0f, 27.9f, 80.5f),
+        floatArrayOf(111.0f, 27.9f, 99.5f),
+        floatArrayOf(132.3f, 35.6f, 116.6f),
+        floatArrayOf(151.1f, 60.9f, 40.2f),
+    )
+    private val CROWN_FLOWERS = listOf(
+        Flower(62.0f, 46.2f, 5.0f, "#FFD66B", "#E8A93A", "#F08A3C", floatArrayOf(62.8f, 40.9f, 67.3f, 45.3f, 64.5f, 51.0f, 58.2f, 50.1f, 57.1f, 43.8f)),
+        Flower(81.0f, 36.7f, 5.6f, "#FFFFFF", "#F2B8CC", "#FFC93D", floatArrayOf(80.0f, 30.8f, 86.3f, 33.9f, 85.3f, 40.8f, 78.4f, 42.1f, 75.1f, 35.8f)),
+        Flower(100.0f, 33.5f, 7.0f, "#FF8FB1", "#E8668F", "#FFD66B", floatArrayOf(100.0f, 25.9f, 107.2f, 31.2f, 104.5f, 39.6f, 95.5f, 39.6f, 92.8f, 31.2f)),
+        Flower(119.0f, 36.7f, 5.6f, "#FFFFFF", "#F2B8CC", "#FFC93D", floatArrayOf(120.5f, 30.9f, 125.0f, 36.3f, 121.2f, 42.2f, 114.4f, 40.5f, 113.9f, 33.5f)),
+        Flower(138.0f, 46.2f, 5.0f, "#FFD66B", "#E8A93A", "#F08A3C", floatArrayOf(137.4f, 40.8f, 142.9f, 44.0f, 141.6f, 50.2f, 135.3f, 50.9f, 132.7f, 45.1f)),
+    )
 
     private class Spark(val dx: Float, val dy: Float, val size: Float, val delay: Long, val color: Int)
     private class Heart(val dx: Float, val dy: Float, val delay: Long)

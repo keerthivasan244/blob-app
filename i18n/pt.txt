@@ -1,0 +1,347 @@
+001	+5 min
+002	+{0} XP
+003	+{0} XP a caminho
+004	+{0} XP hoje
+005	Resta 1 troca de nome grátis. Depois, cada troca custa {0} moedas.
+006	25 minutos de calma, +{0} XP de bônus
+007	25 minutos em “{0}”
+008	3 M
+009	6 M
+010	 h
+011	 min
+012	Uma vibração quando você faz carinho em {0}, e toques suaves ao tocar
+013	um foco
+014	Um novo começo: nada no período anterior.
+015	Um bom dia com o Blob: planeje na geladeira, foque na escrivaninha, afaste-se quando {0} pausar você e espie o pote à noite. Divirta-se!
+016	Um amiguinho para
+017	Um amiguinho para\nrolar menos a tela
+018	um pouco preocupado
+019	Uma prévia. Escolha Ao vivo para ver o céu de verdade.
+020	uma olhadinha
+021	Um tapete macio com uma estrela dourada, bem onde seu blob fica.
+022	uma tarefa
+023	um afastamento
+024	Adicione uma tarefa…
+025	Adicionar apps
+026	Adicionar apps para vigiar
+027	Adicionar blob
+028	Adicionar foco
+029	Adicionar tarefa
+030	Adicione os apps que você quer usar menos. Depois ative o Blob Watcher nas configurações de acessibilidade do celular, pelo botão desta página, para que {0} perceba quando um abrir. Ele só vê qual app abre, nunca o que está na tela, e nada sai do seu celular.
+031	Média por dia: {0}
+032	Blob bebê
+033	Voltar
+034	Voltar ao foco
+035	Voltar para a casa
+036	Boina
+037	boina
+038	Melhor dia: {0}
+039	Melhor juntos, uma pausa de cada vez
+040	Amigos blob
+041	O Blob só percebe qual app é aberto, nunca o que está na sua tela. Tudo fica no seu celular.
+042	Enquanto a casa está aberta, o Blob envia sua área aproximada (cerca de 10 km) ao Open-Meteo, um serviço de clima gratuito, a cada 30 minutos. Nada mais sai do seu celular.
+043	O Blob Watcher está ligado
+044	Manteiga
+045	Comprar {0}
+046	Comprar · {0}
+047	calmo
+048	Mude o idioma, o volume da música e dos sons e a vibração. Você pode refazer este tour por aqui.
+049	Noite limpa
+050	Noite limpa (prévia)
+051	Nublado
+052	moedas para gastar
+053	Cor
+054	Em breve
+055	Coroa
+056	coroa
+057	Dia
+058	Dia
+059	Apagar tarefa
+060	Apagar {0}
+061	Você quer mesmo abrir {0} agora?
+062	Pronto
+063	{0}% a menos que o período anterior
+064	Vestir {0}
+065	Vista {0} aqui: cores, chapéus e um nome novo. Mais coisas se desbloqueiam ao subir de nível.
+066	Garoa
+067	Toda semana {0} sonha com o que vocês fizeram juntos. Daqui você pode compartilhar sua semana.
+068	Antes
+069	Encerrar
+070	No Blob, tudo acontece aqui. Cada coisa da casa abre uma parte do app. Vamos dar uma voltinha: leva cerca de um minuto.
+071	falhou: {0}
+072	Luzinhas
+073	Termine para ganhar {0} XP. Se encerrar antes, os minutos feitos contam mesmo assim.
+074	Firme
+075	Flores
+076	flores
+077	Foco
+078	Foque na escrivaninha
+079	min de foco
+080	Minutos de foco
+081	Foco pausado
+082	Sessão de foco · faltam {0} min
+083	Sessões de foco
+084	Foque com {0}
+085	Em vez disso, foque com {0}
+086	focado
+087	Focando · até {0}
+088	Neblina
+089	Para a casa
+090	Suave
+091	radiante
+092	Boa tarde
+093	Boa noite
+094	Bom dia
+095	Vigie seus apps
+096	Apps vigiados
+097	Chapéu
+098	Fones de ouvido
+099	fones de ouvido
+100	Olá, coruja da noite
+101	Ajuda
+102	Oi! Eu sou seu blob.
+103	Casa
+104	Widgets da tela inicial
+105	Casa
+106	Quanto tempo?
+107	com fome
+108	Eu adoraria um amigo!
+109	Vou te fazer companhia.
+110	Estou criando um blobzinho chamado {0} usando menos o celular. Quer criar um comigo? Baixe o Blob e vamos nos ajudar a rolar menos a tela.
+111	Estou de olho por você
+112	Na lista, toque em “Blob Watcher” (talvez em “Apps baixados”) e ative.
+113	Na sua casa
+114	Convidar um amigo
+115	Convidar um amigo para o Blob
+116	Convide amigos para que seus blobs se conheçam e mantenham uma sequência juntos.
+117	Ela mostra a hora do dia e o clima. Toque nela quando quiser para ver o clima real onde você está.
+118	Só estando presente
+119	agora mesmo
+120	Mantenha uma sequência de {0} dias com um amigo e seus blobs fazem crescer um brotinho juntos.
+121	Idioma
+122	Vi {0} pela última vez {1}
+123	Semana passada
+124	Depois
+125	rolar menos a tela
+126	Vamos lá!
+127	Vamos fazer a próxima semana um sonho.
+128	Vamos nos conhecer
+129	Permite que o Blob mostre quantas vezes você realmente abriu cada app hoje.
+130	Nível {0}
+131	Lilás
+132	Ao vivo
+133	Ao vivo da sua região
+134	Bloqueado
+135	Olhando lá fora…
+136	Muita rolagem hoje… caminha comigo?
+137	Nv {0}
+138	Deixe a casa de {0} do seu jeito.
+139	Marcar como feita
+140	Marcar como não feita
+141	Eu
+142	Menta
+143	Mês
+144	Mais cores e chapéus se desbloqueiam ao subir de nível.
+145	Mais idiomas
+146	Mais em breve
+147	Quase limpo
+148	Música
+149	Minha semana com meu blob {0}: {1} afastamentos, {2} de foco, {3} tarefas feitas, cerca de {4} de rolagem economizados.
+150	Nome
+151	Dê um nome ao seu blob
+152	nunca
+153	Novas cores e chapéus se desbloqueiam ao subir de nível.
+154	Coisas novas para a casa chegam conforme seu blob cresce.
+155	Próximo
+156	Noite
+157	Ainda não há apps. Adicione os que você quer usar menos.
+158	Nenhuma sessão de foco hoje ainda.
+159	sem chapéu
+160	Sem sequência ainda
+161	Não, me leve de volta
+162	Nenhum
+163	Ainda não há nada aqui. Cada afastamento, foco e tarefa aparece aqui.
+164	Nada em especial
+165	de {0} min
+166	Desligado
+167	Abrir configurações de acessibilidade
+168	Abrir informações do app
+169	Abrir configurações de acesso ao uso
+170	Aberto pela {0}ª vez hoje
+171	aberto {0}×
+172	Seu
+173	Parcialmente nublado
+174	Pausar
+175	Tela de pausa {0}. Tente desligar e ligar o vigia.
+176	Força da pausa
+177	pausado
+178	Pêssego
+179	Média por mês: {0}
+180	Média por semana: {0}
+182	Celular para baixo, blob para cima
+183	Escolha uma cor
+184	Escolha Cor, Chapéu ou Nome para mudar o visual de {0}. Toque em {1} para dizer oi.
+185	Escolha quanto tempo e qual tarefa e comece. {0} senta na escrivaninha e trabalha com você. Terminar dá XP e moedas de bônus; encerrar antes ainda conta seus minutos.
+186	Escolha os que você abre sem pensar. Você pode mudar isso quando quiser.
+187	Prévia do clima
+188	Chuva
+189	Chuva (prévia)
+190	Remover {0}
+191	Renomear seu blob
+192	Retomar
+193	Rosa
+194	Salvar
+195	Salvar nome
+196	Dizer oi
+197	Diga oi para {0}
+198	Veja o dia de relance. Mais abaixo, escolha Dia, Semana, Mês, 3 M, 6 M ou Ano, toque numa barra para ver o número e deslize o gráfico para voltar no tempo.
+199	Veja {0} na sua tela inicial ou comece um foco com um toque.
+200	Enviar convite
+201	Mande o Blob para eles, para que seus blobs se conheçam
+202	Configurações
+203	Compartilhar minha semana
+204	Compartilhe sua semana
+205	Psiu… estamos focando
+206	Me mostre a casa
+207	Mostrar o clima local
+208	Pancadas de chuva
+209	Pular por agora
+210	Pular tour
+211	Céu
+212	com sono
+213	Passinhos alimentam {0}
+214	Neve
+215	Som
+216	Efeitos sonoros
+217	Tapete de estrela
+218	Comecem uma sessão de foco juntos e veja o blob do seu amigo focar ao lado do seu. Se um de vocês abrir um app vigiado, os dois blobs percebem.
+219	Comece o dia na geladeira
+220	Começar {0} minutos
+221	Fique longe por {0} minutos e {1} ganha +{2} XP.
+222	Fique longe de {0} por mais {1} min
+223	Passo {0} de {1}
+224	Tempestade
+225	Rígida
+226	Penduradas no teto. Brilham à noite.
+227	Estudos
+228	Ensolarado
+229	Ensolarado (prévia)
+230	Papel de parede ensolarado
+231	Interruptor cinza? Abra as informações do app, toque em ⋮ (canto superior direito), escolha “Permitir configurações restritas” e tente de novo.
+232	Respire com {0}
+233	Refazer o tour
+234	Toque numa barra para ver o número. Deslize o gráfico para voltar no tempo.
+235	Toque na escada e {0} sobe para o quarto.
+236	Toque para trocar de tarefa
+237	Toque para usar
+238	Toque em {0} para ele pular. Faça carinho devagar com o dedo e ele ronrona: você ouve e sente.
+239	tarefas
+240	Tarefas
+241	tarefas feitas
+242	Tarefas, foco e afastamentos também dão moedas. Gaste-as na loja.
+243	A cama
+244	O pote de vaga-lumes
+245	A geladeira guarda as tarefas de hoje. Toque nela para olhar dentro.
+246	O pote guarda seus números. Toque nele para ver como você está indo.
+247	O armário vigia os apps que você abre sem pensar. Toque nele.
+248	O armário: o coração do Blob
+249	A caixa de correio
+250	A pausa começa em {0} segundos e cresce até {1} quanto mais você abre o mesmo app num dia.
+251	O cofrinho
+252	Igual ao período anterior
+253	O guarda-roupa
+254	A janela
+255	A janela pode mostrar o clima real onde você está: chuva, tempestades, noites limpas.
+256	depois pergunto de novo
+257	Esta é a loja. Gaste suas moedas em coisas novas para a casa.
+258	Esta semana
+259	Trovoada
+260	Trovoada (prévia)
+261	Trovoada com granizo
+262	Marque os apps antes dos quais {0} deve pausar você.
+263	Hoje
+264	Hoje e seu histórico
+265	Tarefas de hoje
+266	Hoje: {0} sessão(ões), {2} de foco.
+267	Toque
+268	Experimente: toque no ponto que brilha ou aperte Próximo
+269	Desligar o clima local
+270	Ative o Blob Watcher para ele pausar você antes dos apps escolhidos. Ele só percebe qual app abre, nunca o que está na tela, e nada sai do seu celular.
+271	Desbloqueia no nível {0}
+272	{0}% a mais que o período anterior
+273	Andar de cima
+274	Acesso ao uso (opcional)
+275	Vibração
+276	Esperando você abrir um app
+277	Acorde seu blob
+278	Afaste-se, foque ou marque uma tarefa para começar uma
+279	afastamentos
+280	Afastamentos
+281	Paredes amarelo-quentes no escritório.
+282	Economizamos cerca de {0} esta semana!
+283	Estamos focando, lembra?
+284	Usando
+285	Clima
+286	Semana
+287	Bem-vindo à casa de {0}
+288	O que vocês dois fizeram nestes 7 dias
+289	Quando é hora de fazer algo, a escrivaninha é onde você foca. Toque nela.
+290	Quando você abre um app vigiado
+291	Quais apps {0} deve vigiar?
+292	Janela
+293	Trabalho
+294	Trabalhando em
+295	Escreva tarefas na geladeira para escolher uma
+296	Escreva o que você quer fazer hoje e marque quando terminar. Cada tarefa dá XP e moedas, e os bilhetes da geladeira vão enchendo conforme você adiciona.
+297	XP
+298	XP ganho
+299	Eba! Tenho orgulho de você.
+300	Ano
+301	Sim, 10 min
+302	Sim, 2 min
+303	Ontem
+304	Você pode mudar depois.
+305	Você pode trocar o nome {0} vezes de graça. Depois, cada troca custa {1} moedas.
+306	Você pode escolher em {0}…
+307	Tudo pronto!
+308	Você está indo muito bem hoje!
+309	Seu blob
+310	Seu blob pausa você antes dos apps que você quer usar menos e cresce toda vez que você se afasta, foca ou termina uma tarefa.
+311	Suas moedas
+312	Suas trocas de nome grátis acabaram. Uma troca custa {0} moedas; você tem {1}. Ganhe mais com tarefas, foco e afastamentos.
+313	Suas trocas de nome grátis acabaram. Esta troca custa {0} moedas (você tem {1}).
+314	Seu histórico
+315	Seu nível
+316	Sua sequência: {0} de {1} dias
+317	Suas tarefas
+318	Zzz… está tarde. Hora de descansar?
+319	Zzz… me acorde no Blob
+320	{0} dias ativos
+321	{0} pode esperar mais {1} minutos. {2} está bem aqui com você.
+322	{0} moedas
+323	há {0} dias
+324	{0} cresce a cada boa escolha que você faz. O XP enche esta barra, e cada nível novo desbloqueia cores, chapéus e mais.
+325	há {0} h
+326	{0} está radiante. Dê uma alongada.
+327	{0} está com fome de uma pequena vitória. O que você gostaria de fazer hoje?
+328	{0} está {1} hoje
+329	há {0} min
+330	{0} minutos de foco. Muito bem!
+331	{0} de {1} feitas · +{2} XP cada
+332	{0} pausas
+333	{0} pausa você antes destes
+334	{0} pausa você por um momento antes. Toque em “Não, me leve de volta” e fique longe por 20 minutos: isso é um afastamento, que vale XP e moedas. Se você precisar mesmo do app, pegue 2 ou 10 minutos.
+335	{0} mostra a casa para você, passo a passo
+336	{0} afastamentos
+337	{0} XP para o nível {1}
+338	{0} · precisa de {1}
+339	{0} · {1} app{2}
+340	Loja de {0}
+341	O sonho semanal de {0}
+342	{0}, respirando devagar
+343	{0}, focando com você
+344	{0}, usando {1}. Toque para dizer oi
+345	Sequência de {0} dias
+346	{0}. Toque para deixá-lo feliz
+347	{0}/{1} cores · {2}/{3} chapéus
+348	{0}: toque para dizer oi, ou faça carinho devagar

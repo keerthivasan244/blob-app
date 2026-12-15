@@ -36,7 +36,7 @@ enum class BlobHat(val label: String, val unlockLevel: Int) {
     NONE("None", 1),
     BERET("Beret", 2),
     FLOWERS("Flowers", 3),
-    PHONES("Phones", 5),
+    PHONES("Headphones", 5), // stored as PHONES in saved data; shown as Headphones
     CROWN("Crown", 8),
 }
 

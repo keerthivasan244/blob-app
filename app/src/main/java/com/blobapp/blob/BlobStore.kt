@@ -511,6 +511,17 @@ class BlobStore(context: Context) {
 
     // ---- History ----
 
+    /** The first day Blob was on this phone: the history goes back no further. */
+    fun firstDay(): LocalDate {
+        prefs.getString("first_day", null)?.let { return LocalDate.parse(it) }
+        val installed = runCatching {
+            appContext.packageManager.getPackageInfo(appContext.packageName, 0).firstInstallTime
+        }.getOrDefault(System.currentTimeMillis())
+        val day = java.time.Instant.ofEpochMilli(installed).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        prefs.edit().putString("first_day", day.toString()).apply()
+        return day
+    }
+
     fun attempts(day: LocalDate): Int = prefs.getInt("attempts_$day", 0)
     fun resisted(day: LocalDate): Int = prefs.getInt("resisted_$day", 0)
     fun focusMinutes(day: LocalDate): Int = prefs.getInt("focus_min_$day", 0)

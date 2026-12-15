@@ -9,7 +9,7 @@
 
   // ---- data from the app, and the house's own state ----
   var app = {
-    level: 1, xpText: '', xpProgress: 0, coins: 0, name: 'Mochi',
+    level: 1, xpText: '', xpProgress: 0, coins: 0, name: 'Mochi', blobLabel: '', coinText: '', levelText: '',
     color: { light: '#FFE2D0', main: '#FF9466' }, hat: 'NONE',
     tasks: [], focusing: false, weather: 'sun', night: false,
     owned: {}, apps: [],
@@ -29,7 +29,10 @@
     if (st.floor === to) return;
     var up = to === 'f';
     set({ floor: to, leaving: st.floor, enter: up ? 'enterUp' : 'enterDown', leave: up ? 'leaveDown' : 'leaveUp', lookAt: null });
-    later('move', 820, function () { set({ leaving: null, enter: '' }); });
+    later('move', 820, function () {
+      set({ leaving: null, enter: '' });
+      try { if (bridge.floor) bridge.floor(to); } catch (_) { /* older app */ }
+    });
   }
 
   // ---- what the page shows, worked out from the data ----
@@ -81,10 +84,11 @@
       floorName: g ? 'Ground floor · study' : 'First floor · bedroom',
       level: app.level,
       xpText: app.xpText,
-      levelLabel: 'Level ' + app.level + ', ' + app.xpText,
+      levelLabel: (app.levelText || ('Level ' + app.level)) + ', ' + app.xpText,
       xpBar: Math.max(4, Math.round(104 * app.xpProgress)),
       coins: app.coins,
-      coinLabel: app.coins + ' coins',
+      coinLabel: app.coinText || (app.coins + ' coins'),
+      blobLabel: app.blobLabel || (app.name + ': tap to say hi, or rub gently'),
       wSun: W === 'sun', wRain: W === 'rain', wStorm: W === 'storm', wNight: W === 'night',
       wet: W === 'rain' || W === 'storm',
       hillFar: tint[0], hillNear: tint[1], treeCol: tint[2],
@@ -411,9 +415,8 @@
       if (r.dist > 200 && r.turns >= 3 && Date.now() - r.t > 450) {
         rubbedNow = true;
         r.dist = 0; r.turns = 0; r.t = Date.now();
-        if (!st.rubbed) bridge.haptic('rub');
-        // a happy little coo, now and then while he is being rubbed
-        if (Date.now() - lastCoo > 2600) { lastCoo = Date.now(); sfx('rub', 0.32); }
+        // a happy little coo and a one-second purr you can feel, now and then while being rubbed
+        if (Date.now() - lastCoo > 2600) { lastCoo = Date.now(); sfx('rub', 0.32); bridge.haptic('purr'); }
         set({ rubbed: true });
       }
       if (st.rubbed) later('rub', 1800, function () { set({ rubbed: false }); });
@@ -472,6 +475,21 @@
     // coming back to the house: close the locker again
     resume: function () { clearTimeout(timers.locker); set({ lockerOpen: false, lookAt: null }); },
     floor: function (f) { move(f); },
+    // the tour: walk Mochi up or down the stairs, and find things on screen
+    climb: function (f) { if (st.floor !== f) go(f); },
+    currentFloor: function () { return st.floor; },
+    rectOf: function (key) {
+      var sel = {
+        mochi: '[data-tap="blobTap"]', stairsUp: '[data-tap="goUp"]', stairsDown: '[data-tap="goDown"]',
+        locker: '[data-tap="unlockLocker"]', gear: '.gear', level: '#hudLevel', coins: '#hudCoins',
+      }[key] || '[data-tap="open.' + key + '"]';
+      var best = null;
+      document.querySelectorAll(sel).forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && !best) best = r;
+      });
+      return best ? JSON.stringify({ x: best.left, y: best.top, w: best.width, h: best.height }) : '';
+    },
   };
 
   function init() {

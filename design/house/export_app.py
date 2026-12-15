@@ -39,7 +39,7 @@ def source():
     a = body.index('<sc-if value="{{lockerOpen}}"')
     b = body.index('</sc-if>', a) + len('</sc-if>')
     body = body[:a] + '<sc-if value="{{lockerOpen}}">' + locker_apps() + '</sc-if>' + body[b:]
-    flowers_end = '<circle cx="119" cy="37" r="9" fill="#FFFFFF"/></sc-if>'
+    flowers_end = '<!--/flowers--></sc-if>'
     assert body.count(flowers_end) == 2
     body = body.replace(flowers_end, flowers_end + f'<sc-if value="{{{{hatPhones}}}}">{PHONES}</sc-if><sc-if value="{{{{hatCrown}}}}">{CROWN}</sc-if>')
     # the top bar reads the real level and XP; the coin button opens the shop
