@@ -2,6 +2,7 @@
 import os
 from geo import *
 from parts import *
+from furn import desk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('HOUSE_OUT', os.path.join(HERE, 'out')) + '/'
@@ -30,6 +31,7 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
         '@@STAIRS_UP@@': up_m + '\n<g id="stairRail">' + stairs_front() + '</g>',
         '@@MARKS@@': marks(),
         '@@FRIDGE@@': fridge(),
+        '@@DESK@@': desk(),
         '@@WARDROBE@@': wardrobe(),
         '@@STAIRS_DOWN@@': stairs_down(),
         '@@SHEET@@': read('sheet.tpl').replace('@@SHEET_HINT@@', 'true' if init_sheet else 'false') if sheet else '',

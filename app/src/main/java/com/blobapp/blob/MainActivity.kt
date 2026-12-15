@@ -52,6 +52,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // The house music plays while the app is in front, and fades away when you leave it.
+    override fun onStart() {
+        super.onStart()
+        Sound.init(this)
+        Sound.resumeMusic(this)
+    }
+
+    override fun onStop() {
+        Sound.pauseMusic()
+        super.onStop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)

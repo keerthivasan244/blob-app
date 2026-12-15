@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   var bridge = window.Android || { open: function (k) { console.log('open', k); }, haptic: function () {}, ready: function () {} };
+  // Mochi's little sounds, played by the app (quiet, and never piled on top of each other)
+  function sfx(name, vol) { try { if (bridge.sound) bridge.sound(name, vol); } catch (_) { /* no sound */ } }
 
   // ---- data from the app, and the house's own state ----
   var app = {
@@ -232,12 +234,18 @@
     return segs;
   }
   function play(segs, done) {
-    var total = segs.reduce(function (s, g) { return s + g.ms; }, 0), t0 = performance.now();
+    var total = segs.reduce(function (s, g) { return s + g.ms; }, 0), t0 = performance.now(), heard = -1;
     cancelAnimationFrame(motion.raf);
     (function frame(now) {
       var el = now - t0, i = 0, acc = 0;
       if (el >= total) { var z = segs[segs.length - 1].b; pose(z.x, z.y, 0, z.k, 1, 1, 0, z.op); return done(); }
       while (acc + segs[i].ms < el) { acc += segs[i].ms; i++; }
+      // a soft pat for each hop he can be seen making: a little louder on a stair than on the floor
+      if (i !== heard) {
+        heard = i;
+        var vis = Math.max(segs[i].a.op, segs[i].b.op);
+        if (vis > 0.3) sfx('hop', segs[i].hop >= 15 ? 0.45 : 0.22);
+      }
       var s = segs[i], t = (el - acc) / s.ms, e = t * t * (3 - 2 * t), arc = Math.sin(Math.PI * t);
       var dx = s.b.x - s.a.x;
       var sy = 0.9 + 0.17 * arc;
@@ -289,6 +297,7 @@
     set({ lookAt: null });
     bridge.haptic('tick');
     var F = feetOf(st.floor), t0 = performance.now(), T = 760, landed = false;
+    sfx('jump', 0.7);
     cancelAnimationFrame(motion.raf);
     (function frame(now) {
       var t = Math.min(1, (now - t0) / T), hop = 0, sy = 1, u;
@@ -375,6 +384,7 @@
     el.setAttribute('transform', 'matrix(' + [a, b, cc, d, e, f].map(function (n) { return n.toFixed(4); }).join(' ') + ')');
   }
 
+  var lastCoo = 0;
   function rubHandlers(el) {
     var r = null;
     el.addEventListener('pointerdown', function (e) {
@@ -413,6 +423,8 @@
         rubbedNow = true;
         r.dist = 0; r.turns = 0; r.t = Date.now();
         if (!st.rubbed) bridge.haptic('rub');
+        // a happy little coo, now and then while he is being rubbed
+        if (Date.now() - lastCoo > 2600) { lastCoo = Date.now(); sfx('rub', 0.6); }
         set({ rubbed: true });
       }
       if (st.rubbed) later('rub', 1800, function () { set({ rubbed: false }); });
