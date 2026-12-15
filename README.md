@@ -36,7 +36,13 @@ Walk away and stay away, and Blob grows.
   silence and out to silence, then begins again after a short breath, so it never cuts. Leaving the
   app fades it away; coming back fades it in. Mochi makes a soft pat with each hop on the floor and
   the stairs, a little "boing" when he jumps, and a happy coo now and then while you rub him.
-  The music and sounds were made with ElevenLabs (`app/src/main/res/raw`).
+  Buttons give a soft, short tick when pressed. The music and Mochi's sounds were made with
+  ElevenLabs (`app/src/main/res/raw`).
+- **Settings** (the gear at the top right of the house): language (English, हिन्दी, தமிழ்,
+  Español), music volume, sound effects volume, and vibration on touch. Changes apply at once and
+  are kept on the phone. Every text in the app goes through `tr()` (`I18n.kt`), keyed by its
+  English text; the tables are in `Translations.kt`. Anything without a translation, such as a task
+  you typed or your blob's name, shows as it is.
 - **One Mochi everywhere:** the pages, the pause screen and both widgets all draw the same Mochi as
   the house, with faces for each mood (happy, calm, sleepy, worried, focused, hungry).
 - **Any screen size:** the house always shows the part that matters as large as the screen allows,

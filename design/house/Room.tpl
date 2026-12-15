@@ -352,10 +352,23 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
     <clipPath id="mochiStairClip"><polygon points="47.8,-200 420,-200 420,900 -20,900 -20,662.5 47.8,573.2"/><polygon points="47.8,253.2 6.4,231.6 6.4,641.6 47.8,573.2"/></clipPath>
   </svg>
 
+  <!-- the stair railing, in its own layer above Mochi so he climbs behind it. It slides with the
+       ground floor and never changes, so tapping the stairs leaves them exactly as they are. -->
+  <sc-if value="{{ground}}" hint-placeholder-val="{{ @@GROUND_DEFAULT@@ }}">
+  <div class="{{groundAnim}}" style="position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none">
+    <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" class="{{shake}}" style="position:absolute;left:0;top:0">
+      <mask id="railMask" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="844">@@STAIR_RAIL_MASK@@</mask>
+      @@STAIR_RAIL@@
+      <g mask="url(#railMask)">
+        <sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.26"/><circle cx="156" cy="470" r="32" fill="url(#glow)"/><ellipse cx="222" cy="448" rx="54" ry="34" fill="url(#glow)"/></sc-if>
+      </g>
+    </svg>
+  </div>
+  </sc-if>
   <sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><div class="roomFlash" style="position:absolute;inset:0;background:#EEF0FF;pointer-events:none"></div></sc-if>
 
   <!-- top bar: level with glimmering XP, and coins -->
-  <div style="position:absolute;left:16px;right:16px;top:44px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+  <div style="position:absolute;left:16px;right:16px;top:44px;display:flex;justify-content:flex-start;align-items:center;gap:10px">
     <div role="img" aria-label="Level 3, 86 XP to level 4" style="height:48px;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px;border:0;border-radius:24px;background:rgba(255,255,255,0.94);box-shadow:0 6px 18px rgba(31,27,77,0.16);font-family:'Nunito',sans-serif">
       <span style="width:36px;height:36px;border-radius:18px;background:#5B4BD6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;position:relative">3<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="position:absolute;right:-3px;top:-3px"><path d="M6 0l1.6 4.4L12 6l-4.4 1.6L6 12 4.4 7.6 0 6l4.4-1.6z" fill="#FFD23F"/></svg></span>
       <span style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
@@ -365,10 +378,11 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
         </span>
       </span>
     </div>
-    <div role="img" aria-label="{{coinLabel}}" style="height:48px;display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;border:0;border-radius:24px;background:rgba(255,255,255,0.94);box-shadow:0 6px 18px rgba(31,27,77,0.16)">
+    <div role="img" aria-label="{{coinLabel}}" style="margin-left:auto;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;border:0;border-radius:24px;background:rgba(255,255,255,0.94);box-shadow:0 6px 18px rgba(31,27,77,0.16)">
       <span style="width:32px;height:32px;border-radius:16px;background:radial-gradient(circle at 35% 30%,#FFF1B8,#FFC43D 55%,#E59A12);box-shadow:inset 0 0 0 2px #E59A12;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;color:#8A5A0A">B<span class="glint"></span></span>
       <span style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;color:#1F1B4D">{{coins}}</span>
     </div>
+    <button type="button" class="gear" onClick="{{open.settings}}" aria-label="Settings" style="flex:none;width:48px;height:48px;margin-left:-2px;padding:0;border:0;border-radius:24px;background:rgba(255,255,255,0.94);box-shadow:0 6px 18px rgba(31,27,77,0.16);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;outline:none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B4BD6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.26,9.75 L22.02,10.07 L22.02,13.93 L19.26,14.25 L18.72,15.55 L20.44,17.72 L17.72,20.44 L15.55,18.72 L14.25,19.26 L13.93,22.02 L10.07,22.02 L9.75,19.26 L8.45,18.72 L6.28,20.44 L3.56,17.72 L5.28,15.55 L4.74,14.25 L1.98,13.93 L1.98,10.07 L4.74,9.75 L5.28,8.45 L3.56,6.28 L6.28,3.56 L8.45,5.28 L9.75,4.74 L10.07,1.98 L13.93,1.98 L14.25,4.74 L15.55,5.28 L17.72,3.56 L20.44,6.28 L18.72,8.45Z" stroke-width="1.9"/><circle cx="12" cy="12" r="3.1"/></svg></button>
   </div>
 
 @@SHEET@@

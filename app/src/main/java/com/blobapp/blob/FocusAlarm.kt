@@ -40,10 +40,11 @@ object FocusAlarm {
 
     fun notifyDone(context: Context, name: String, minutes: Int) {
         if (!canNotify(context)) return
+        Lang.ensure(context)
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Focus sessions", NotificationManager.IMPORTANCE_DEFAULT)
+                NotificationChannel(CHANNEL, tr("Focus sessions"), NotificationManager.IMPORTANCE_DEFAULT)
             )
         }
         val open = PendingIntent.getActivity(
@@ -53,8 +54,8 @@ object FocusAlarm {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_blob)
-            .setContentTitle("$minutes minutes of focus. Well done!")
-            .setContentText("$name is glowing. Take a little stretch.")
+            .setContentTitle(tr("$minutes minutes of focus. Well done!"))
+            .setContentText(tr("$name is glowing. Take a little stretch."))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

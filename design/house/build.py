@@ -3,6 +3,12 @@ import os
 from geo import *
 from parts import *
 from furn import desk
+import re
+
+def rail_mask(svg):
+    svg = re.sub(r'(fill|stroke)="(?!none)[^"]*"', r'\1="#FFFFFF"', svg)
+    return re.sub(r'\s(opacity|stroke-opacity|fill-opacity)="[^"]*"', '', svg)
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('HOUSE_OUT', os.path.join(HERE, 'out')) + '/'
@@ -28,7 +34,11 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
         '@@BASEBOARD@@': baseboard(),
         '@@SHADE@@': shade_sides(),
         '@@STAIRWELL@@': well,
-        '@@STAIRS_UP@@': up_m + '\n<g id="stairRail">' + stairs_front() + '</g>',
+        '@@STAIRS_UP@@': up_m,
+        # the railing has its own layer above Mochi (see Room.tpl); the mask is its silhouette, so the
+        # weather and night tints fall on it exactly as on the room under it
+        '@@STAIR_RAIL@@': stairs_front(),
+        '@@STAIR_RAIL_MASK@@': rail_mask(stairs_front()),
         '@@MARKS@@': marks(),
         '@@FRIDGE@@': fridge(),
         '@@DESK@@': desk(),

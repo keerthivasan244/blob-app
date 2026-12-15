@@ -142,7 +142,7 @@ html.wide #stage{{box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 60px rgba(0
 #hud > *{{pointer-events:auto}}
 </style>
 {helmet}
-<style>.hot,.hot:hover,.hot:active,.hot:focus,.hot:focus-visible{{background:transparent!important;box-shadow:none!important;outline:none!important;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none;filter:none!important}}</style>
+<style>.hot,.hot:hover,.hot:active,.hot:focus,.hot:focus-visible{{background:transparent!important;box-shadow:none!important;outline:none!important;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none;filter:none!important}}.gear{{transition:transform .12s ease}}.gear:active{{transform:scale(0.92)}}</style>
 </head>
 <body>
 <div id="stage">

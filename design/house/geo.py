@@ -91,14 +91,42 @@ def stairs_front():
             a, b = P(xw, TOPS[k], SR), P(xw, _rail_h(xw), SR)
             o.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>'
                      f'<path d="M{round(a[0]+1.2,1)} {a[1]}L{round(b[0]+1.2,1)} {b[1]}" stroke="#D9CCF7" stroke-width="1"/>')
-    # newel post on the bottom step's corner, then the handrail up into the doorway
-    pb, pt_ = P(XS[0] + 2, 520, SR), P(XS[0] + 2, TOPS[0] - 82, SR)
-    o.append(f'<rect x="{round(pb[0]-6,1)}" y="{pt_[1]}" width="12" height="{round(pb[1]-pt_[1],1)}" rx="3" fill="#A86A43"/>'
-             f'<rect x="{round(pb[0]-6,1)}" y="{pt_[1]}" width="4" height="{round(pb[1]-pt_[1],1)}" rx="2" fill="#FFFFFF" opacity="0.18"/>'
-             f'<rect x="{round(pb[0]-8,1)}" y="{round(pt_[1]-8,1)}" width="16" height="10" rx="4" fill="#8A5634"/>')
-    r0, r1 = P(XS[0] + 2, _rail_h(XS[0] + 2), SR), P(-115, _rail_h(-115), SR)
+    # newel post: a square post standing on the floor just in front of the bottom step, at the open
+    # corner of the flight, drawn as a solid box in perspective (front face, the side facing the room,
+    # a plinth at the foot and a cap with its top showing), with the handrail running into it
+    R1 = lambda v: round(v, 1)
+    px0, px1 = XS[0] + 1, XS[0] + 9               # its width, in front of the first riser
+    d0, d1 = SB - 0.05, SB                         # its depth, along the open edge of the flight
+    xc, dc = (px0 + px1) / 2, (d0 + d1) / 2
+    top = _rail_h(xc) - 17                         # its cap stands clear above where the handrail meets it
+
+    def box(xa, xb, da, db, hb, ht, front, side, topc=None):
+        f = [P(xa, ht, db), P(xb, ht, db), P(xb, hb, db), P(xa, hb, db)]
+        s = [P(xb, ht, db), P(xb, ht, da), P(xb, hb, da), P(xb, hb, db)]
+        out = poly_(s, side) + poly_(f, front)
+        if topc:
+            out += poly_([P(xa, ht, da), P(xb, ht, da), P(xb, ht, db), P(xa, ht, db)], topc)
+        return out
+
+    def poly_(q, fill):
+        return f'<polygon points="{pts([(R1(x), R1(y)) for x, y in q])}" fill="{fill}" stroke="#7A4A2A" stroke-width="0.8" stroke-linejoin="round"/>'
+
+    # handrail from the post up into the doorway (drawn first: it runs into the post)
+    r0, r1 = P(xc, _rail_h(xc), SR), P(-115, _rail_h(-115), SR)
     o.append(f'<path d="M{r0[0]} {r0[1]}L{r1[0]} {r1[1]}" stroke="#8A5634" stroke-width="6" stroke-linecap="round"/>'
              f'<path d="M{r0[0]} {round(r0[1]-1.6,1)}L{r1[0]} {round(r1[1]-1.6,1)}" stroke="#C48A58" stroke-width="2" stroke-linecap="round"/>')
+    # contact shadow on the floor
+    fb = P(xc, 520, d1)
+    o.append(f'<ellipse cx="{R1(fb[0] + 2)}" cy="{R1(fb[1] - 1.5)}" rx="{R1(9 * SB)}" ry="2.6" fill="#3B2A6B" opacity="0.22"/>')
+    # plinth at the foot, a touch wider than the shaft
+    o.append(box(px0 - 1.2, px1 + 1.2, d0 - 0.006, d1 + 0.006, 520, 509, '#9A6440', '#7F5030', '#B77C52'))
+    # the shaft
+    o.append(box(px0, px1, d0, d1, 509, top + 7, '#A86A43', '#8A5634'))
+    a, b = P(px0 + 1.4, top + 8, d1), P(px0 + 1.4, 508, d1)
+    o.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#D9A070" stroke-width="1.6" stroke-opacity="0.75"/>')
+    # the cap, wider again, with its top face catching the light
+    o.append(box(px0 - 1.6, px1 + 1.6, d0 - 0.008, d1 + 0.008, top + 7, top, '#93603C', '#7A4A2A', '#C48A58'))
+
     return "\n".join(o)
 
 def stairs_down():

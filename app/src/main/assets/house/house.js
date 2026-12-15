@@ -157,20 +157,21 @@
   // ---- taps ----
   var rubbedNow = false;
   function tap(action) {
-    if (action === 'goUp') return go('f');
-    if (action === 'goDown') return go('g');
+    if (action === 'goUp') { sfx('tap', 0.25); return go('f'); }
+    if (action === 'goDown') { sfx('tap', 0.25); return go('g'); }
     if (action === 'blobTap') {
       // Mochi himself is not a door to anywhere: a tap makes him jump for joy
       if (rubbedNow) { rubbedNow = false; return; }
       return jump();
     }
     if (action === 'unlockLocker') {
+      sfx('tap', 0.25);
       if (st.lockerOpen) return bridge.open('locker');
       set({ lockerOpen: true });
       bridge.haptic('tick');
       return later('locker', 1050, function () { bridge.open('locker'); });
     }
-    if (action.indexOf('open.') === 0) return bridge.open(action.slice(5));
+    if (action.indexOf('open.') === 0) { sfx('tap', 0.25); return bridge.open(action.slice(5)); }
   }
 
 
@@ -192,26 +193,14 @@
   }
   // While Mochi is on the ground-floor stairs, the railing is drawn again in front of him, and
   // once he passes the wall he is only seen through the doorway.
-  // On the stairs Mochi is moved into the ground floor's own drawing, between the steps and the
-  // railing, so the real railing passes in front of him. Nothing is copied or redrawn, so the stairs
-  // look exactly the same whether he is on them or not. Off the stairs he goes back to his layer.
-  var home = null;
+  // On the stairs Mochi is clipped at the doorway, so he disappears into it; the railing's own layer
+  // is always above him, so he climbs behind it. Nothing in the room's drawing changes.
   function onStairs(on) {
-    var e = els(), rail = document.getElementById('stairRail');
-    if (!e.run || !rail) return;
-    if (on && !home) {
-      home = document.createComment('mochi');
-      e.sh.parentNode.insertBefore(home, e.sh);
-      rail.parentNode.insertBefore(e.sh, rail);
-      rail.parentNode.insertBefore(e.run, rail);
-      e.run.setAttribute('clip-path', 'url(#mochiStairClip)');
-    } else if (!on && home) {
-      home.parentNode.insertBefore(e.sh, home);
-      home.parentNode.insertBefore(e.run, home);
-      home.remove(); home = null;
-      e.run.removeAttribute('clip-path');
-    }
+    var e = els();
+    if (!e.run) return;
+    if (on) e.run.setAttribute('clip-path', 'url(#mochiStairClip)'); else e.run.removeAttribute('clip-path');
   }
+
 
   function unpose() {
     var e = els();
@@ -244,7 +233,7 @@
       if (i !== heard) {
         heard = i;
         var vis = Math.max(segs[i].a.op, segs[i].b.op);
-        if (vis > 0.3) sfx('hop', segs[i].hop >= 15 ? 0.45 : 0.22);
+        if (vis > 0.3) sfx('hop', segs[i].hop >= 15 ? 0.22 : 0.1);
       }
       var s = segs[i], t = (el - acc) / s.ms, e = t * t * (3 - 2 * t), arc = Math.sin(Math.PI * t);
       var dx = s.b.x - s.a.x;
@@ -297,7 +286,7 @@
     set({ lookAt: null });
     bridge.haptic('tick');
     var F = feetOf(st.floor), t0 = performance.now(), T = 760, landed = false;
-    sfx('jump', 0.7);
+    sfx('jump', 0.38);
     cancelAnimationFrame(motion.raf);
     (function frame(now) {
       var t = Math.min(1, (now - t0) / T), hop = 0, sy = 1, u;
@@ -424,7 +413,7 @@
         r.dist = 0; r.turns = 0; r.t = Date.now();
         if (!st.rubbed) bridge.haptic('rub');
         // a happy little coo, now and then while he is being rubbed
-        if (Date.now() - lastCoo > 2600) { lastCoo = Date.now(); sfx('rub', 0.6); }
+        if (Date.now() - lastCoo > 2600) { lastCoo = Date.now(); sfx('rub', 0.32); }
         set({ rubbed: true });
       }
       if (st.rubbed) later('rub', 1800, function () { set({ rubbed: false }); });

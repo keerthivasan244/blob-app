@@ -1,6 +1,15 @@
 package com.blobapp.blob
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DelegatingNode
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -112,8 +120,28 @@ fun BlobTheme(content: @Composable () -> Unit) {
             surface = Color.White,
             onSurface = Palette.Ink,
         ),
-        content = content,
-    )
+    ) {
+        // Every button press gives a soft, short tick (on top of the usual ripple).
+        CompositionLocalProvider(LocalIndication provides TapSoundIndication, content = content)
+    }
+}
+
+/** The normal Material ripple, plus [Sound.tap] when a press is released (not when it is cancelled). */
+private object TapSoundIndication : IndicationNodeFactory {
+    private val rippleFactory = ripple()
+    override fun create(interactionSource: InteractionSource): DelegatableNode =
+        TapSoundNode(interactionSource, rippleFactory.create(interactionSource))
+    override fun equals(other: Any?) = other === this
+    override fun hashCode() = 0x7A9
+}
+
+private class TapSoundNode(private val source: InteractionSource, ripple: DelegatableNode) : DelegatingNode() {
+    init { delegate(ripple) }
+    override fun onAttach() {
+        coroutineScope.launch {
+            source.interactions.collect { if (it is PressInteraction.Release) Sound.tap() }
+        }
+    }
 }
 
 // ---------------------------------------------------------------- Icons (rounded line icons)
@@ -164,7 +192,7 @@ object Icons {
 
 @Composable
 fun LineIcon(icon: ImageVector, tint: Color, size: Dp = 22.dp, contentDescription: String? = null) {
-    Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(size))
+    Icon(icon, contentDescription = contentDescription?.let { tr(it) }, tint = tint, modifier = Modifier.size(size))
 }
 
 // ---------------------------------------------------------------- Building blocks

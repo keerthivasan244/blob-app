@@ -40,22 +40,28 @@ object Sound {
             ids["hop"] = p.load(context, R.raw.sfx_hop, 1)
             ids["jump"] = p.load(context, R.raw.sfx_jump, 1)
             ids["rub"] = p.load(context, R.raw.sfx_rub, 1)
+            ids["tap"] = p.load(context, R.raw.sfx_tap, 1)
         }
 
     fun init(context: Context) {
         app = context.applicationContext
+        Settings.ensure(context)
         effects(context.applicationContext)
     }
 
-    /** One of Mochi's sounds: "hop", "jump" or "rub". [volume] 0..1. Repeats too close together are skipped. */
+    /** A button was pressed: a soft, short tick. */
+    fun tap() = play("tap", 0.22f)
+
+    /** One of Mochi's sounds ("hop", "jump", "rub") or a button "tap". [volume] 0..1. Repeats too close together are skipped. */
     fun play(name: String, volume: Float) {
         val p = pool ?: return
         val id = ids[name] ?: return
         val now = SystemClock.uptimeMillis()
-        val gap = when (name) { "hop" -> 90L; "jump" -> 400L; else -> 1500L }
+        val gap = when (name) { "tap" -> 60L; "hop" -> 90L; "jump" -> 400L; else -> 1500L }
         if (now - (lastPlayed[name] ?: 0L) < gap) return
         lastPlayed[name] = now
-        val v = volume.coerceIn(0f, 1f)
+        val v = (volume * Settings.soundVolume).coerceIn(0f, 1f)
+        if (v <= 0f) return
         // a hair of pitch variation so repeated hops don't sound mechanical
         val rate = if (name == "hop") 0.96f + (now % 9) * 0.01f else 1f
         p.play(id, v, v, 1, 0, rate)
@@ -95,7 +101,17 @@ object Sound {
         val mp = runCatching { music(context.applicationContext) }.getOrNull() ?: return
         main.removeCallbacks(restart)
         if (!mp.isPlaying) mp.start()
-        fadeTo(MUSIC_VOLUME) {}
+        fadeTo(musicTarget()) {}
+    }
+
+    private fun musicTarget() = MUSIC_VOLUME * Settings.musicVolume
+
+    /** The music slider moved: follow it straight away (only while the music is meant to play). */
+    fun musicLevelChanged() {
+        if (!wanted) return
+        fade?.let { main.removeCallbacks(it); fade = null }
+        level = musicTarget()
+        player?.setVolume(level, level)
     }
 
     /** The app went to the background: fade out, then pause where it was. */

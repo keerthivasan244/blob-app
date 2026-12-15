@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -187,17 +186,17 @@ fun GuardScreen(store: BlobStore, onAddApps: () -> Unit) {
                         val opens = systemOpens[pkg]
                         Text(
                             buildString {
-                                append("${store.opensToday(pkg)} pauses")
+                                append(tr("${store.opensToday(pkg)} pauses"))
                                 val r = store.resistedToday(pkg)
-                                if (r > 0) append(" · $r walk-aways")
-                                if (opens != null) append(" · opened $opens×")
+                                if (r > 0) append(" · " + tr("$r walk-aways"))
+                                if (opens != null) append(" · " + tr("opened $opens×"))
                             },
                             style = Type.Small,
                         )
                     }
                     Switch(
                         checked = on,
-                        onCheckedChange = { store.setGuarded(pkg, it) },
+                        onCheckedChange = { Sound.tap(); store.setGuarded(pkg, it) },
                         colors = SwitchDefaults.colors(
                             checkedTrackColor = Palette.Plum,
                             uncheckedTrackColor = Palette.LilacSoft,
