@@ -478,19 +478,129 @@
     // the tour: walk Mochi up or down the stairs, and find things on screen
     climb: function (f) { if (st.floor !== f) go(f); },
     currentFloor: function () { return st.floor; },
+    // The box the tour lights up: tight around what you see of the thing (its own drawing, not
+    // its tap area), so the thing sits exactly in the middle of the box.
     rectOf: function (key) {
-      var sel = {
-        mochi: '[data-tap="blobTap"]', stairsUp: '[data-tap="goUp"]', stairsDown: '[data-tap="goDown"]',
-        locker: '[data-tap="unlockLocker"]', gear: '.gear', level: '#hudLevel', coins: '#hudCoins',
-      }[key] || '[data-tap="open.' + key + '"]';
-      var best = null;
-      document.querySelectorAll(sel).forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && !best) best = r;
-      });
-      return best ? JSON.stringify({ x: best.left, y: best.top, w: best.width, h: best.height }) : '';
+      var r = drawnBox(key);
+      return r ? JSON.stringify({ x: r.l, y: r.t, w: r.r - r.l, h: r.b - r.t }) : '';
     },
   };
+
+  // ---- where a thing is drawn on screen (for the tour's spotlight)
+  // Each thing's drawing follows a comment in the house markup that starts with these words.
+  var SECTIONS = {
+    window: 'window: the live view outside (moves', jar: 'shelf: the firefly jar', mailbox: 'mailbox',
+    fridge: 'fridge with task notes', desk: 'desk: lamp', piggy: 'desk: lamp', stairsUp: 'stairs up',
+    locker: 'app locker', bed: 'bed: weekly dream', wardrobe: 'wardrobe on the right wall', stairsDown: 'stairs down',
+  };
+  // things drawn as one group inside a bigger drawing: the group that holds this paint
+  var GROUP_WITH = { piggy: '[fill="url(#piggy)"]' };
+  // the jar: just the jar (its own group), not the shelf under it or its soft glow
+  var GROUP_ONLY = { jar: true };
+  // the stairs' railing and newel post are drawn in their own layer, above Mochi
+  var ALSO = { stairsUp: 'the stair railing' };
+  var SHAPES = 'path,rect,ellipse,circle,polygon,polyline,line,image,text';
+
+  // what a clip-path lets through, on screen (a clipped drawing only shows inside it)
+  function clipBox(el) {
+    var u = null;
+    for (var e = el; e && e.nodeType === 1 && e.tagName.toLowerCase() !== 'html'; e = e.parentNode) {
+      var c = e.getAttribute && e.getAttribute('clip-path');
+      var m = c && /url\(#([^)]+)\)/.exec(c);
+      if (!m || !e.getScreenCTM) continue;
+      var cp = document.getElementById(m[1]), ctm = e.getScreenCTM();
+      if (!cp || !ctm) continue;
+      var box = null;
+      [].forEach.call(cp.children, function (k) {
+        if (!k.getBBox) return;
+        var b = k.getBBox();
+        [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].forEach(function (pt) {
+          var x = ctm.a * pt[0] + ctm.c * pt[1] + ctm.e, y = ctm.b * pt[0] + ctm.d * pt[1] + ctm.f;
+          box = box ? { l: Math.min(box.l, x), t: Math.min(box.t, y), r: Math.max(box.r, x), b: Math.max(box.b, y) } : { l: x, t: y, r: x, b: y };
+        });
+      });
+      if (box) u = u ? { l: Math.max(u.l, box.l), t: Math.max(u.t, box.t), r: Math.min(u.r, box.r), b: Math.min(u.b, box.b) } : box;
+    }
+    return u;
+  }
+
+  function shown(el) {
+    for (var e = el; e && e.nodeType === 1 && e !== document.body; e = e.parentNode) {
+      var cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+    }
+    return !el.closest('defs,clipPath,mask,pattern,linearGradient,radialGradient,symbol');
+  }
+  function grow(u, q) {
+    if (q.width * q.height < 0.5) return u;
+    return u ? { l: Math.min(u.l, q.left), t: Math.min(u.t, q.top), r: Math.max(u.r, q.right), b: Math.max(u.b, q.bottom) }
+      : { l: q.left, t: q.top, r: q.right, b: q.bottom };
+  }
+  function shapesBox(nodes, keep) {
+    var u = null;
+    nodes.forEach(function (n) {
+      var list = n.matches && n.matches(SHAPES) ? [n] : [];
+      if (n.querySelectorAll) list = list.concat([].slice.call(n.querySelectorAll(SHAPES)));
+      list.forEach(function (el) {
+        // glows and twinkles (sparkles, a coin dropping in) come and go around a thing
+        if (!shown(el) || el.closest('.pulse,.tw,.tw2,.tw3')) return;
+        // faint shadows and glints are not part of the thing's outline
+        if (+getComputedStyle(el).opacity <= 0.2) return;
+        var q = el.getBoundingClientRect();
+        var c = clipBox(el);
+        if (c) {
+          var l = Math.max(q.left, c.l), t = Math.max(q.top, c.t), r = Math.min(q.right, c.r), b = Math.min(q.bottom, c.b);
+          if (r <= l || b <= t) return;
+          q = { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t };
+        }
+        if (keep && !keep(q)) return;
+        u = grow(u, q);
+      });
+    });
+    return u;
+  }
+  function sectionNodes(prefix) {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_COMMENT), n, out = [];
+    while ((n = w.nextNode())) {
+      if (n.nodeValue.trim().indexOf(prefix) !== 0) continue;
+      for (var s = n.nextSibling; s && s.nodeType !== 8; s = s.nextSibling) if (s.nodeType === 1) out.push(s);
+      if (out.length && shapesBox(out)) return out;
+      out = [];
+    }
+    return out;
+  }
+  function screenBox() {
+    return { l: 0, t: 0, r: window.innerWidth, b: window.innerHeight };
+  }
+  function cut(u) {
+    // the whole thing, even where it runs past the edge of the screen (so it stays in the middle
+    // of its box), as long as some of it is on screen
+    if (!u) return null;
+    var s = screenBox();
+    var on = Math.min(u.r, s.r) - Math.max(u.l, s.l) > 2 && Math.min(u.b, s.b) - Math.max(u.t, s.t) > 2;
+    return on ? u : null;
+  }
+  function drawnBox(key) {
+    if (key === 'mochi') {
+      // Mochi's own body, feet, arms and hat: not the shadow, sparkles or hearts around him
+      var j = document.getElementById('jelly');
+      return j ? cut(shapesBox([j])) : null;
+    }
+    if (key === 'gear' || key === 'level' || key === 'coins') {
+      var el = document.querySelector({ gear: '.gear', level: '#hudLevel', coins: '#hudCoins' }[key]);
+      if (!el) return null;
+      var q = el.getBoundingClientRect();
+      return q.width ? cut({ l: q.left, t: q.top, r: q.right, b: q.bottom }) : null;
+    }
+    var prefix = SECTIONS[key];
+    if (!prefix) return null;
+    var keep = null;
+    var nodes = sectionNodes(prefix);
+    if (ALSO[key]) nodes = nodes.concat(sectionNodes(ALSO[key]));
+    if (GROUP_ONLY[key]) nodes = nodes.filter(function (n) { return n.tagName.toLowerCase() === 'g'; });
+    if (GROUP_WITH[key]) nodes = nodes.filter(function (n) { return n.tagName.toLowerCase() === 'g' && n.querySelector(GROUP_WITH[key]); });
+    return cut(shapesBox(nodes, keep));
+  }
 
   function init() {
     scan();

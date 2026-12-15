@@ -42,9 +42,10 @@ Walk away and stay away, and Blob grows.
   the house in the order you would use it on a normal day: say hi to Mochi, level and coins, plan in
   the fridge, focus at the desk, the window, the shop, the jar's numbers, friends, then upstairs to the
   locker (the watcher and the pause screen), the wardrobe, the bed and the settings. A soft spotlight
-  shows what to press; you can tap the lit thing yourself or press Next, go Back, or Skip. Settings →
+  shows what to press, with the thing exactly in the middle of its box (the box is measured from
+  the thing's own drawing, `house.rectOf`); you can tap the lit thing yourself or press Next, go Back, or Skip. Settings →
   "Take the tour again" replays it.
-- **Rub purr:** rubbing Mochi plays the happy coo and a strong one-second purring vibration
+- **Rub purr:** rubbing Mochi plays the happy coo and a soft, short purring vibration
   (`Haptics.kt`). Turn vibration off in Settings to stop it.
 - **Settings** (the gear at the top right of the house): language, music volume and sound effects
   volume (smooth sliders: touch anywhere on the bar or drag), and vibration. The four main languages
