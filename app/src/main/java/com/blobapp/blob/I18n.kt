@@ -28,27 +28,51 @@ import java.util.Locale
  * Anything without a translation (a task you typed, your blob's name) shows as it is.
  */
 object Lang {
-    data class Option(val code: String, val name: String)
+    data class Option(val code: String, val name: String, val english: String)
 
-    val options = listOf(
-        Option("en", "English"),
-        Option("hi", "हिन्दी"),
-        Option("ta", "தமிழ்"),
-        Option("es", "Español"),
+    /** The four shown first in Settings. */
+    val main = listOf(
+        Option("en", "English", "English"),
+        Option("hi", "हिन्दी", "Hindi"),
+        Option("ta", "தமிழ்", "Tamil"),
+        Option("es", "Español", "Spanish"),
     )
+
+    /** The rest, behind "More languages". */
+    val more = listOf(
+        Option("fr", "Français", "French"),
+        Option("de", "Deutsch", "German"),
+        Option("pt", "Português", "Portuguese"),
+        Option("it", "Italiano", "Italian"),
+        Option("id", "Bahasa Indonesia", "Indonesian"),
+        Option("ja", "日本語", "Japanese"),
+        Option("ko", "한국어", "Korean"),
+        Option("zh", "中文（简体）", "Chinese (Simplified)"),
+        Option("bn", "বাংলা", "Bengali"),
+        Option("te", "తెలుగు", "Telugu"),
+        Option("mr", "मराठी", "Marathi"),
+    )
+
+    val options = main + more
 
     /** The current language. A Compose state, so every text on screen follows a change at once. */
     var code by mutableStateOf("en")
         private set
     private var loaded = false
 
+    /** For reading the translation tables (assets/i18n). */
+    internal var appContext: Context? = null
+        private set
+
     fun ensure(context: Context) {
+        appContext = context.applicationContext
         if (loaded) return
         loaded = true
         code = prefs(context).getString(KEY, "en") ?: "en"
     }
 
     fun set(context: Context, value: String) {
+        appContext = context.applicationContext
         loaded = true
         code = value
         prefs(context).edit().putString(KEY, value).apply()

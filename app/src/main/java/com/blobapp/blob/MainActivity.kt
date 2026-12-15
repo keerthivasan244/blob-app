@@ -153,6 +153,9 @@ private fun BlobApp(requestedTab: MutableState<Tab?>) {
     // leads back to it (the link at the top, or the system back gesture).
     val home = { tab = Tab.TODAY; sub = SubScreen.NONE }
     val inHouse = sub == SubScreen.NONE && tab == Tab.TODAY
+
+    // The tour runs once, right after setting up (and again from Settings).
+    LaunchedEffect(Unit) { if (!Tour.isDone(context) && Tour.step < 0) Tour.start() }
     BackHandler(enabled = !inHouse) {
         if (sub == SubScreen.PICKER) sub = SubScreen.GUARD else home()
     }
@@ -179,14 +182,18 @@ private fun BlobApp(requestedTab: MutableState<Tab?>) {
             },
             label = "page",
         ) { page ->
-            if (page != null) PageFrame(page.first, page.second, store, home = home, onSub = { sub = it })
+            if (page != null) PageFrame(page.first, page.second, store, home = home, onSub = { sub = it }, onReplayTour = { home(); Tour.start() })
+        }
+
+        TourOverlay(store, here = if (inHouse) null else Dest(tab, sub)) { dest ->
+            if (dest == null) home() else { tab = dest.first; sub = dest.second }
         }
     }
 }
 
 /** A page shown over the house, with the way back to it at the top. */
 @Composable
-private fun PageFrame(tab: Tab, sub: SubScreen, store: BlobStore, home: () -> Unit, onSub: (SubScreen) -> Unit) {
+private fun PageFrame(tab: Tab, sub: SubScreen, store: BlobStore, home: () -> Unit, onSub: (SubScreen) -> Unit, onReplayTour: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
@@ -207,7 +214,7 @@ private fun PageFrame(tab: Tab, sub: SubScreen, store: BlobStore, home: () -> Un
                     SubScreen.GUARD -> GuardScreen(store, onAddApps = { onSub(SubScreen.PICKER) })
                     SubScreen.PICKER -> AppPickerScreen(store, onDone = { onSub(SubScreen.GUARD) })
                     SubScreen.STATS -> TodayScreen(store)
-                    SubScreen.SETTINGS -> SettingsScreen()
+                    SubScreen.SETTINGS -> SettingsScreen(store, onReplayTour)
                     SubScreen.NONE -> when (tab) {
                         Tab.TODAY -> Unit
                         Tab.FOCUS -> FocusScreen(store)

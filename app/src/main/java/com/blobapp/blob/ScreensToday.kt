@@ -40,13 +40,12 @@ fun TodayScreen(store: BlobStore) {
     val mood = BlobMoods.current(context, store)
     val xp = store.xp()
     val level = BlobLevel.levelFor(xp)
-    val days = store.lastDays(7)
     val tasks = store.todaysTasks()
     val pending = store.pendingRewards().firstOrNull()
-    val today = days.last()
+    val today = store.stats(LocalDate.now())
 
     Page(title = greeting(), subtitle = "$name is ${moodWord(mood)} today") {
-        WeekStrip(days, store.color())
+        WeekStrip(store, store.color())
 
         SceneBox(Modifier.fillMaxWidth().height(250.dp)) {
             Blob(
@@ -103,6 +102,8 @@ fun TodayScreen(store: BlobStore) {
                 }
             }
         }
+
+        StatsHistory(store)
     }
 }
 
@@ -115,12 +116,16 @@ fun moodWord(mood: BlobMood) = when (mood) {
     BlobMood.HUNGRY -> "hungry"
 }
 
+/** This week, Sunday to Saturday. Only today is picked out; days still to come wait, empty. */
 @Composable
-private fun WeekStrip(days: List<DayStats>, color: BlobColor) {
+private fun WeekStrip(store: BlobStore, color: BlobColor) {
+    val today = LocalDate.now()
+    val start = weekStart(today)
     BlobCard(padding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            days.forEach { d ->
-                val isToday = d.day == LocalDate.now()
+            (0L..6L).map { start.plusDays(it) }.forEach { day ->
+                val isToday = day == today
+                val future = day.isAfter(today)
                 Column(
                     Modifier
                         .clip(RoundedCornerShape(14.dp))
@@ -128,17 +133,25 @@ private fun WeekStrip(days: List<DayStats>, color: BlobColor) {
                         .padding(horizontal = 4.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        d.day.dayOfWeek.getDisplayName(TextStyle.SHORT, Lang.locale).take(2),
+                    androidx.compose.material3.Text(
+                        day.dayOfWeek.getDisplayName(TextStyle.SHORT, Lang.locale).take(2),
                         style = Type.Label.copy(fontSize = 11.sp, color = if (isToday) Palette.Plum else Palette.Muted),
                     )
                     Spacer(Modifier.height(4.dp))
-                    val m = BlobMoods.forDay(d)
+                    val m = if (future) null else BlobMoods.forDay(store.stats(day))
                     if (m == null) {
-                        Box(Modifier.size(30.dp).clip(CircleShape).border(2.dp, Palette.LilacLine, CircleShape))
+                        Box(
+                            Modifier.size(30.dp).clip(CircleShape)
+                                .border(2.dp, if (future) Palette.LilacLine.copy(alpha = 0.5f) else Palette.LilacLine, CircleShape),
+                        )
                     } else {
                         StaticBlob(Modifier.size(32.dp), level = 1, mood = m, color = color)
                     }
+                    Spacer(Modifier.height(2.dp))
+                    androidx.compose.material3.Text(
+                        "${day.dayOfMonth}",
+                        style = Type.Label.copy(fontSize = 10.sp, color = if (isToday) Palette.Plum else Palette.Muted.copy(alpha = if (future) 0.5f else 1f)),
+                    )
                 }
             }
         }

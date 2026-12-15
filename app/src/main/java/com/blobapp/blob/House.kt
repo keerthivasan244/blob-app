@@ -127,8 +127,8 @@ fun HouseScreen(store: BlobStore, visible: Boolean = true, onAction: (HouseActio
     Box(Modifier.fillMaxSize().background(Color(0xFF3B2F6E))) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
-            factory = { ctx -> makeHouseView(ctx, bridge).also { web = it } },
-            onRelease = { it.destroy() },
+            factory = { ctx -> makeHouseView(ctx, bridge).also { web = it; HouseControl.web = it } },
+            onRelease = { if (HouseControl.web === it) HouseControl.web = null; it.destroy() },
         )
     }
 
@@ -139,6 +139,33 @@ fun HouseScreen(store: BlobStore, visible: Boolean = true, onAction: (HouseActio
         "shop" -> ModalBottomSheet(onDismissRequest = { sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color.White) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { ShopSheet(store) }
         }
+    }
+}
+
+/** For the tour: where things are in the house, and walking Mochi between floors. */
+object HouseControl {
+    var web: WebView? = null
+    /** The floor the house is on: "g" (ground) or "f" (first). */
+    var floor by mutableStateOf("g")
+
+    /** A thing's box on screen, in dp from the top-left, or null if it isn't showing. */
+    fun rect(key: String, onResult: (androidx.compose.ui.geometry.Rect?) -> Unit) {
+        val w = web ?: return onResult(null)
+        w.evaluateJavascript("window.house&&house.rectOf?house.rectOf('$key'):''") { raw ->
+            val r = runCatching {
+                val text = org.json.JSONArray("[$raw]").getString(0)
+                if (text.isEmpty()) null else JSONObject(text).let {
+                    val x = it.getDouble("x").toFloat()
+                    val y = it.getDouble("y").toFloat()
+                    androidx.compose.ui.geometry.Rect(x, y, x + it.getDouble("w").toFloat(), y + it.getDouble("h").toFloat())
+                }
+            }.getOrNull()
+            onResult(r)
+        }
+    }
+
+    fun climb(f: String) {
+        web?.evaluateJavascript("window.house&&house.climb&&house.climb('$f')", null)
     }
 }
 
@@ -167,10 +194,17 @@ private class HouseBridge(val onOpen: (String) -> Unit, val onReady: () -> Unit)
     @JavascriptInterface
     fun haptic(kind: String) {
         if (!Settings.haptics) return
+        if (kind == "purr") { view?.context?.let { Haptics.purr(it) }; return }
         view?.post {
             val effect = if (kind == "rub" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK
             view?.performHapticFeedback(effect)
         }
+    }
+
+    /** The house finished moving to a floor ("g" or "f"). */
+    @JavascriptInterface
+    fun floor(f: String) {
+        view?.post { HouseControl.floor = f }
     }
 
     /** Mochi's little sounds: "hop", "jump" or "rub". */
@@ -232,6 +266,9 @@ private fun houseJson(context: Context, store: BlobStore, weather: WindowWeather
         .put("xpProgress", BlobLevel.progress(xp).toDouble())
         .put("coins", store.coins())
         .put("name", store.name())
+        .put("blobLabel", tr("${store.name()}: tap to say hi, or rub gently"))
+        .put("coinText", tr("${store.coins()} coins"))
+        .put("levelText", tr("Level $level"))
         .put("color", JSONObject().put("light", hex(color.light)).put("main", hex(color.main)))
         .put("hat", store.hat().name)
         .put("tasks", JSONArray().apply { store.todaysTasks().take(4).forEach { put(JSONObject().put("done", it.done)) } })

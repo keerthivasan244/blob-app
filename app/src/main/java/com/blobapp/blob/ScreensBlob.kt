@@ -216,7 +216,7 @@ fun MochiPreview(modifier: Modifier, color: BlobColor, hat: BlobHat, description
     Canvas(
         modifier
             .semantics { contentDescription = description }
-            .clickable(onClickLabel = "Make him happy") { reactSince = now },
+            .clickable(onClickLabel = "Say hi") { reactSince = now },
     ) {
         val box = min(size.width, size.height) * 0.92f
         val bob = if (reacting) 0f else ((sin(now / 2600.0 * 2 * PI) * 0.5 - 0.5) * 7.0).toFloat()
