@@ -308,13 +308,11 @@ private fun SpotlightLayer(hole: Rect?, tryIt: Boolean, card: @Composable (Float
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = maxWidth.value
         val h = maxHeight.value
-        // the lit-up area: the thing's box with a little room, kept on screen
-        val target = hole?.let {
-            Rect(
-                (it.left - 8f).coerceIn(6f, w - 40f), (it.top - 8f).coerceIn(6f, h - 40f),
-                (it.right + 8f).coerceIn(46f, w - 6f), (it.bottom + 8f).coerceIn(46f, h - 6f),
-            )
-        }
+        // the lit-up area: the thing's own drawn box with the same room on every side, so the thing
+        // sits exactly in the middle. It is never pushed in from one side only; a thing that runs
+        // past the edge of the screen keeps its box running past the edge with it.
+        val pad = 10f
+        val target = hole?.let { Rect(it.left - pad, it.top - pad, it.right + pad, it.bottom + pad) }
         val shown = target != null
         val anim = tween<Float>(480, easing = FastOutSlowInEasing)
         val l by animateFloatAsState(target?.left ?: w / 2f, anim, label = "l")
@@ -349,10 +347,15 @@ private fun SpotlightLayer(hole: Rect?, tryIt: Boolean, card: @Composable (Float
         // touches: with "try it", only the lit-up thing can be touched; otherwise nothing in the house
         val block = Modifier.pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
         if (tryIt && target != null) {
-            Box(Modifier.offset(0.dp, 0.dp).size(maxWidth, target.top.dp).then(block))
-            Box(Modifier.offset(0.dp, target.bottom.dp).size(maxWidth, (h - target.bottom).coerceAtLeast(0f).dp).then(block))
-            Box(Modifier.offset(0.dp, target.top.dp).size(target.left.dp, target.height.dp).then(block))
-            Box(Modifier.offset(target.right.dp, target.top.dp).size((w - target.right).coerceAtLeast(0f).dp, target.height.dp).then(block))
+            // the touchable hole, kept to the screen
+            val hl = target.left.coerceIn(0f, w)
+            val hr = target.right.coerceIn(hl, w)
+            val ht = target.top.coerceIn(0f, h)
+            val hb = target.bottom.coerceIn(ht, h)
+            Box(Modifier.offset(0.dp, 0.dp).size(maxWidth, ht.dp).then(block))
+            Box(Modifier.offset(0.dp, hb.dp).size(maxWidth, (h - hb).dp).then(block))
+            Box(Modifier.offset(0.dp, ht.dp).size(hl.dp, (hb - ht).dp).then(block))
+            Box(Modifier.offset(hr.dp, ht.dp).size((w - hr).dp, (hb - ht).dp).then(block))
         } else {
             Box(Modifier.fillMaxSize().then(block))
         }
