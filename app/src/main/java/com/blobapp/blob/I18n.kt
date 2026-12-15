@@ -110,6 +110,7 @@ private val tables = HashMap<String, Table>()
 private val cache = HashMap<String, HashMap<String, String>>()
 private val ORDINAL = Regex("""^(\d+)(st|nd|rd|th)$""")
 
+@Synchronized
 private fun tableFor(code: String): Table? = tables[code] ?: Translations.forLanguage(code)?.let { Table(it).also { t -> tables[code] = t } }
 
 /** [text] in the current language. */

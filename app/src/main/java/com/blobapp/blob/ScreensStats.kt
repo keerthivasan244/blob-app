@@ -423,7 +423,9 @@ private fun Summary(p: Period, t: Totals, before: Totals, metric: Metric, picked
     }
     val avgLine = if (range != Range.DAY && t.bars.isNotEmpty()) {
         val avg = (t.bars.sum().toFloat() / t.bars.size).roundToInt()
-        tr("Average ${metric.format(avg)} ${p.per}") + " · " + tr("${t.activeDays} active days")
+        val a = metric.format(avg)
+        val line = when (p.per) { "per week" -> tr("Average per week: $a"); "per month" -> tr("Average per month: $a"); else -> tr("Average per day: $a") }
+        line + " · " + tr("${t.activeDays} active days")
     } else null
     Column(Modifier.padding(horizontal = 6.dp)) {
         AnimatedContent(targetState = line, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) }, label = "summary") {

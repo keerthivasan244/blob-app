@@ -275,12 +275,9 @@ fun DreamScreen(store: BlobStore) {
 }
 
 fun formatMinutes(m: Int): String {
-    // short hour and minute marks in the chosen language
-    val (h, n) = when (Lang.code) {
-        "hi" -> " घं" to " मि"
-        "ta" -> " மணி" to " நிமி"
-        else -> "h" to "m"
-    }
+    // short hour and minute marks in the chosen language ("@h" and "@m" in the tables)
+    val h = tr("@h").takeIf { it != "@h" } ?: "h"
+    val n = tr("@m").takeIf { it != "@m" } ?: "m"
     return when {
         m < 60 -> "$m$n"
         m % 60 == 0 -> "${m / 60}$h"

@@ -38,11 +38,25 @@ Walk away and stay away, and Blob grows.
   the stairs, a little "boing" when he jumps, and a happy coo now and then while you rub him.
   Buttons give a soft, short tick when pressed. The music and Mochi's sounds were made with
   ElevenLabs (`app/src/main/res/raw`).
-- **Settings** (the gear at the top right of the house): language (English, हिन्दी, தமிழ்,
-  Español), music volume, sound effects volume, and vibration on touch. Changes apply at once and
-  are kept on the phone. Every text in the app goes through `tr()` (`I18n.kt`), keyed by its
-  English text; the tables are in `Translations.kt`. Anything without a translation, such as a task
-  you typed or your blob's name, shows as it is.
+- **First-run tour:** the first time Blob opens (after setup), a short guided tour walks through
+  the house in the order you would use it on a normal day: say hi to Mochi, level and coins, plan in
+  the fridge, focus at the desk, the window, the shop, the jar's numbers, friends, then upstairs to the
+  locker (the watcher and the pause screen), the wardrobe, the bed and the settings. A soft spotlight
+  shows what to press; you can tap the lit thing yourself or press Next, go Back, or Skip. Settings →
+  "Take the tour again" replays it.
+- **Rub purr:** rubbing Mochi plays the happy coo and a strong one-second purring vibration
+  (`Haptics.kt`). Turn vibration off in Settings to stop it.
+- **Settings** (the gear at the top right of the house): language, music volume and sound effects
+  volume (smooth sliders: touch anywhere on the bar or drag), and vibration. The four main languages
+  (English, हिन्दी, தமிழ், Español) are always shown; "More languages" opens Français, Deutsch,
+  Português, Italiano, Bahasa Indonesia, 日本語, 한국어, 中文, বাংলা, తెలుగు and मराठी. Changes apply
+  at once and are kept on the phone. Your blob's name shows in Settings too.
+- **Translations:** every text in the app goes through `tr()` (`I18n.kt`), keyed by its English
+  text. The tables live in `i18n/<code>.txt` (one `id<TAB>text` line per text, with the same ids as
+  `i18n/en.txt`); `python3 i18n/build.py` checks every language has every text with the same
+  `{0}` slots and writes `app/src/main/assets/i18n/<code>.json`, which the app reads. Anything
+  without a translation, such as a task you typed or your blob's name, shows as it is. All languages
+  other than English were written by Claude and would benefit from a native speaker's review.
 - **One Mochi everywhere:** the pages, the pause screen and both widgets all draw the same Mochi as
   the house, with faces for each mood (happy, calm, sleepy, worried, focused, hungry).
 - **Any screen size:** the house always shows the part that matters as large as the screen allows,
@@ -57,8 +71,12 @@ Walk away and stay away, and Blob grows.
 - **Coins and the shop:** +3 coins a task, +10 a finished focus session, +5 a walk-away. Tap the
   piggy bank to open the shop: a picture card for each thing (fairy lights, sunny wallpaper, a star
   rug), with what you can afford, what unlocks at a later level, and what is already in your house.
-- **Today's numbers:** a week strip of your blob's moods, your blob in its little scene, level and XP,
-  today's walk-aways, focus minutes and tasks, and any reward that is on its way.
+- **Today's numbers** (the firefly jar): a Sunday-to-Saturday week strip where only today is
+  highlighted, your blob in its little scene, level and XP, today's walk-aways, focus minutes and
+  tasks, and any reward that is on its way. Below it, **your history**: pick Day, Week, Month,
+  3 months, 6 months or Year, then Walk-aways, Focus, Tasks or XP. Bars grow in (days, weeks or
+  months depending on the range), a dashed line marks the average, tap a bar for its number, swipe
+  or use the arrows to go back in time, and a line compares it with the period before.
 - **Pause screen:** a calm, breathing countdown before a guarded app opens. Its length depends
   on the pause strength you choose (Gentle 5–15 s, Firm 10–20 s, Strict 15–30 s) and grows the
   more you open the same app in a day. Choose "No, take me back", "Yes, 2 min" or "Yes, 10 min",
@@ -69,8 +87,8 @@ Walk away and stay away, and Blob grows.
   or end early. It keeps running with the app closed, and a notification says well done.
   1 XP per 5 minutes, +10 bonus for finishing.
 - **Tasks:** today's to-do list with tags. +15 XP for each one you tick.
-- **Dress up:** Mochi stays in view while you pick Colour, Hat or Name; six colours and four hats
-  unlock as your blob levels up.
+- **Dress up:** Mochi stays in view, drawn exactly as in the house, while you pick Colour, Hat or
+  Name; six colours and the hats (beret, flower crown, headphones, crown) unlock as your blob levels up.
 - **Weekly dream:** your last 7 days: walk-aways, focus minutes per day, tasks, XP, streak and
   time saved, with a share button.
 - **Guarded apps:** switch apps on and off, add or remove apps, set the pause strength, check
@@ -111,6 +129,11 @@ app/src/main/java/com/blobapp/blob/
   Shop.kt                The illustrated shop
   MochiArt.kt            Mochi's drawing, shared by every screen and widget
   ScreensToday.kt        Today, weekly dream, setup card
+  ScreensStats.kt        History charts (day to year) on the jar page
+  ScreensSettings.kt     Settings: language, volume sliders, vibration, replay the tour
+  Tour.kt                The first-run guided tour and its spotlight
+  Haptics.kt             The one-second purr vibration
+  I18n.kt                tr(), the language list and the chosen language
   ScreensFocus.kt        Focus timer and tasks
   ScreensBlob.kt         Dress up and friends
   ScreensSetup.kt        Onboarding, guarded apps, app picker
