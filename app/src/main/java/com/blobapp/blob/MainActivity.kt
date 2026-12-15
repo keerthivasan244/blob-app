@@ -20,7 +20,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +33,7 @@ import kotlinx.coroutines.delay
 /** The app's pages. TODAY is the house itself; each of the others is opened by one thing in it. */
 enum class Tab { TODAY, FOCUS, TASKS, BLOB, FRIENDS }
 
-enum class SubScreen { NONE, DREAM, GUARD, PICKER, STATS }
+enum class SubScreen { NONE, DREAM, GUARD, PICKER, STATS, SETTINGS }
 
 class MainActivity : ComponentActivity() {
 
@@ -43,6 +42,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Lang.ensure(this)
+        Settings.ensure(this)
         enableEdgeToEdge()
         handle(intent)
         setContent {
@@ -206,6 +207,7 @@ private fun PageFrame(tab: Tab, sub: SubScreen, store: BlobStore, home: () -> Un
                     SubScreen.GUARD -> GuardScreen(store, onAddApps = { onSub(SubScreen.PICKER) })
                     SubScreen.PICKER -> AppPickerScreen(store, onDone = { onSub(SubScreen.GUARD) })
                     SubScreen.STATS -> TodayScreen(store)
+                    SubScreen.SETTINGS -> SettingsScreen()
                     SubScreen.NONE -> when (tab) {
                         Tab.TODAY -> Unit
                         Tab.FOCUS -> FocusScreen(store)

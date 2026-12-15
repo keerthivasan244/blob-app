@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -109,7 +108,7 @@ fun HouseScreen(store: BlobStore, visible: Boolean = true, onAction: (HouseActio
 
     // Send the app's data to the house whenever it changes.
     val weather = Weather.current(context)
-    val json = remember(v, weather) { houseJson(context, store, weather) }
+    val json = remember(v, weather, Lang.code) { houseJson(context, store, weather) }
     LaunchedEffect(json, ready, web) {
         val w = web ?: return@LaunchedEffect
         if (ready) w.evaluateJavascript("house.set(${JSONObject.quote(json)})", null)
@@ -152,6 +151,7 @@ private fun houseRoute(key: String): HouseAction? = when (key) {
     "locker" -> HouseAction.Open(SubScreen.GUARD)
     "bed" -> HouseAction.Open(SubScreen.DREAM)
     "jar" -> HouseAction.Open(SubScreen.STATS)
+    "settings" -> HouseAction.Open(SubScreen.SETTINGS)
     else -> null
 }
 
@@ -166,6 +166,7 @@ private class HouseBridge(val onOpen: (String) -> Unit, val onReady: () -> Unit)
 
     @JavascriptInterface
     fun haptic(kind: String) {
+        if (!Settings.haptics) return
         view?.post {
             val effect = if (kind == "rub" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK
             view?.performHapticFeedback(effect)
@@ -227,7 +228,7 @@ private fun houseJson(context: Context, store: BlobStore, weather: WindowWeather
     val owned = store.ownedItems()
     return JSONObject()
         .put("level", level)
-        .put("xpText", "${BlobLevel.xpToReach(level + 1) - xp} XP to level ${level + 1}")
+        .put("xpText", tr("${BlobLevel.xpToReach(level + 1) - xp} XP to level ${level + 1}"))
         .put("xpProgress", BlobLevel.progress(xp).toDouble())
         .put("coins", store.coins())
         .put("name", store.name())

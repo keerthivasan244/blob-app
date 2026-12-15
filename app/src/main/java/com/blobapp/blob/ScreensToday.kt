@@ -8,7 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -130,7 +129,7 @@ private fun WeekStrip(days: List<DayStats>, color: BlobColor) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        d.day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2),
+                        d.day.dayOfWeek.getDisplayName(TextStyle.SHORT, Lang.locale).take(2),
                         style = Type.Label.copy(fontSize = 11.sp, color = if (isToday) Palette.Plum else Palette.Muted),
                     )
                     Spacer(Modifier.height(4.dp))
@@ -243,7 +242,7 @@ fun DreamScreen(store: BlobStore) {
                     Text(if (streak > 0) "$streak-day streak" else "No streak yet", style = Type.BodyBold)
                     Text(
                         if (best != null && (best.focusMinutes + best.resisted + best.tasksDone) > 0) {
-                            "Best day: ${best.day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())}"
+                            "Best day: ${best.day.dayOfWeek.getDisplayName(TextStyle.FULL, Lang.locale)}"
                         } else {
                             "Walk away, focus or tick a task to start one"
                         },
@@ -262,10 +261,18 @@ fun DreamScreen(store: BlobStore) {
     }
 }
 
-fun formatMinutes(m: Int): String = when {
-    m < 60 -> "${m}m"
-    m % 60 == 0 -> "${m / 60}h"
-    else -> "${m / 60}h ${m % 60}m"
+fun formatMinutes(m: Int): String {
+    // short hour and minute marks in the chosen language
+    val (h, n) = when (Lang.code) {
+        "hi" -> " घं" to " मि"
+        "ta" -> " மணி" to " நிமி"
+        else -> "h" to "m"
+    }
+    return when {
+        m < 60 -> "$m$n"
+        m % 60 == 0 -> "${m / 60}$h"
+        else -> "${m / 60}$h ${m % 60}$n"
+    }
 }
 
 @Composable
@@ -286,7 +293,7 @@ private fun FocusBars(days: List<DayStats>) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    d.day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2),
+                    d.day.dayOfWeek.getDisplayName(TextStyle.SHORT, Lang.locale).take(2),
                     style = Type.Label.copy(fontSize = 11.sp, color = if (isToday) Palette.Plum else Palette.Muted),
                 )
             }

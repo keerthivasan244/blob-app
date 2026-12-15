@@ -92,9 +92,10 @@ object BlobWidget {
 
     internal fun draw(context: Context, manager: AppWidgetManager, widgetId: Int) {
         val store = BlobStore(context)
+        Lang.ensure(context)
         val views = RemoteViews(context.packageName, R.layout.widget_blob)
         views.setImageViewBitmap(R.id.blob_image, MochiArt.bitmap(PICTURE_PX, store.color(), store.hat()))
-        views.setContentDescription(R.id.blob_image, "${store.name()}. Tap to make them happy")
+        views.setContentDescription(R.id.blob_image, tr("${store.name()}. Tap to make them happy"))
         views.setOnClickPendingIntent(R.id.widget_root, tap(context, widgetId))
         manager.updateAppWidget(widgetId, views)
     }
@@ -134,6 +135,7 @@ object BlobWidget {
 
     internal fun drawFocus(context: Context, manager: AppWidgetManager, widgetId: Int) {
         val store = BlobStore(context)
+        Lang.ensure(context)
         val focus = store.focus()
         val views = RemoteViews(context.packageName, R.layout.widget_focus)
         val mood = if (focus.running) BlobMood.FOCUSED else BlobMood.CALM
@@ -147,7 +149,7 @@ object BlobWidget {
             focus.paused -> "Focus paused"
             else -> "Focus with ${store.name()}"
         }
-        views.setTextViewText(R.id.focus_button, label)
+        views.setTextViewText(R.id.focus_button, tr(label))
         views.setOnClickPendingIntent(R.id.focus_root, openApp(context, 1, "focus", !focus.active))
         manager.updateAppWidget(widgetId, views)
     }
