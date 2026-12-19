@@ -10,6 +10,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -176,6 +183,7 @@ fun StatTile(modifier: Modifier, value: String, label: String, background: Color
 @Composable
 fun SetupCard() {
     val context = LocalContext.current
+    var asking by remember { mutableStateOf(false) }
     BlobCard(color = Palette.Butter) {
         Text("Wake up your blob", style = Type.Heading)
         Spacer(Modifier.height(4.dp))
@@ -186,8 +194,10 @@ fun SetupCard() {
         Spacer(Modifier.height(6.dp))
         Text("In the list, tap “Blob Watcher” (maybe under “Downloaded apps”) and switch it on.", style = Type.Small)
         Spacer(Modifier.height(10.dp))
-        PrimaryButton("Open Accessibility settings") { PhoneAccess.openAccessibilitySettings(context) }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        PrimaryButton("Turn on Blob Watcher") {
+            if (PhoneAccess.hasWatcherConsent(context)) PhoneAccess.openAccessibilitySettings(context) else asking = true
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !PhoneAccess.fromPlayStore(context)) {
             Spacer(Modifier.height(10.dp))
             Text(
                 "Switch greyed out? Open App info, tap ⋮ (top right), choose “Allow restricted settings”, then try again.",
@@ -195,6 +205,73 @@ fun SetupCard() {
             )
             Spacer(Modifier.height(8.dp))
             SoftButton("Open App info", Modifier.fillMaxWidth()) { PhoneAccess.openAppInfo(context) }
+        }
+    }
+    if (asking) {
+        WatcherConsent(
+            onAgree = {
+                asking = false
+                PhoneAccess.setWatcherConsent(context, true)
+                PhoneAccess.openAccessibilitySettings(context)
+            },
+            onDecline = { asking = false },
+        )
+    }
+}
+
+/**
+ * The prominent disclosure Google Play asks for before an app sends you to turn on an
+ * Accessibility service: what Blob Watcher sees, what it does with it, and that you choose.
+ */
+@Composable
+fun WatcherConsent(onAgree: () -> Unit, onDecline: () -> Unit) {
+    Dialog(onDismissRequest = onDecline, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier
+                .padding(20.dp)
+                .widthIn(max = 460.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(Color.White)
+                .verticalScrollCompat()
+                .padding(22.dp),
+        ) {
+            Box(Modifier.size(52.dp).clip(CircleShape).background(Palette.MintBg), contentAlignment = Alignment.Center) {
+                LineIcon(Icons.Shield, Palette.MintText, 28.dp)
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("Blob Watcher uses Accessibility", style = Type.Heading)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "To pause you before the apps you chose, Blob uses Android's Accessibility service. Please read what it does before you turn it on.",
+                style = Type.Body.copy(color = Palette.Muted),
+            )
+            Spacer(Modifier.height(14.dp))
+            ConsentPoint(Icons.Check, "What it sees", "Only the name of the app that opens, such as “YouTube”. It never reads what's on your screen, what you type, your messages or your passwords.")
+            ConsentPoint(Icons.Clock, "What it does", "When one of your guarded apps opens, it shows the pause screen first. If you choose to walk away, it takes you to your home screen.")
+            ConsentPoint(Icons.Heart, "Where it goes", "Nowhere. Which apps you open stays on your phone, only for your blob and your numbers. Nothing is sent or shared.")
+            ConsentPoint(Icons.Lock, "You're in charge", "You can turn Blob Watcher off any time in Android's Accessibility settings. Blob works without it, just without the pause.")
+            Spacer(Modifier.height(16.dp))
+            PrimaryButton("I agree, open settings", onClick = onAgree)
+            Spacer(Modifier.height(6.dp))
+            Box(
+                Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onDecline),
+                contentAlignment = Alignment.Center,
+            ) { Text("Not now", style = Type.BodyBold.copy(color = Palette.Plum)) }
+        }
+    }
+}
+
+@Composable
+private fun ConsentPoint(icon: ImageVector, title: String, body: String) {
+    Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(30.dp).clip(CircleShape).background(Palette.Lilac), contentAlignment = Alignment.Center) {
+            LineIcon(icon, Palette.Plum, 16.dp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Type.BodyBold)
+            Text(body, style = Type.Small)
         }
     }
 }

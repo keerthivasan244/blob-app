@@ -115,8 +115,13 @@ Blob only sees the *name* of the app in front, never the screen.
 1. On your Android phone, open this repo's **Releases** page and the **latest** release.
 2. Tap **blob.apk** to download it. If asked, allow your browser to install unknown apps.
 3. Open Blob and follow the setup card:
+   - Tap **Turn on Blob Watcher**. The first time, Blob shows what the watcher sees (only the name of the
+     app that opens), what it does (the pause screen, and Home when you walk away), that nothing leaves the
+     phone, and that you can turn it off any time. **I agree, open settings** opens Accessibility settings;
+     **Not now** opens nothing. This is the prominent disclosure Google Play asks for.
    - Turn on **Blob Watcher** in Accessibility settings.
    - On Android 13+, if the switch is greyed out: App info → ⋮ → **Allow restricted settings**, then try again.
+     (Only for an APK installed directly; the tip is hidden when Blob comes from Google Play.)
    - Optionally allow **Usage access** for open counts.
 4. Tap **Choose apps**, pick a few, and save. Then try opening one.
 

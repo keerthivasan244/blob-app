@@ -154,7 +154,6 @@
 164	Nichts Bestimmtes
 165	von {0} Min.
 166	Aus
-167	Bedienungshilfen öffnen
 168	App-Info öffnen
 169	Einstellungen für Nutzungszugriff öffnen
 170	Heute zum {0}. Mal geöffnet
@@ -422,3 +421,16 @@
 454	Im Haus ansehen
 455	Weiter einkaufen
 456	{0} von {1} in deinem Haus
+457	Blob Watcher einschalten
+458	Blob Watcher nutzt Bedienungshilfen
+459	Damit Blob dich vor den gewählten Apps pausieren kann, nutzt es den Bedienungshilfen-Dienst von Android. Bitte lies, was er tut, bevor du ihn einschaltest.
+460	Was er sieht
+461	Nur den Namen der App, die sich öffnet, zum Beispiel „YouTube“. Er liest nie, was auf deinem Bildschirm steht, was du tippst, deine Nachrichten oder Passwörter.
+462	Was er tut
+463	Wenn sich eine deiner geschützten Apps öffnet, zeigt er zuerst den Pausenbildschirm. Wenn du dich abwendest, bringt er dich zum Startbildschirm.
+464	Wohin es geht
+465	Nirgendwohin. Welche Apps du öffnest, bleibt auf deinem Handy, nur für deinen Blob und deine Zahlen. Nichts wird gesendet oder geteilt.
+466	Du entscheidest
+467	Du kannst Blob Watcher jederzeit in den Bedienungshilfen-Einstellungen von Android ausschalten. Blob funktioniert auch ohne, nur ohne die Pause.
+468	Einverstanden, Einstellungen öffnen
+469	Jetzt nicht

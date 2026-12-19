@@ -128,7 +128,6 @@
 164	Nada en particular
 165	de {0} min
 166	Apagado
-167	Abrir ajustes de accesibilidad
 168	Abrir información de la app
 169	Abrir ajustes de acceso de uso
 170	Abierta {0}.ª vez hoy
@@ -422,3 +421,16 @@
 454	Verlo en la casa
 455	Seguir comprando
 456	{0} de {1} en tu casa
+457	Activar Blob Watcher
+458	Blob Watcher usa Accesibilidad
+459	Para pausarte antes de las apps que elegiste, Blob usa el servicio de Accesibilidad de Android. Lee lo que hace antes de activarlo.
+460	Qué ve
+461	Solo el nombre de la app que se abre, como «YouTube». Nunca lee lo que hay en tu pantalla, lo que escribes, tus mensajes ni tus contraseñas.
+462	Qué hace
+463	Cuando se abre una de tus apps vigiladas, primero muestra la pantalla de pausa. Si decides alejarte, te lleva a la pantalla de inicio.
+464	Adónde va
+465	A ningún sitio. Las apps que abres se quedan en tu teléfono, solo para tu blob y tus números. No se envía ni se comparte nada.
+466	Tú decides
+467	Puedes desactivar Blob Watcher cuando quieras en los ajustes de Accesibilidad de Android. Blob funciona sin él, solo que sin la pausa.
+468	Acepto, abrir ajustes
+469	Ahora no
