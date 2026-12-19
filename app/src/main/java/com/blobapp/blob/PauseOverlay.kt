@@ -3,6 +3,7 @@ package com.blobapp.blob
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
@@ -83,7 +84,10 @@ class PauseOverlay(private val service: AccessibilityService) {
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.OPAQUE,
-        )
+        ).apply {
+            // The pause screen stays upright, like the rest of Blob, even over a sideways app.
+            screenOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
 
         try {
             windowManager.addView(frame, params)

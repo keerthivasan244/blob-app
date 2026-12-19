@@ -6,24 +6,35 @@ plugins {
 
 android {
     namespace = "com.blobapp.blob"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.blobapp.blob"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 6
-        versionName = "0.6.0"
+        targetSdk = 36
+        versionCode = 7
+        versionName = "1.0.0"
     }
 
     // A fixed debug key, so every cloud build can be installed over the previous one.
-    // Not secret: it only signs test builds. Release builds will use a private key.
+    // Not secret: it only signs test builds.
+    // The Play Store build is signed with a private upload key, which CI gets from
+    // the repository's secrets; it is never stored in the code.
+    val uploadKey = System.getenv("BLOB_UPLOAD_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = uploadKey
+                storePassword = System.getenv("BLOB_UPLOAD_STORE_PASSWORD")
+                keyAlias = System.getenv("BLOB_UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("BLOB_UPLOAD_KEY_PASSWORD")
+            }
         }
     }
 
@@ -33,6 +44,7 @@ android {
         }
         release {
             isMinifyEnabled = false
+            if (uploadKey != null) signingConfig = signingConfigs.getByName("upload")
         }
     }
 

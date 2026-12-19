@@ -434,3 +434,6 @@
 467	Kamu bisa mematikan Blob Watcher kapan saja di setelan Aksesibilitas Android. Blob tetap berjalan tanpanya, hanya tanpa jeda.
 468	Saya setuju, buka setelan
 469	Nanti saja
+470	Privasi
+471	Kebijakan privasi
+472	Apa yang disimpan Blob, dan mengapa hampir tidak ada yang keluar dari ponselmu

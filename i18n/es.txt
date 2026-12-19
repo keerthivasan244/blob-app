@@ -434,3 +434,6 @@
 467	Puedes desactivar Blob Watcher cuando quieras en los ajustes de Accesibilidad de Android. Blob funciona sin él, solo que sin la pausa.
 468	Acepto, abrir ajustes
 469	Ahora no
+470	Privacidad
+471	Política de privacidad
+472	Qué guarda Blob y por qué casi nada sale de tu teléfono

@@ -133,6 +133,11 @@ If Blob stops appearing, set Blob's battery usage to **Unrestricted** in App inf
 Every push to `main` runs GitHub Actions (`.github/workflows/build.yml`). It builds a debug APK
 and publishes it to the `latest` release. Nothing needs installing on your computer.
 
+It also builds the Play Store bundle (`blob.aab`). On `main`, once the upload key is in the
+repository's secrets, the bundle is signed and added to the same release. The steps for
+Google Play, the store text and the store graphics are in [`play-store/`](play-store/SETUP.md).
+The privacy policy is `docs/privacy.md`, served by GitHub Pages.
+
 To work on it locally instead, open the folder in Android Studio.
 
 ## Project layout
