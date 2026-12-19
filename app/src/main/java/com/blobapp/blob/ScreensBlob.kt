@@ -127,47 +127,54 @@ fun WardrobeScreen(store: BlobStore) {
 
 @Composable
 private fun ColourChoices(level: Int, color: BlobColor, onPick: (String) -> Unit) {
+    // four to a row, in the order they unlock
     BlobCard {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            BlobColors.forEach { c ->
-                val locked = level < c.unlockLevel
-                val on = c.id == color.id
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .border(3.dp, if (on) Palette.Plum else Color.Transparent, CircleShape)
-                            .padding(5.dp)
-                            .clip(CircleShape)
-                            // shaded exactly like his body, so the swatch is the colour he will be
-                            .drawBehind {
-                                drawCircle(
-                                    Brush.radialGradient(
-                                        listOf(c.light, c.main),
-                                        center = Offset(size.width * 0.35f, size.height * 0.30f),
-                                        radius = size.minDimension * 0.8f,
-                                    ),
-                                )
-                                drawOval(
-                                    Color.White.copy(alpha = 0.5f),
-                                    topLeft = Offset(size.width * 0.56f, size.height * 0.2f),
-                                    size = Size(size.width * 0.22f, size.height * 0.12f),
-                                )
-                            }
-                            .clickable(enabled = !locked, role = Role.RadioButton, onClickLabel = c.name) { onPick(c.id) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (locked) LineIcon(Icons.Lock, Color.White, 18.dp, "Locked")
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        if (locked) "Lv ${c.unlockLevel}" else c.name,
-                        style = Type.Label.copy(fontSize = 12.sp, color = if (on) Palette.Plum else Palette.Muted),
-                    )
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            BlobColors.chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEach { c -> ColourSwatch(c, locked = level < c.unlockLevel, on = c.id == color.id, Modifier.weight(1f)) { onPick(c.id) } }
+                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ColourSwatch(c: BlobColor, locked: Boolean, on: Boolean, modifier: Modifier, onPick: () -> Unit) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier
+                .size(54.dp)
+                .clip(CircleShape)
+                .border(3.dp, if (on) Palette.Plum else Color.Transparent, CircleShape)
+                .padding(5.dp)
+                .clip(CircleShape)
+                // shaded exactly like the blob's body, so the swatch is the colour it will be
+                .drawBehind {
+                    drawCircle(
+                        Brush.radialGradient(
+                            listOf(c.light, c.main),
+                            center = Offset(size.width * 0.35f, size.height * 0.30f),
+                            radius = size.minDimension * 0.8f,
+                        ),
+                    )
+                    drawOval(
+                        Color.White.copy(alpha = 0.5f),
+                        topLeft = Offset(size.width * 0.56f, size.height * 0.2f),
+                        size = Size(size.width * 0.22f, size.height * 0.12f),
+                    )
+                    // locked colours are shown, gently veiled
+                    if (locked) drawCircle(Color(0xFF1F1B4D).copy(alpha = 0.28f))
+                }
+                .clickable(enabled = !locked, role = Role.RadioButton, onClickLabel = c.name) { onPick() },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (locked) LineIcon(Icons.Lock, Color.White, 18.dp, "Locked")
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(c.name, style = Type.Label.copy(fontSize = 12.sp, color = if (on) Palette.Plum else if (locked) Palette.Muted else Palette.Ink), maxLines = 1)
+        if (locked) Text("Lv ${c.unlockLevel}", style = Type.Small.copy(fontSize = 11.sp))
     }
 }
 

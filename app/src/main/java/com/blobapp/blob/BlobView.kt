@@ -24,12 +24,26 @@ enum class BlobMood { HAPPY, CALM, WORRIED, SLEEPY, FOCUSED, HUNGRY }
 data class BlobColor(val id: String, val name: String, val light: Color, val main: Color, val unlockLevel: Int)
 
 val BlobColors = listOf(
+    // yours from the start: Mochi's own peach, and the four favourite colours (blue, purple, green, pink)
     BlobColor("peach", "Peach", Color(0xFFFFE2D0), Color(0xFFFF9466), 1),
+    BlobColor("sky", "Sky", Color(0xFFDDF0FF), Color(0xFF5AAEF0), 1),
+    BlobColor("lilac", "Lilac", Color(0xFFEEE6FF), Color(0xFFA48BFA), 1),
     BlobColor("mint", "Mint", Color(0xFFDDF7E8), Color(0xFF5FCF95), 1),
-    BlobColor("lilac", "Lilac", Color(0xFFEEE6FF), Color(0xFFA48BFA), 2),
-    BlobColor("sky", "Sky", Color(0xFFDDF0FF), Color(0xFF5AAEF0), 3),
-    BlobColor("butter", "Butter", Color(0xFFFFF4CC), Color(0xFFF5BF3C), 5),
-    BlobColor("rose", "Rose", Color(0xFFFFE0EC), Color(0xFFF06FA8), 6),
+    BlobColor("rose", "Rose", Color(0xFFFFE0EC), Color(0xFFF06FA8), 1),
+    // unlocked as your blob grows
+    BlobColor("butter", "Butter", Color(0xFFFFF6D1), Color(0xFFF5BF3C), 2),
+    BlobColor("coral", "Coral", Color(0xFFFFE3DC), Color(0xFFFF7A66), 2),
+    BlobColor("aqua", "Aqua", Color(0xFFD9FAF6), Color(0xFF2EC4B6), 3),
+    BlobColor("cherry", "Cherry", Color(0xFFFFE0E4), Color(0xFFEF4F66), 3),
+    BlobColor("grape", "Grape", Color(0xFFEDE3FF), Color(0xFF7C5CE6), 4),
+    BlobColor("ocean", "Ocean", Color(0xFFDDE7FF), Color(0xFF4A78EE), 4),
+    BlobColor("lime", "Lime", Color(0xFFF0FAD8), Color(0xFF8CCB3E), 5),
+    BlobColor("bubblegum", "Bubblegum", Color(0xFFFFE6F8), Color(0xFFF58ED6), 5),
+    BlobColor("tangerine", "Tangerine", Color(0xFFFFEBD3), Color(0xFFFF9A1F), 6),
+    BlobColor("cocoa", "Cocoa", Color(0xFFF4E6DB), Color(0xFFB27B57), 6),
+    BlobColor("cloud", "Cloud", Color(0xFFFFFFFF), Color(0xFFC5CBE0), 7),
+    BlobColor("midnight", "Midnight", Color(0xFFE1E0F7), Color(0xFF4F4C9C), 8),
+    BlobColor("gold", "Gold", Color(0xFFFFF3C9), Color(0xFFE0A91E), 10),
 )
 
 enum class BlobHat(val label: String, val unlockLevel: Int) {

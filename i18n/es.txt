@@ -262,28 +262,19 @@
 011	 min
 012	Vibra al acariciar a {0} y da toques suaves al tocar
 014	Un comienzo nuevo: no había nada en el periodo anterior.
-015	Un buen día con Blob: planea en la nevera, concéntrate en el escritorio, aléjate cuando {0} te pause y echa un vistazo al tarro por la noche. ¡Diviértete!
-030	Añade las apps que quieres usar menos. Luego activa Blob Watcher en los ajustes de accesibilidad del teléfono con el botón de esta página, para que {0} note cuándo se abre una. Solo ve qué app se abre, nunca lo que hay en pantalla, y nada sale de tu teléfono.
 031	Media al día: {0}
 035	Volver a la casa
 037	boina
-048	Cambia el idioma, el volumen de la música y del sonido, y la vibración. Desde aquí puedes repetir este recorrido.
 056	corona
 057	Día
 063	{0}% menos que el periodo anterior
-065	Viste a {0} aquí: colores, sombreros y un nombre nuevo. Se desbloquean más al subir de nivel.
-067	Cada semana {0} sueña con lo que hicisteis juntos. Desde aquí puedes compartir tu semana.
 068	Antes
-070	En Blob todo pasa aquí. Cada cosa de la casa abre una parte de la app. Demos una vuelta rápida: dura un minuto.
 076	flores
 077	Enfoque
-078	Concéntrate en el escritorio
 095	Vigila tus apps
 098	Auriculares
 099	auriculares
 101	Ayuda
-116	Invita a amigos para que vuestros blobs se conozcan y mantengan una racha juntos.
-117	Muestra la hora del día y el tiempo. Tócala cuando quieras para ver el tiempo real donde estás.
 123	Semana pasada
 124	Después
 126	¡Vamos!
@@ -293,44 +284,26 @@
 163	Aún no hay nada. Cada alejamiento, enfoque y tarea aparece aquí.
 179	Media al mes: {0}
 180	Media a la semana: {0}
-185	Elige cuánto tiempo y qué tarea, y empieza. {0} se sienta al escritorio y trabaja contigo. Terminar da XP y monedas extra; si acabas antes, tus minutos cuentan igual.
 196	Saludar
 197	Saluda a {0}
-198	Mira el día de un vistazo. Más abajo elige Día, Semana, Mes, 3 M, 6 M o Año, toca una barra para ver su número y desliza el gráfico para ir atrás en el tiempo.
 206	Enséñame la casa
-210	Saltar recorrido
-219	Empieza el día en la nevera
-223	Paso {0} de {1}
 233	Repetir el recorrido
 234	Toca una barra para ver su número. Desliza el gráfico para ir atrás en el tiempo.
-235	Toca la escalera y {0} sube al dormitorio.
-238	Toca a {0} para que salte. Acarícialo suave con el dedo y ronronea: lo oirás y lo sentirás.
 240	Tareas
-242	Las tareas, el enfoque y los alejamientos también dan monedas. Gástalas en la tienda.
 243	La cama
 244	El tarro de luciérnagas
-245	En la nevera están las tareas de hoy. Tócala para mirar dentro.
-246	El tarro guarda tus números. Tócalo para ver cómo vas.
-247	La taquilla vigila las apps que abres sin pensar. Tócala.
-248	La taquilla: el corazón de Blob
 249	El buzón
 251	La hucha
 252	Igual que el periodo anterior
 253	El armario
 254	La ventana
-257	Esta es la tienda. Gasta tus monedas en cosas nuevas para la casa.
 258	Esta semana
 263	Hoy
-264	Hoy y tu historial
-268	Pruébalo: toca el punto que brilla o pulsa Siguiente
 272	{0}% más que el periodo anterior
 273	Arriba
 280	Alejamientos
 286	Semana
 287	Bienvenido a la casa de {0}
-289	Cuando toque sacar algo adelante, el escritorio es donde te concentras. Tócalo.
-290	Cuando abres una app vigilada
-296	Escribe lo que quieres hacer hoy y márcalo al terminar. Cada tarea da XP y monedas, y las notas de la nevera se llenan al añadirlas.
 297	XP
 300	Año
 303	Ayer
@@ -341,7 +314,58 @@
 317	Tus tareas
 320	{0} días activos
 322	{0} monedas
-324	{0} crece con cada buena decisión que tomas. La XP llena esta barra y cada nivel nuevo desbloquea colores, sombreros y más.
-334	{0} te pausa un momento antes. Toca “No, llévame de vuelta” y aléjate 20 minutos: eso es un alejamiento, que da XP y monedas. Si de verdad necesitas la app, tómate 2 o 10 minutos.
 335	{0} te enseña la casa paso a paso
 348	{0}: toca para saludar o acarícialo con suavidad
+349	Cada cosa de la casa abre una parte de la app.
+350	Toca a {0} para que salte. Acarícialo suave y ronroneará.
+351	Las buenas decisiones dan XP y desbloquean cosas nuevas.
+352	Gana monedas y gástalas en la tienda.
+353	La nevera
+354	Las tareas de hoy. Tócala.
+355	Añade una tarea y márcala cuando esté hecha.
+356	El escritorio
+357	Aquí te concentras. Tócalo.
+358	Elige un tiempo y una tarea, y empieza.
+359	Tócala para ver el tiempo real de fuera.
+360	La tienda para tu casa.
+361	Tus números. Tócalo.
+362	Tus números
+363	Toca una barra para ver detalles. Desliza para ir atrás en el tiempo.
+364	Invita a tus amigos.
+365	Toca la escalera para subir.
+366	La taquilla
+367	Vigila las apps que te distraen. Tócala.
+368	Añade apps y activa Blob Watcher con el botón de aquí.
+369	Cuando abras una
+370	{0} te hace una pausa primero. Aléjate para ganar XP.
+371	Colores, sombreros y un nombre nuevo.
+372	{0} sueña aquí con tu semana.
+373	Idioma, sonido, vibración y este recorrido.
+374	Que tengas un día precioso con {0}.
+375	Saltar
+376	Nueva etiqueta
+377	Cambiar etiqueta
+378	Mantén pulsada una etiqueta para cambiarla
+379	Nombre de la etiqueta
+380	Todos los colores están en uso. Quita una etiqueta para liberar uno.
+381	Eliminar
+382	Cancelar
+383	Añadir etiqueta
+384	Guardar etiqueta
+385	Color {0}
+386	Color {0}, usado por {1}
+387	Ponle nombre a tu etiqueta
+388	Ya tienes una etiqueta llamada {0}
+389	Ese color ya está en uso
+390	Coral
+391	Aguamarina
+392	Cereza
+393	Uva
+394	Océano
+395	Lima
+396	Chicle
+397	Mandarina
+398	Cacao
+399	Nube
+400	Medianoche
+401	Oro

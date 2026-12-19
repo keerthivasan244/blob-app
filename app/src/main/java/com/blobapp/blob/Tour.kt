@@ -112,109 +112,27 @@ private val GUARD = Dest(Tab.TODAY, SubScreen.GUARD)
  * blob's name and the chosen language.
  */
 fun tourSteps(name: String): List<TourStep> = listOf(
-    TourStep(
-        tr("Welcome to $name's house"),
-        tr("Everything in Blob happens here. Each thing in the house opens one part of the app. Let's take a quick walk around: it takes about a minute."),
-    ),
-    TourStep(
-        tr("Say hi to $name"),
-        tr("Tap $name to make them jump. Rub gently with your finger and they purr: you'll hear it and feel it."),
-        target = "mochi", tryIt = true,
-    ),
-    TourStep(
-        tr("Your level"),
-        tr("$name grows with every good choice you make. XP fills this bar, and each new level unlocks colours, hats and more."),
-        target = "level",
-    ),
-    TourStep(
-        tr("Your coins"),
-        tr("Tasks, focus and walk-aways also earn coins. Spend them in the shop."),
-        target = "coins",
-    ),
-    TourStep(
-        tr("Start the day at the fridge"),
-        tr("The fridge holds today's tasks. Tap it to look inside."),
-        target = "fridge", opens = TASKS, tryIt = true,
-    ),
-    TourStep(
-        tr("Your tasks"),
-        tr("Write what you want to do today and tick it off when it's done. Each task gives XP and coins, and the notes on the fridge fill up as you add them."),
-        page = TASKS,
-    ),
-    TourStep(
-        tr("Focus at the desk"),
-        tr("When it's time to get something done, the desk is where you focus. Tap it."),
-        target = "desk", opens = FOCUS, tryIt = true,
-    ),
-    TourStep(
-        tr("Focus sessions"),
-        tr("Pick how long and which task, then start. $name sits at the desk and works with you. Finishing earns bonus XP and coins; ending early still counts your minutes."),
-        page = FOCUS,
-    ),
-    TourStep(
-        tr("The window"),
-        tr("It shows the time of day and the weather. Tap it any time to see the real weather where you are."),
-        target = "window",
-    ),
-    TourStep(
-        tr("The piggy bank"),
-        tr("This is the shop. Spend your coins on new things for the house."),
-        target = "piggy",
-    ),
-    TourStep(
-        tr("The firefly jar"),
-        tr("The jar keeps your numbers. Tap it to see how you're doing."),
-        target = "jar", opens = STATS, tryIt = true,
-    ),
-    TourStep(
-        tr("Today and your history"),
-        tr("See today at a glance. Further down, pick Day, Week, Month, 3M, 6M or Year, tap a bar for its number, and swipe the chart to go back in time."),
-        page = STATS,
-    ),
-    TourStep(
-        tr("The mailbox"),
-        tr("Invite friends so your blobs can meet and keep a streak together."),
-        target = "mailbox",
-    ),
-    TourStep(
-        tr("Upstairs"),
-        tr("Tap the stairs and $name climbs up to the bedroom."),
-        target = "stairsUp", tryIt = true, climbTo = "f",
-    ),
-    TourStep(
-        tr("The locker: the heart of Blob"),
-        tr("The locker guards the apps you open without thinking. Tap it."),
-        target = "locker", floor = "f", opens = GUARD, tryIt = true,
-    ),
-    TourStep(
-        tr("Guard your apps"),
-        tr("Add the apps you want to use less. Then switch on Blob Watcher in your phone's Accessibility settings, using the button on this page, so $name can notice when one opens. It only sees which app opens, never what's on screen, and nothing leaves your phone."),
-        page = GUARD,
-    ),
-    TourStep(
-        tr("When you open a guarded app"),
-        tr("$name pauses you for a moment first. Tap “No, take me back” and stay away for 20 minutes: that's a walk-away, worth XP and coins. If you really need the app, take 2 or 10 minutes."),
-        page = GUARD,
-    ),
-    TourStep(
-        tr("The wardrobe"),
-        tr("Dress $name up here: colours, hats and a new name. More unlock as you level up."),
-        target = "wardrobe", floor = "f",
-    ),
-    TourStep(
-        tr("The bed"),
-        tr("Each week $name dreams about what you did together. You can share your week from here."),
-        target = "bed", floor = "f",
-    ),
-    TourStep(
-        tr("Settings"),
-        tr("Change the language, music and sound volume, and vibration. You can take this tour again from here."),
-        target = "gear", floor = "f",
-    ),
-    TourStep(
-        tr("You're all set!"),
-        tr("A good day with Blob: plan at the fridge, focus at the desk, walk away when $name pauses you, and peek in the jar in the evening. Have fun!"),
-    ),
+    TourStep(tr("Welcome to $name's house"), tr("Each thing in the house opens a part of the app.")),
+    TourStep(tr("Say hi to $name"), tr("Tap $name to jump. Rub gently for a purr."), target = "mochi", tryIt = true),
+    TourStep(tr("Your level"), tr("Good choices earn XP and unlock new things."), target = "level"),
+    TourStep(tr("Your coins"), tr("Earn coins, then spend them in the shop."), target = "coins"),
+    TourStep(tr("The fridge"), tr("Today's tasks. Tap it."), target = "fridge", opens = TASKS, tryIt = true),
+    TourStep(tr("Your tasks"), tr("Add a task, then tick it when it's done."), page = TASKS),
+    TourStep(tr("The desk"), tr("Where you focus. Tap it."), target = "desk", opens = FOCUS, tryIt = true),
+    TourStep(tr("Focus"), tr("Pick a time and a task, then start."), page = FOCUS),
+    TourStep(tr("The window"), tr("Tap it for the real weather outside."), target = "window"),
+    TourStep(tr("The piggy bank"), tr("The shop for your house."), target = "piggy"),
+    TourStep(tr("The firefly jar"), tr("Your numbers. Tap it."), target = "jar", opens = STATS, tryIt = true),
+    TourStep(tr("Your numbers"), tr("Tap a bar for details. Swipe to go back in time."), page = STATS),
+    TourStep(tr("The mailbox"), tr("Invite your friends."), target = "mailbox"),
+    TourStep(tr("Upstairs"), tr("Tap the stairs to climb up."), target = "stairsUp", tryIt = true, climbTo = "f"),
+    TourStep(tr("The locker"), tr("It guards the apps that distract you. Tap it."), target = "locker", floor = "f", opens = GUARD, tryIt = true),
+    TourStep(tr("Guard your apps"), tr("Add apps, then turn on Blob Watcher with the button here."), page = GUARD),
+    TourStep(tr("When you open one"), tr("$name pauses you first. Walk away to earn XP."), page = GUARD),
+    TourStep(tr("The wardrobe"), tr("Colours, hats and a new name."), target = "wardrobe", floor = "f"),
+    TourStep(tr("The bed"), tr("$name dreams of your week here."), target = "bed", floor = "f"),
+    TourStep(tr("Settings"), tr("Language, sound, vibration and this tour."), target = "gear", floor = "f"),
+    TourStep(tr("You're all set!"), tr("Have a lovely day with $name.")),
 )
 
 /**
@@ -309,10 +227,20 @@ private fun SpotlightLayer(hole: Rect?, tryIt: Boolean, card: @Composable (Float
         val w = maxWidth.value
         val h = maxHeight.value
         // the lit-up area: the thing's own drawn box with the same room on every side, so the thing
-        // sits exactly in the middle. It is never pushed in from one side only; a thing that runs
-        // past the edge of the screen keeps its box running past the edge with it.
+        // sits exactly in the middle. It is never pushed in from one side only.
+        // A thing cut off by the edge of the screen (the fridge, the wardrobe, the stairs) is boxed
+        // around the part you can see, hugging it equally on both sides along the cut, with the
+        // border kept on screen: then it looks centred too.
         val pad = 10f
-        val target = hole?.let { Rect(it.left - pad, it.top - pad, it.right + pad, it.bottom + pad) }
+        val edge = 1.5f // half the border's width: keeps the border on screen
+        fun span(lo: Float, hi: Float, max: Float): Pair<Float, Float> =
+            if (lo < 0f || hi > max) Pair(if (lo < 0f) edge else lo - edge, if (hi > max) max - edge else hi + edge)
+            else Pair(lo - pad, hi + pad)
+        val target = hole?.let {
+            val (l0, r0) = span(it.left, it.right, w)
+            val (t0, b0) = span(it.top, it.bottom, h)
+            Rect(l0, t0, r0, b0)
+        }
         val shown = target != null
         val anim = tween<Float>(480, easing = FastOutSlowInEasing)
         val l by animateFloatAsState(target?.left ?: w / 2f, anim, label = "l")
@@ -421,30 +349,19 @@ private fun CardBody(
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
             .padding(horizontal = 18.dp, vertical = 16.dp),
     ) {
-        // progress
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Step ${index + 1} of $total", style = Type.Small.copy(fontSize = 12.sp, color = Palette.Plum), modifier = Modifier.weight(1f))
+        // title with a quiet "Skip" beside it: no step count, no progress bar
+        Row(verticalAlignment = Alignment.Top) {
+            androidx.compose.material3.Text(s.title, style = Type.Heading, modifier = Modifier.weight(1f).padding(top = 2.dp))
             if (!last) {
                 Text(
-                    "Skip tour",
+                    "Skip",
                     style = Type.Label.copy(color = Palette.Muted),
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 8.dp, vertical = 6.dp),
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(Palette.Lilac)) {
-            val p by animateFloatAsState((index + 1f) / total, tween(400), label = "progress")
-            Box(Modifier.fillMaxWidth(p).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Palette.Plum))
-        }
-        Spacer(Modifier.height(12.dp))
-        androidx.compose.material3.Text(s.title, style = Type.Heading)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         androidx.compose.material3.Text(s.body, style = Type.Body)
-        if (s.tryIt) {
-            Spacer(Modifier.height(6.dp))
-            Text("Try it: tap the glowing spot, or press Next", style = Type.Small.copy(color = Palette.Plum))
-        }
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             if (index > 0 && !last) {

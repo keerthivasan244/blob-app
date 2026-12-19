@@ -325,6 +325,61 @@ class BlobStore(context: Context) {
         return granted
     }
 
+    // ---- Task tags ----
+
+    /** Your task tags in order: the four starters, then any you made. Each has its own colour. */
+    fun tags(): List<TaskTag> {
+        val raw = prefs.getString("task_tags", null) ?: return TaskTag.DEFAULTS
+        return runCatching {
+            val arr = JSONArray(raw)
+            List(arr.length()) { i -> arr.getJSONObject(i).let { TaskTag(it.getString("name"), it.getInt("color")) } }
+        }.getOrDefault(TaskTag.DEFAULTS)
+    }
+
+    private fun saveTags(tags: List<TaskTag>) {
+        val arr = JSONArray()
+        tags.forEach { arr.put(JSONObject().put("name", it.name).put("color", it.color)) }
+        prefs.edit().putString("task_tags", arr.toString()).apply()
+        changed()
+    }
+
+    /** Why a tag can't be saved as it is, or null if it can. [editing] is the tag being changed. */
+    fun tagProblem(name: String, color: Int, editing: String? = null): String? {
+        val clean = name.trim()
+        val others = tags().filter { it.name != editing }
+        return when {
+            clean.isEmpty() -> "Give your tag a name"
+            others.any { it.name.equals(clean, ignoreCase = true) } -> "You already have a tag called $clean"
+            others.any { it.color == color } -> "That colour is already used"
+            else -> null
+        }
+    }
+
+    fun addTag(name: String, color: Int): Boolean {
+        if (tagProblem(name, color) != null) return false
+        saveTags(tags() + TaskTag(name.trim().take(TaskTag.MAX_NAME), color))
+        return true
+    }
+
+    /** Renames and recolours a tag; its tasks follow the new name. */
+    fun updateTag(old: String, name: String, color: Int): Boolean {
+        if (tagProblem(name, color, editing = old) != null) return false
+        val clean = name.trim().take(TaskTag.MAX_NAME)
+        saveTags(tags().map { if (it.name == old) TaskTag(clean, color) else it })
+        if (clean != old) {
+            val tasks = loadTasks()
+            saveTasks(tasks.map { if (it.tag == old) it.copy(tag = clean) else it })
+        }
+        return true
+    }
+
+    /** Removes a tag. Its tasks stay, without a tag. */
+    fun deleteTag(name: String) {
+        saveTags(tags().filter { it.name != name })
+        val tasks = loadTasks()
+        if (tasks.any { it.tag == name }) saveTasks(tasks.map { if (it.tag == name) it.copy(tag = "") else it })
+    }
+
     // ---- Tasks ----
 
     private fun loadTasks(): MutableList<BlobTask> {

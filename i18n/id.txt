@@ -12,7 +12,6 @@
 012	Getaran saat kamu mengelus {0}, dan ketukan lembut saat disentuh
 013	satu fokus
 014	Awal yang baru: tidak ada apa-apa di periode sebelumnya.
-015	Hari yang baik bersama Blob: rencanakan di kulkas, fokus di meja, menjauh saat {0} menjedamu, dan intip toples di malam hari. Selamat bersenang-senang!
 016	Teman kecil untuk
 017	Teman kecil untuk\nlebih sedikit scroll
 018	sedikit cemas
@@ -27,7 +26,6 @@
 027	Tambah blob
 028	Tambah fokus
 029	Tambah tugas
-030	Tambahkan aplikasi yang ingin kamu kurangi. Lalu nyalakan Blob Watcher di setelan Aksesibilitas ponselmu lewat tombol di halaman ini, agar {0} tahu saat salah satunya dibuka. Ia hanya melihat aplikasi mana yang terbuka, tidak pernah isi layar, dan tidak ada yang keluar dari ponselmu.
 031	Rata-rata per hari: {0}
 032	Bayi blob
 033	Kembali
@@ -45,7 +43,6 @@
 045	Beli {0}
 046	Beli · {0}
 047	tenang
-048	Ubah bahasa, volume musik dan suara, serta getaran. Kamu bisa mengulang tur ini dari sini.
 049	Malam cerah
 050	Malam cerah (pratinjau)
 051	Berawan
@@ -62,12 +59,9 @@
 062	Selesai
 063	{0}% lebih sedikit dari periode sebelumnya
 064	Dandani {0}
-065	Dandani {0} di sini: warna, topi, dan nama baru. Lebih banyak terbuka saat naik level.
 066	Gerimis
-067	Setiap minggu {0} memimpikan apa yang kalian lakukan bersama. Kamu bisa membagikan minggumu dari sini.
 068	Sebelumnya
 069	Akhiri
-070	Semua hal di Blob terjadi di sini. Setiap benda di rumah membuka satu bagian aplikasi. Ayo jalan-jalan sebentar: cuma sekitar satu menit.
 071	gagal: {0}
 072	Lampu hias
 073	Selesaikan untuk dapat {0} XP. Berhenti lebih awal tetap menghitung menit yang sudah kamu jalani.
@@ -75,7 +69,6 @@
 075	Bunga
 076	bunga
 077	Fokus
-078	Fokus di meja
 079	mnt fokus
 080	Menit fokus
 081	Fokus dijeda
@@ -113,8 +106,6 @@
 113	Di rumahmu
 114	Undang teman
 115	Undang teman ke Blob
-116	Undang teman agar blob kalian bisa bertemu dan menjaga runtunan bersama.
-117	Menunjukkan waktu dan cuaca. Ketuk kapan saja untuk melihat cuaca asli di tempatmu.
 118	Sekadar hadir
 119	baru saja
 120	Jaga runtunan {0} hari bersama teman dan blob kalian menumbuhkan tunas kecil bersama.
@@ -181,7 +172,6 @@
 182	Ponsel turun, blob naik
 183	Pilih warna
 184	Pilih Warna, Topi, atau Nama untuk mengubah tampilan {0}. Ketuk {1} untuk menyapa.
-185	Pilih berapa lama dan tugas apa, lalu mulai. {0} duduk di meja dan bekerja bersamamu. Menyelesaikannya memberi bonus XP dan koin; berhenti lebih awal tetap menghitung menitmu.
 186	Pilih yang kamu buka tanpa berpikir. Kamu bisa mengubahnya kapan saja.
 187	Pratinjau cuaca
 188	Hujan
@@ -194,7 +184,6 @@
 195	Simpan nama
 196	Sapa
 197	Sapa {0}
-198	Lihat hari ini sekilas. Di bawahnya, pilih Hari, Minggu, Bulan, 3 B, 6 B, atau Tahun, ketuk batang untuk melihat angkanya, dan geser grafik untuk kembali ke masa lalu.
 199	Lihat {0} di layar utama, atau mulai fokus dengan satu ketukan.
 200	Kirim undangan
 201	Kirimkan Blob agar blob kalian bisa bertemu
@@ -206,7 +195,6 @@
 207	Tampilkan cuaca lokalku
 208	Hujan lokal
 209	Lewati dulu
-210	Lewati tur
 211	Langit
 212	mengantuk
 213	Langkah kecil memberi makan {0}
@@ -215,11 +203,9 @@
 216	Efek suara
 217	Karpet bintang
 218	Mulai sesi fokus bersama dan lihat blob temanmu fokus di sebelah blob-mu. Jika salah satu dari kalian membuka aplikasi yang dijaga, kedua blob akan tahu.
-219	Mulai hari di kulkas
 220	Mulai {0} menit
 221	Menjauhlah {0} menit dan {1} mendapat +{2} XP.
 222	Tahan dari {0} {1} mnt lagi
-223	Langkah {0} dari {1}
 224	Badai
 225	Ketat
 226	Dipasang di langit-langit. Menyala di malam hari.
@@ -231,20 +217,13 @@
 232	Tarik napas bersama {0}
 233	Ulangi tur
 234	Ketuk batang untuk melihat angkanya. Geser grafik untuk kembali ke masa lalu.
-235	Ketuk tangga dan {0} naik ke kamar tidur.
 236	Ketuk untuk ganti tugas
 237	Ketuk untuk memakai
-238	Ketuk {0} agar ia melompat. Elus pelan dengan jarimu dan ia mendengkur: kamu bisa mendengar dan merasakannya.
 239	tugas
 240	Tugas
 241	tugas selesai
-242	Tugas, fokus, dan menjauh juga memberi koin. Belanjakan di toko.
 243	Tempat tidur
 244	Toples kunang-kunang
-245	Kulkas menyimpan tugas hari ini. Ketuk untuk melihat isinya.
-246	Toples menyimpan angka-angkamu. Ketuk untuk melihat perkembanganmu.
-247	Loker menjaga aplikasi yang kamu buka tanpa berpikir. Ketuk.
-248	Loker: jantung Blob
 249	Kotak surat
 250	Jeda dimulai dari {0} detik dan bertambah hingga {1} semakin sering kamu membuka aplikasi yang sama dalam sehari.
 251	Celengan
@@ -253,18 +232,15 @@
 254	Jendela
 255	Jendela bisa menampilkan cuaca asli di tempatmu: hujan, badai, malam cerah.
 256	nanti aku tanya lagi
-257	Ini tokonya. Belanjakan koinmu untuk barang baru di rumah.
 258	Minggu ini
 259	Badai petir
 260	Badai petir (pratinjau)
 261	Badai petir dengan hujan es
 262	Centang aplikasi yang sebelum dibuka {0} harus menjedamu.
 263	Hari ini
-264	Hari ini dan riwayatmu
 265	Tugas hari ini
 266	Hari ini: {0} sesi, {2} fokus.
 267	Sentuhan
-268	Coba: ketuk titik yang bersinar, atau tekan Lanjut
 269	Matikan cuaca lokal
 270	Nyalakan Blob Watcher agar ia bisa menjedamu sebelum aplikasi yang kamu pilih. Ia hanya tahu aplikasi mana yang terbuka, tidak pernah isi layar, dan tidak ada yang keluar dari ponselmu.
 271	Terbuka di level {0}
@@ -285,14 +261,11 @@
 286	Minggu
 287	Selamat datang di rumah {0}
 288	Yang kalian berdua lakukan 7 hari ini
-289	Saat ada yang perlu diselesaikan, mejalah tempat kamu fokus. Ketuk.
-290	Saat kamu membuka aplikasi yang dijaga
 291	Aplikasi mana yang harus dijaga {0}?
 292	Jendela
 293	Kerja
 294	Sedang mengerjakan
 295	Tulis tugas di kulkas untuk memilih satu
-296	Tulis apa yang ingin kamu lakukan hari ini dan centang saat selesai. Setiap tugas memberi XP dan koin, dan catatan di kulkas bertambah saat kamu menambahkannya.
 297	XP
 298	XP bertambah
 299	Hore! Aku bangga padamu.
@@ -320,7 +293,6 @@
 321	{0} bisa menunggu {1} menit lagi. {2} ada di sini bersamamu.
 322	{0} koin
 323	{0} hari lalu
-324	{0} tumbuh dengan setiap pilihan baik yang kamu buat. XP mengisi batang ini, dan setiap level baru membuka warna, topi, dan lainnya.
 325	{0} jam lalu
 326	{0} sedang berseri. Coba peregangan sebentar.
 327	{0} lapar akan kemenangan kecil. Apa satu hal yang ingin kamu lakukan hari ini?
@@ -330,7 +302,6 @@
 331	{0} dari {1} selesai · masing-masing +{2} XP
 332	{0} jeda
 333	{0} menjedamu sebelum yang ini
-334	{0} menjedamu sebentar terlebih dahulu. Ketuk “Tidak, bawa aku kembali” dan menjauhlah selama 20 menit: itu satu kali menjauh, bernilai XP dan koin. Jika kamu benar-benar butuh aplikasinya, ambil 2 atau 10 menit.
 335	{0} mengajakmu berkeliling rumah, langkah demi langkah
 336	{0} kali menjauh
 337	{0} XP menuju level {1}
@@ -345,3 +316,56 @@
 346	{0}. Ketuk untuk membuatnya senang
 347	{0}/{1} warna · {2}/{3} topi
 348	{0}: ketuk untuk menyapa, atau elus pelan
+349	Setiap benda di rumah membuka satu bagian aplikasi.
+350	Ketuk {0} agar melompat. Usap pelan agar mendengkur.
+351	Pilihan baik memberi XP dan membuka hal baru.
+352	Kumpulkan koin, lalu belanjakan di toko.
+353	Kulkas
+354	Tugas hari ini. Ketuk kulkasnya.
+355	Tambahkan tugas, lalu centang saat selesai.
+356	Meja
+357	Tempat untuk fokus. Ketuk mejanya.
+358	Pilih durasi dan tugas, lalu mulai.
+359	Ketuk untuk melihat cuaca asli di luar.
+360	Toko untuk rumahmu.
+361	Angka-angkamu. Ketuk toplesnya.
+362	Angka-angkamu
+363	Ketuk batang untuk detail. Geser untuk mundur ke masa lalu.
+364	Undang teman-temanmu.
+365	Ketuk tangga untuk naik.
+366	Loker
+367	Loker menjaga aplikasi yang mengganggumu. Ketuk lokernya.
+368	Tambahkan aplikasi, lalu nyalakan Blob Watcher dengan tombol di sini.
+369	Saat kamu membuka salah satunya
+370	{0} menghentikanmu dulu. Menjauhlah untuk dapat XP.
+371	Warna, topi, dan nama baru.
+372	{0} memimpikan minggumu di sini.
+373	Bahasa, suara, getaran, dan tur ini.
+374	Semoga harimu menyenangkan bersama {0}.
+375	Lewati
+376	Label baru
+377	Ubah label
+378	Tahan label untuk mengubahnya
+379	Nama label
+380	Semua warna sudah dipakai. Hapus satu label untuk membebaskan warna.
+381	Hapus
+382	Batal
+383	Tambah label
+384	Simpan label
+385	Warna {0}
+386	Warna {0}, dipakai oleh {1}
+387	Beri nama labelmu
+388	Kamu sudah punya label bernama {0}
+389	Warna itu sudah dipakai
+390	Koral
+391	Aqua
+392	Ceri
+393	Anggur
+394	Samudra
+395	Jeruk nipis
+396	Permen karet
+397	Jeruk keprok
+398	Kakao
+399	Awan
+400	Tengah malam
+401	Emas

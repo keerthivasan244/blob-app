@@ -75,11 +75,11 @@ fun Onboarding(store: BlobStore) {
                 Spacer(Modifier.height(18.dp))
                 Text("Pick a colour", style = Type.Section, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     BlobColors.filter { it.unlockLevel <= 1 }.forEach { c ->
                         Box(
                             Modifier
-                                .size(56.dp)
+                                .size(54.dp)
                                 .clip(CircleShape)
                                 .border(3.dp, if (c.id == colorId) Palette.Plum else Color.Transparent, CircleShape)
                                 .padding(6.dp)

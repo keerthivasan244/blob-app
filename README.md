@@ -41,12 +41,12 @@ Walk away and stay away, and Blob grows.
 - **First-run tour:** the first time Blob opens (after setup), a short guided tour walks through
   the house in the order you would use it on a normal day: say hi to Mochi, level and coins, plan in
   the fridge, focus at the desk, the window, the shop, the jar's numbers, friends, then upstairs to the
-  locker (the watcher and the pause screen), the wardrobe, the bed and the settings. A soft spotlight
+  locker (the watcher and the pause screen), the wardrobe, the bed and the settings. Each step is one short line, with no step counter. A soft spotlight
   shows what to press, with the thing exactly in the middle of its box (the box is measured from
   the thing's own drawing, `house.rectOf`); you can tap the lit thing yourself or press Next, go Back, or Skip. Settings →
   "Take the tour again" replays it.
-- **Rub purr:** rubbing Mochi plays the happy coo and a soft, short purring vibration
-  (`Haptics.kt`). Turn vibration off in Settings to stop it.
+- **Rub purr:** rubbing Mochi gives a light tick you feel with each stroke, and now
+  and then a happy coo with a short three-beat purr (`Haptics.kt`). Turn vibration off in Settings to stop it.
 - **Settings** (the gear at the top right of the house): language, music volume and sound effects
   volume (smooth sliders: touch anywhere on the bar or drag), and vibration. The four main languages
   (English, हिन्दी, தமிழ், Español) are always shown; "More languages" opens Français, Deutsch,
@@ -87,9 +87,13 @@ Walk away and stay away, and Blob grows.
 - **Focus timer:** 15, 25, 45 or 60 minutes, tied to a task if you like. Pause, add 5 minutes
   or end early. It keeps running with the app closed, and a notification says well done.
   1 XP per 5 minutes, +10 bonus for finishing.
-- **Tasks:** today's to-do list with tags. +15 XP for each one you tick.
+- **Tasks:** today's to-do list with tags. +15 XP for each one you tick. Study, Work, Home and Me
+  come ready; tap "New tag" to make your own and pick its colour from 20 (each colour belongs to
+  one tag only). Hold a tag to rename it, recolour it or delete it.
 - **Dress up:** Mochi stays in view, drawn exactly as in the house, while you pick Colour, Hat or
-  Name; six colours and the hats (beret, flower crown, headphones, crown) unlock as your blob levels up.
+  Name. Peach (Mochi's own) and the four favourite colours, Sky, Lilac, Mint and Rose, are yours
+  from the start; thirteen more (Butter, Coral, Aqua, Cherry, Grape, Ocean, Lime, Bubblegum, Tangerine,
+  Cocoa, Cloud, Midnight, Gold) and the hats (beret, flower crown, headphones, crown) unlock as your blob levels up.
 - **Weekly dream:** your last 7 days: walk-aways, focus minutes per day, tasks, XP, streak and
   time saved, with a share button.
 - **Guarded apps:** switch apps on and off, add or remove apps, set the pause strength, check
@@ -132,6 +136,7 @@ app/src/main/java/com/blobapp/blob/
   ScreensToday.kt        Today, weekly dream, setup card
   ScreensStats.kt        History charts (day to year) on the jar page
   ScreensSettings.kt     Settings: language, volume sliders, vibration, replay the tour
+  TaskTags.kt            Task tags and their 20 colours; TaskTagsUi.kt: picking and making tags
   Tour.kt                The first-run guided tour and its spotlight
   Haptics.kt             The one-second purr vibration
   I18n.kt                tr(), the language list and the chosen language

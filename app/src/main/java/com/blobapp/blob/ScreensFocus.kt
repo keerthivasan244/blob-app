@@ -169,22 +169,16 @@ private fun TimerRing(progress: Float, modifier: Modifier) {
 
 // ---------------------------------------------------------------- Tasks
 
-private val TaskTags = listOf("Study", "Work", "Home", "Me")
-
-private fun tagColors(tag: String): Pair<Color, Color> = when (tag) {
-    "Study" -> Palette.Lilac to Palette.PlumDark
-    "Work" -> Palette.PeachTint to Palette.Orange
-    "Home" -> Palette.MintTint to Palette.MintText
-    else -> Palette.RoseTint to Palette.Rose
-}
-
 @Composable
 fun TasksScreen(store: BlobStore) {
     dataVersion()
     val tasks = store.todaysTasks()
     val done = tasks.count { it.done }
     var text by rememberSaveable { mutableStateOf("") }
-    var tag by rememberSaveable { mutableStateOf(TaskTags[0]) }
+    val tags = store.tags()
+    var picked by rememberSaveable { mutableStateOf(tags.firstOrNull()?.name ?: "") }
+    // a tag that was removed or renamed is no longer chosen: the first one is
+    val tag = if (tags.any { it.name == picked }) picked else tags.firstOrNull()?.name ?: ""
 
     fun add() {
         if (text.isNotBlank()) {
@@ -233,21 +227,7 @@ fun TasksScreen(store: BlobStore) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TaskTags.forEach { t ->
-                    val (bg, fg) = tagColors(t)
-                    val on = t == tag
-                    Text(
-                        t,
-                        style = Type.Label.copy(color = if (on) Color.White else fg),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(if (on) fg else bg)
-                            .clickable(role = Role.RadioButton) { tag = t }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
-                }
-            }
+            TagPicker(store, tag) { picked = it }
         }
 
         if (tasks.isEmpty()) {
@@ -266,7 +246,9 @@ fun TasksScreen(store: BlobStore) {
 
 @Composable
 private fun TaskRow(task: BlobTask, store: BlobStore) {
-    val (bg, fg) = tagColors(task.tag)
+    val tc = tagColorsFor(store.tags(), task.tag)
+    val bg = tc.tint
+    val fg = tc.deep
     BlobCard(padding = PaddingValues(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(

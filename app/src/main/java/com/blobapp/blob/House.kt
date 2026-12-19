@@ -195,6 +195,7 @@ private class HouseBridge(val onOpen: (String) -> Unit, val onReady: () -> Unit)
     fun haptic(kind: String) {
         if (!Settings.haptics) return
         if (kind == "purr") { view?.context?.let { Haptics.purr(it) }; return }
+        if (kind == "stroke") { view?.context?.let { Haptics.stroke(it) }; return }
         view?.post {
             val effect = if (kind == "rub" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK
             view?.performHapticFeedback(effect)
