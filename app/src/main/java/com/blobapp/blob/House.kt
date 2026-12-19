@@ -137,7 +137,12 @@ fun HouseScreen(store: BlobStore, visible: Boolean = true, onAction: (HouseActio
             WindowSheet(weather)
         }
         "shop" -> ModalBottomSheet(onDismissRequest = { sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color.White) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { ShopSheet(store) }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                ShopSheet(store, onSee = { item ->
+                    sheet = null
+                    web?.evaluateJavascript("window.house&&house.celebrate&&house.celebrate('${item.id}','${item.floor}')", null)
+                })
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ import os
 from geo import *
 from parts import *
 from furn import desk
+import items
 import re
 
 def rail_mask(svg):
@@ -40,6 +41,17 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
         '@@STAIR_RAIL@@': stairs_front(),
         '@@STAIR_RAIL_MASK@@': rail_mask(stairs_front()),
         '@@MARKS@@': marks(),
+        '@@SHOP_G_WALL@@': items.layer('g_wall'),
+        '@@SHOP_G_DESK@@': items.layer('g_desk'),
+        '@@SHOP_G_FRIDGE@@': items.layer('g_fridge'),
+        '@@SHOP_G_FRONT@@': items.layer('g_front'),
+        '@@SHOP_G_GLOW@@': items.glows('g') + items.fresh('g'),
+        '@@SHOP_F_WALL@@': items.layer('f_wall'),
+        '@@SHOP_F_SILL@@': items.layer('f_sill'),
+        '@@SHOP_F_MID@@': items.layer('f_mid'),
+        '@@SHOP_F_BED@@': items.layer('f_bed'),
+        '@@SHOP_F_FRONT@@': items.layer('f_front'),
+        '@@SHOP_F_GLOW@@': items.glows('f') + items.fresh('f'),
         '@@FRIDGE@@': fridge(),
         '@@DESK@@': desk(),
         '@@WARDROBE@@': wardrobe(),

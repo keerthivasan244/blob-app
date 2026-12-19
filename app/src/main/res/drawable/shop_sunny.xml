@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by design/house/items.py: the shop's picture of this item. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="68dp" android:height="68dp" android:viewportWidth="68" android:viewportHeight="68">
+  <group android:translateX="2" android:translateY="2">
+    <path android:pathData="M8,0h48a8,8 0 0 1 8,8v48a8,8 0 0 1 -8,8h-48a8,8 0 0 1 -8,-8v-48a8,8 0 0 1 8,-8Z" android:fillColor="#FFF1C4"/>
+    <path android:pathData="M6,0h7v64h-7Z" android:fillColor="#FFE39A"/>
+    <path android:pathData="M24,0h7v64h-7Z" android:fillColor="#FFE39A"/>
+    <path android:pathData="M42,0h7v64h-7Z" android:fillColor="#FFE39A"/>
+    <path android:pathData="M60 0h-52a8 8 0 0 0-8 8v4h64v-4a8 8 0 0 0-4-8z"/>
+    <path android:pathData="M19 10.8L19.896 13.104L22.2 14L19.896 14.896L19 17.2L18.104 14.896L15.8 14L18.104 13.104Z" android:fillColor="#FFB347"/>
+    <path android:pathData="M37 26.8L37.896 29.104L40.2 30L37.896 30.896L37 33.2L36.104 30.896L33.8 30L36.104 29.104Z" android:fillColor="#FFB347"/>
+    <path android:pathData="M55 8.8L55.896 11.104L58.2 12L55.896 12.896L55 15.2L54.104 12.896L51.8 12L54.104 11.104Z" android:fillColor="#FFB347"/>
+    <path android:pathData="M19 42.8L19.896 45.104L22.2 46L19.896 46.896L19 49.2L18.104 46.896L15.8 46L18.104 45.104Z" android:fillColor="#FFB347"/>
+    <path android:pathData="M55 44.8L55.896 47.104L58.2 48L55.896 48.896L55 51.2L54.104 48.896L51.8 48L54.104 47.104Z" android:fillColor="#FFB347"/>
+    <path android:pathData="M37 56.8L37.896 59.104L40.2 60L37.896 60.896L37 63.2L36.104 60.896L33.8 60L36.104 59.104Z" android:fillColor="#FFB347"/>
+    <path android:pathData="M8.6,0.6h46.8a8,8 0 0 1 8,8v46.8a8,8 0 0 1 -8,8h-46.8a8,8 0 0 1 -8,-8v-46.8a8,8 0 0 1 8,-8Z" android:strokeColor="#E9B949" android:strokeWidth="1.2"/>
+  </group>
+</vector>

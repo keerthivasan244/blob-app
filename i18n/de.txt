@@ -17,7 +17,6 @@
 018	etwas besorgt
 019	Eine Vorschau. Wähle Live, um wieder den echten Himmel zu sehen.
 020	ein kurzer Blick
-021	Ein weicher Teppich mit goldenem Stern, genau dort, wo dein Blob steht.
 022	eine Aufgabe
 023	ein Weggehen
 024	Aufgabe hinzufügen…
@@ -305,7 +304,6 @@
 335	{0} zeigt dir Schritt für Schritt das Haus
 336	{0}-mal weggegangen
 337	{0} XP bis Level {1}
-338	{0} · {1} nötig
 339	{0} · {1} App{2}
 340	{0}s Laden
 341	{0}s Wochentraum
@@ -369,3 +367,58 @@
 399	Wolke
 400	Mitternacht
 401	Gold
+402	Kaktus-Kumpel
+403	Ein winziger lächelnder Kaktus und eine Blume auf dem Fensterbrett im Schlafzimmer.
+404	Partyballons
+405	Drei Ballons am Werkzeugkasten. Sie wippen den ganzen Tag.
+406	Bücherregal
+407	Bücher, ein Globus und eine kleine Pflanze an der Wand bei der Treppe.
+408	Leuchtsterne
+409	Sterne und ein Mond an den Schlafzimmerwänden. Sie leuchten im Dunkeln.
+410	Ein weicher Teppich mit goldenen Sternen, genau da, wo dein Blob steht.
+411	Sitzsack
+412	Ein knautschiger lila Sitzsack für faule Nachmittage.
+413	Goldenes Porträt
+414	Ein Gemälde deines Blobs in seiner Farbe, im Goldrahmen.
+415	Lavalampe
+416	Leuchtende Blasen schweben langsam auf und ab auf dem Schreibtisch.
+417	Neonherz
+418	Ein rosa Neonherz im Schlafzimmer. Nachts leuchtet es am hellsten.
+419	Goldfisch
+420	Dein eigener Goldfisch. Er schwimmt und macht den ganzen Tag Blasen.
+421	Plattenspieler
+422	Dreht eine Platte und schickt kleine Musiknoten in die Luft.
+423	Mondlampe
+424	Ein verschlafener Mond, der von der Decke hängt und nachts leuchtet.
+425	Schlafkätzchen
+426	Eine rote Katze, die auf dem Bett schläft, sanft atmet und träumt.
+427	Discokugel
+428	Hängt im Arbeitszimmer und wirft bunte Funken durch den Raum.
+429	Goldener Blob
+430	Eine Statue deines Blobs aus purem Gold auf dem Kühlschrank. Nur für Fokus-Legenden.
+431	Alle
+432	Gemütlich
+433	Leuchten
+434	Spaß
+435	Gewöhnlich
+436	Selten
+437	Episch
+438	Legendär
+439	Bewegt sich
+440	Erdgeschoss
+441	Angebot des Tages
+442	{0} % Rabatt
+443	Gehört dir! Morgen gibt es ein neues Angebot.
+444	Endet in {0} Std. {1} Min.
+445	Alles gehört dir! Was für ein Haus.
+446	Du kannst jetzt 1 Sache kaufen!
+447	Du kannst jetzt {0} Sachen kaufen!
+448	Als Nächstes: {0}
+449	Noch {0} Münzen für {1}
+450	Schließ eine Fokus-Sitzung ab: +{0}
+451	Noch {0} nötig
+452	Gehört dir!
+453	{0} ist jetzt in deinem Haus.
+454	Im Haus ansehen
+455	Weiter einkaufen
+456	{0} von {1} in deinem Haus

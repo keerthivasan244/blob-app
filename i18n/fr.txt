@@ -17,7 +17,6 @@
 018	un peu inquiet
 019	Un aperçu. Choisis En direct pour revoir le vrai ciel.
 020	un coup d'œil
-021	Un tapis doux avec une étoile dorée, juste là où se tient ton blob.
 022	une tâche
 023	une pause tenue
 024	Ajouter une tâche…
@@ -305,7 +304,6 @@
 335	{0} te fait visiter la maison, pas à pas
 336	{0} pauses tenues
 337	{0} XP avant le niveau {1}
-338	{0} · il faut {1}
 339	{0} · {1} app{2}
 340	La boutique de {0}
 341	Le rêve de la semaine de {0}
@@ -369,3 +367,58 @@
 399	Nuage
 400	Minuit
 401	Or
+402	Cactus copain
+403	Un tout petit cactus souriant et une fleur sur le rebord de la fenêtre de la chambre.
+404	Ballons de fête
+405	Trois ballons attachés à la boîte à outils. Ils se balancent toute la journée.
+406	Étagère à livres
+407	Des livres, un globe et une petite plante au mur près de l'escalier.
+408	Étoiles lumineuses
+409	Des étoiles et une lune sur les murs de la chambre. Elles brillent dans le noir.
+410	Un tapis doux aux étoiles dorées, juste là où se tient ton blob.
+411	Pouf
+412	Un pouf violet tout moelleux pour les après-midi paresseux.
+413	Portrait doré
+414	Un tableau de ton blob dans sa couleur, dans un cadre doré.
+415	Lampe à lave
+416	Des bulles lumineuses montent et descendent lentement sur le bureau.
+417	Cœur en néon
+418	Un cœur en néon rose dans la chambre. Il brille plus fort la nuit.
+419	Poisson rouge
+420	Un poisson rouge à toi. Il nage et fait des bulles toute la journée.
+421	Tourne-disque
+422	Fait tourner un disque et envoie de petites notes de musique dans l'air.
+423	Lampe lune
+424	Une lune endormie suspendue au plafond, qui brille la nuit.
+425	Chaton endormi
+426	Un chat roux qui fait la sieste sur le lit, respire doucement et rêve.
+427	Boule disco
+428	Suspendue dans le bureau, elle projette des éclats de couleur partout.
+429	Blob en or
+430	Une statue en or massif de ton blob sur le frigo. Réservée aux légendes de la concentration.
+431	Tout
+432	Cosy
+433	Lumière
+434	Fun
+435	Commun
+436	Rare
+437	Épique
+438	Légendaire
+439	Bouge
+440	Rez-de-chaussée
+441	Offre du jour
+442	-{0} %
+443	À toi ! Nouvelle offre demain.
+444	Se termine dans {0} h {1} min
+445	Tout est à toi ! Quelle maison.
+446	Tu peux acheter 1 chose maintenant !
+447	Tu peux acheter {0} choses maintenant !
+448	Ensuite : {0}
+449	Encore {0} pièces pour {1}
+450	Termine une séance de concentration : +{0}
+451	Il manque {0}
+452	C'est à toi !
+453	{0} est maintenant dans ta maison.
+454	Le voir dans la maison
+455	Continuer mes achats
+456	{0} sur {1} dans ta maison

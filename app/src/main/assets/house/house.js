@@ -14,7 +14,7 @@
     tasks: [], focusing: false, weather: 'sun', night: false,
     owned: {}, apps: [],
   };
-  var st = { floor: 'g', leaving: null, enter: '', leave: '', lockerOpen: false, rubbed: false, lookAt: null, petted: false, jellyOn: false };
+  var st = { floor: 'g', leaving: null, enter: '', leave: '', lockerOpen: false, rubbed: false, lookAt: null, petted: false, jellyOn: false, fresh: {} };
   var timers = {};
 
   function later(key, ms, fn) { clearTimeout(timers[key]); timers[key] = setTimeout(fn, ms); }
@@ -103,6 +103,7 @@
       col: app.color,
       hatBeret: app.hat === 'BERET', hatFlowers: app.hat === 'FLOWERS', hatPhones: app.hat === 'PHONES', hatCrown: app.hat === 'CROWN',
       glasses: false,
+      own: app.owned, glow: app.night ? app.owned : {}, fresh: st.fresh,
       hasLights: !!app.owned.lights, wallSunny: !!app.owned.sunny, wallPlain: !app.owned.sunny, hasStarRug: !!app.owned.starrug,
       blob: blob, notes: notes,
       lockerOpen: st.lockerOpen,
@@ -478,6 +479,20 @@
     floor: function (f) { move(f); },
     // the tour: walk Mochi up or down the stairs, and find things on screen
     climb: function (f) { if (st.floor !== f) go(f); },
+    // just bought: go to its floor, then a burst of sparkles round it
+    celebrate: function (id, f) {
+      if (st.floor !== f) go(f);
+      var tries = 0;
+      (function arrive() {
+        // wait until the house has finished moving to that floor
+        if ((st.floor !== f || st.leaving) && tries++ < 40) return later('fresh', 200, arrive);
+        later('fresh', 250, function () {
+          var fr = {}; fr[id] = true; set({ fresh: fr });
+          sfx('jump', 0.35);
+          later('fresh', 4000, function () { set({ fresh: {} }); });
+        });
+      })();
+    },
     currentFloor: function () { return st.floor; },
     // The box the tour lights up: tight around what you see of the thing (its own drawing, not
     // its tap area), so the thing sits exactly in the middle of the box.

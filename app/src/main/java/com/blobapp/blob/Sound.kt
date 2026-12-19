@@ -41,6 +41,7 @@ object Sound {
             ids["jump"] = p.load(context, R.raw.sfx_jump, 1)
             ids["rub"] = p.load(context, R.raw.sfx_rub, 1)
             ids["tap"] = p.load(context, R.raw.sfx_tap, 1)
+            ids["buy"] = p.load(context, R.raw.sfx_buy, 1)
         }
 
     fun init(context: Context) {
@@ -57,7 +58,7 @@ object Sound {
         val p = pool ?: return
         val id = ids[name] ?: return
         val now = SystemClock.uptimeMillis()
-        val gap = when (name) { "tap" -> 60L; "hop" -> 90L; "jump" -> 400L; else -> 1500L }
+        val gap = when (name) { "tap" -> 60L; "hop" -> 90L; "jump" -> 400L; "buy" -> 300L; else -> 1500L }
         if (now - (lastPlayed[name] ?: 0L) < gap) return
         lastPlayed[name] = now
         val v = (volume * Settings.soundVolume).coerceIn(0f, 1f)

@@ -59,6 +59,8 @@ class BlobStore(context: Context) {
         const val TASK_XP = 15
         const val FOCUS_BONUS_XP = 10
         const val START_COINS = 20
+        /** Today's deal: this much off, in percent. */
+        const val DEAL_OFF = 30
         const val TASK_COINS = 3
         const val FOCUS_COINS = 10
         const val WALK_AWAY_COINS = 5
@@ -169,11 +171,33 @@ class BlobStore(context: Context) {
 
     fun ownedItems(): Set<String> = prefs.getStringSet("owned_items", null)?.toSet() ?: emptySet()
 
+    /**
+     * Today's deal: one thing you can already buy, at [DEAL_OFF] percent off until midnight.
+     * Picked once a day and kept, so buying it doesn't bring another deal the same day.
+     */
+    fun dealToday(): ShopItem? {
+        val day = today()
+        if (prefs.getString("deal_day", null) != day) {
+            val owned = ownedItems()
+            val level = level()
+            val open = HouseShop.filter { it.id !in owned && it.level <= level }
+            val pick = if (open.isEmpty()) null else open[Math.floorMod(LocalDate.now().toEpochDay() * 7 + 3, open.size.toLong()).toInt()]
+            prefs.edit().putString("deal_day", day).putString("deal_id", pick?.id ?: "").apply()
+        }
+        val id = prefs.getString("deal_id", "") ?: ""
+        return HouseShop.firstOrNull { it.id == id }
+    }
+
+    /** What a thing costs today (less if it's today's deal). */
+    fun priceOf(item: ShopItem): Int =
+        if (dealToday()?.id == item.id) Math.round(item.price * (100 - DEAL_OFF) / 100f) else item.price
+
     /** Buys a house item. Returns false if it is already owned, still locked or too dear. */
     fun buy(item: ShopItem): Boolean {
-        if (item.id in ownedItems() || level() < item.level || coins() < item.price) return false
+        val price = priceOf(item)
+        if (item.id in ownedItems() || level() < item.level || coins() < price) return false
         prefs.edit()
-            .putInt("coins", coins() - item.price)
+            .putInt("coins", coins() - price)
             .putStringSet("owned_items", ownedItems() + item.id)
             .apply()
         changed()
@@ -655,11 +679,53 @@ object BlobLevel {
     }
 }
 
-/** Things for Mochi's house. Each one shows up in the house once bought. */
-data class ShopItem(val id: String, val name: String, val price: Int, val level: Int, val description: String)
+/** Which shelf of the shop a thing is on. */
+enum class ShopShelf(val label: String) { COSY("Cosy"), GLOW("Glow"), FUN("Fun") }
+
+/** How rare a thing is, by its price: the dearer, the rarer. */
+enum class Rarity(val label: String) { COMMON("Common"), RARE("Rare"), EPIC("Epic"), LEGENDARY("Legendary") }
+
+/**
+ * A thing for Mochi's house. Each one shows up in the house once bought: [floor] is "g" (ground)
+ * or "f" (upstairs), and [alive] things move. Its picture is res/drawable/shop_<id>.xml, made
+ * with its drawing in the house by design/house/items.py.
+ */
+data class ShopItem(
+    val id: String,
+    val name: String,
+    val price: Int,
+    val level: Int,
+    val description: String,
+    val shelf: ShopShelf,
+    val floor: String,
+    val alive: Boolean = false,
+) {
+    val rarity: Rarity
+        get() = when {
+            price <= 60 -> Rarity.COMMON
+            price <= 150 -> Rarity.RARE
+            price <= 300 -> Rarity.EPIC
+            else -> Rarity.LEGENDARY
+        }
+    val where: String get() = if (floor == "f") "Upstairs" else "Ground floor"
+}
 
 val HouseShop = listOf(
-    ShopItem("lights", "Fairy lights", 80, 1, "Strung along the ceiling. They glow at night."),
-    ShopItem("sunny", "Sunny wallpaper", 60, 1, "Warm yellow walls in the study."),
-    ShopItem("starrug", "Star rug", 90, 2, "A soft rug with a gold star, right where your blob stands."),
+    ShopItem("cactus", "Cactus pal", 25, 1, "A tiny smiling cactus and a flower on the bedroom window sill.", ShopShelf.COSY, "f"),
+    ShopItem("balloons", "Party balloons", 35, 1, "Three balloons tied to the toolbox. They bob about all day.", ShopShelf.FUN, "f", alive = true),
+    ShopItem("sunny", "Sunny wallpaper", 60, 1, "Warm yellow walls in the study.", ShopShelf.COSY, "g"),
+    ShopItem("bookshelf", "Bookshelf", 70, 1, "Books, a globe and a little plant on the wall by the stairs.", ShopShelf.COSY, "g"),
+    ShopItem("lights", "Fairy lights", 80, 1, "Strung along the ceiling. They glow at night.", ShopShelf.GLOW, "g", alive = true),
+    ShopItem("glowstars", "Glow stars", 65, 2, "Stars and a moon on the bedroom walls. They shine in the dark.", ShopShelf.GLOW, "f", alive = true),
+    ShopItem("starrug", "Star rug", 90, 2, "A soft rug with gold stars, right where your blob stands.", ShopShelf.COSY, "g"),
+    ShopItem("beanbag", "Beanbag", 100, 2, "A squishy purple beanbag for lazy afternoons.", ShopShelf.COSY, "f"),
+    ShopItem("portrait", "Golden portrait", 110, 2, "A painting of your blob in its own colour, in a gold frame.", ShopShelf.COSY, "g"),
+    ShopItem("lavalamp", "Lava lamp", 130, 3, "Slow glowing blobs drift up and down on the desk.", ShopShelf.GLOW, "g", alive = true),
+    ShopItem("neon", "Neon heart", 140, 3, "A pink neon heart in the bedroom. It glows brightest at night.", ShopShelf.GLOW, "f", alive = true),
+    ShopItem("fishbowl", "Goldfish", 160, 3, "A goldfish of your own. It swims and blows bubbles all day.", ShopShelf.FUN, "g", alive = true),
+    ShopItem("record", "Record player", 180, 4, "Spins a record and sends little music notes into the air.", ShopShelf.FUN, "f", alive = true),
+    ShopItem("moonlamp", "Moon lamp", 200, 4, "A sleepy moon that hangs from the ceiling and glows at night.", ShopShelf.GLOW, "f", alive = true),
+    ShopItem("kitty", "Sleepy kitty", 240, 5, "A ginger cat that naps on the bed, breathing softly and dreaming.", ShopShelf.FUN, "f", alive = true),
+    ShopItem("disco", "Disco ball", 280, 5, "Hangs in the study and throws sparkles of colour round the room.", ShopShelf.GLOW, "g", alive = true),
+    ShopItem("trophy", "Golden blob", 500, 7, "A solid gold statue of your blob on the fridge. Only for focus legends.", ShopShelf.FUN, "g", alive = true),
 )
