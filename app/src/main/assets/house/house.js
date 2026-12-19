@@ -415,8 +415,9 @@
       if (r.dist > 200 && r.turns >= 3 && Date.now() - r.t > 450) {
         rubbedNow = true;
         r.dist = 0; r.turns = 0; r.t = Date.now();
-        // a happy little coo and a one-second purr you can feel, now and then while being rubbed
+        // a light tick you feel with each stroke, and now and then a happy coo with a little purr
         if (Date.now() - lastCoo > 2600) { lastCoo = Date.now(); sfx('rub', 0.32); bridge.haptic('purr'); }
+        else bridge.haptic('stroke');
         set({ rubbed: true });
       }
       if (st.rubbed) later('rub', 1800, function () { set({ rubbed: false }); });

@@ -12,7 +12,6 @@
 012	A buzz when you rub {0}, and soft ticks on touch
 013	a focus
 014	A fresh start: nothing in the time before this one.
-015	A good day with Blob: plan at the fridge, focus at the desk, walk away when {0} pauses you, and peek in the jar in the evening. Have fun!
 016	A little friend for
 017	A little friend for\nless scrolling
 018	a little worried
@@ -27,7 +26,6 @@
 027	Add blob
 028	Add focus
 029	Add task
-030	Add the apps you want to use less. Then switch on Blob Watcher in your phone's Accessibility settings, using the button on this page, so {0} can notice when one opens. It only sees which app opens, never what's on screen, and nothing leaves your phone.
 031	Average per day: {0}
 032	Baby blob
 033	Back
@@ -45,7 +43,6 @@
 045	Buy {0}
 046	Buy · {0}
 047	calm
-048	Change the language, music and sound volume, and vibration. You can take this tour again from here.
 049	Clear night
 050	Clear night (preview)
 051	Cloudy
@@ -62,12 +59,9 @@
 062	Done
 063	Down {0}% from the time before
 064	Dress up {0}
-065	Dress {0} up here: colours, hats and a new name. More unlock as you level up.
 066	Drizzle
-067	Each week {0} dreams about what you did together. You can share your week from here.
 068	Earlier
 069	End
-070	Everything in Blob happens here. Each thing in the house opens one part of the app. Let's take a quick walk around: it takes about a minute.
 071	failed: {0}
 072	Fairy lights
 073	Finish to earn {0} XP. Ending early still counts the minutes you did.
@@ -75,7 +69,6 @@
 075	Flowers
 076	flowers
 077	Focus
-078	Focus at the desk
 079	focus min
 080	Focus minutes
 081	Focus paused
@@ -113,8 +106,6 @@
 113	In your house
 114	Invite a friend
 115	Invite a friend to Blob
-116	Invite friends so your blobs can meet and keep a streak together.
-117	It shows the time of day and the weather. Tap it any time to see the real weather where you are.
 118	Just being present
 119	just now
 120	Keep a {0}-day streak with a friend and your blobs grow a little bud together.
@@ -181,7 +172,6 @@
 182	Phone down, blob up
 183	Pick a colour
 184	Pick Colour, Hat or Name to change how {0} looks. Tap {1} to say hi.
-185	Pick how long and which task, then start. {0} sits at the desk and works with you. Finishing earns bonus XP and coins; ending early still counts your minutes.
 186	Pick the ones you open without thinking. You can change this any time.
 187	Preview the weather
 188	Rain
@@ -194,7 +184,6 @@
 195	Save name
 196	Say hi
 197	Say hi to {0}
-198	See today at a glance. Further down, pick Day, Week, Month, 3M, 6M or Year, tap a bar for its number, and swipe the chart to go back in time.
 199	See {0} on your home screen, or start focus in one tap.
 200	Send an invite
 201	Send them Blob so your blobs can meet
@@ -206,7 +195,6 @@
 207	Show my local weather
 208	Showers
 209	Skip for now
-210	Skip tour
 211	Sky
 212	sleepy
 213	Small steps feed {0}
@@ -215,11 +203,9 @@
 216	Sound effects
 217	Star rug
 218	Start a focus session together and watch your friend's blob focus next to yours. If either of you opens a guarded app, both blobs notice.
-219	Start the day at the fridge
 220	Start {0} minutes
 221	Stay away for {0} minutes and {1} gets +{2} XP.
 222	Stay off {0} for {1} more min
-223	Step {0} of {1}
 224	Storm
 225	Strict
 226	Strung along the ceiling. They glow at night.
@@ -231,20 +217,13 @@
 232	Take a breath with {0}
 233	Take the tour again
 234	Tap a bar for its number. Swipe the chart to go back in time.
-235	Tap the stairs and {0} climbs up to the bedroom.
 236	Tap to switch task
 237	Tap to wear
-238	Tap {0} to make them jump. Rub gently with your finger and they purr: you'll hear it and feel it.
 239	tasks
 240	Tasks
 241	tasks done
-242	Tasks, focus and walk-aways also earn coins. Spend them in the shop.
 243	The bed
 244	The firefly jar
-245	The fridge holds today's tasks. Tap it to look inside.
-246	The jar keeps your numbers. Tap it to see how you're doing.
-247	The locker guards the apps you open without thinking. Tap it.
-248	The locker: the heart of Blob
 249	The mailbox
 250	The pause starts at {0} seconds and grows to {1} the more you open the same app in a day.
 251	The piggy bank
@@ -253,18 +232,15 @@
 254	The window
 255	The window can show the real weather where you are: rain, storms, clear nights.
 256	then I'll ask again
-257	This is the shop. Spend your coins on new things for the house.
 258	This week
 259	Thunderstorm
 260	Thunderstorm (preview)
 261	Thunderstorm with hail
 262	Tick the apps {0} should pause you before.
 263	Today
-264	Today and your history
 265	Today's tasks
 266	Today: {0} session{1}, {2} focused.
 267	Touch
-268	Try it: tap the glowing spot, or press Next
 269	Turn off local weather
 270	Turn on Blob Watcher so it can pause you before the apps you chose. It only notices which app opens, never what's on screen, and nothing leaves your phone.
 271	Unlocks at level {0}
@@ -285,14 +261,11 @@
 286	Week
 287	Welcome to {0}'s house
 288	What you two did these 7 days
-289	When it's time to get something done, the desk is where you focus. Tap it.
-290	When you open a guarded app
 291	Which apps should {0} guard?
 292	Window
 293	Work
 294	Working on
 295	Write tasks on the fridge to pick one
-296	Write what you want to do today and tick it off when it's done. Each task gives XP and coins, and the notes on the fridge fill up as you add them.
 297	XP
 298	XP grown
 299	Yay! Proud of you.
@@ -320,7 +293,6 @@
 321	{0} can wait {1} more minutes. {2} is right here with you.
 322	{0} coins
 323	{0} days ago
-324	{0} grows with every good choice you make. XP fills this bar, and each new level unlocks colours, hats and more.
 325	{0} h ago
 326	{0} is glowing. Take a little stretch.
 327	{0} is hungry for a tiny win. What's one thing you'd like to do today?
@@ -330,7 +302,6 @@
 331	{0} of {1} done · +{2} XP each
 332	{0} pauses
 333	{0} pauses you before these
-334	{0} pauses you for a moment first. Tap “No, take me back” and stay away for 20 minutes: that's a walk-away, worth XP and coins. If you really need the app, take 2 or 10 minutes.
 335	{0} shows you around the house, step by step
 336	{0} walk-aways
 337	{0} XP to level {1}
@@ -345,3 +316,56 @@
 346	{0}. Tap to make them happy
 347	{0}/{1} colours · {2}/{3} hats
 348	{0}: tap to say hi, or rub gently
+349	Each thing in the house opens a part of the app.
+350	Tap {0} to jump. Rub gently for a purr.
+351	Good choices earn XP and unlock new things.
+352	Earn coins, then spend them in the shop.
+353	The fridge
+354	Today's tasks. Tap it.
+355	Add a task, then tick it when it's done.
+356	The desk
+357	Where you focus. Tap it.
+358	Pick a time and a task, then start.
+359	Tap it for the real weather outside.
+360	The shop for your house.
+361	Your numbers. Tap it.
+362	Your numbers
+363	Tap a bar for details. Swipe to go back in time.
+364	Invite your friends.
+365	Tap the stairs to climb up.
+366	The locker
+367	It guards the apps that distract you. Tap it.
+368	Add apps, then turn on Blob Watcher with the button here.
+369	When you open one
+370	{0} pauses you first. Walk away to earn XP.
+371	Colours, hats and a new name.
+372	{0} dreams of your week here.
+373	Language, sound, vibration and this tour.
+374	Have a lovely day with {0}.
+375	Skip
+376	New tag
+377	Change tag
+378	Hold a tag to change it
+379	Tag name
+380	Every colour is in use. Remove a tag to free one.
+381	Delete
+382	Cancel
+383	Add tag
+384	Save tag
+385	Colour {0}
+386	Colour {0}, used by {1}
+387	Give your tag a name
+388	You already have a tag called {0}
+389	That colour is already used
+390	Coral
+391	Aqua
+392	Cherry
+393	Grape
+394	Ocean
+395	Lime
+396	Bubblegum
+397	Tangerine
+398	Cocoa
+399	Cloud
+400	Midnight
+401	Gold
