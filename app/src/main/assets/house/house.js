@@ -618,8 +618,18 @@
     return cut(shapesBox(nodes, keep));
   }
 
+  // the wall clock shows the phone's own time, in its time zone
+  function clock() {
+    var d = new Date(), h = document.getElementById('clockH'), m = document.getElementById('clockM'), s = document.getElementById('clockS');
+    if (h) h.setAttribute('transform', 'rotate(' + ((d.getHours() % 12) * 30 + d.getMinutes() * 0.5) + ' 285 196)');
+    if (m) m.setAttribute('transform', 'rotate(' + (d.getMinutes() * 6 + d.getSeconds() * 0.1) + ' 285 196)');
+    if (s) s.setAttribute('transform', 'rotate(' + d.getSeconds() * 6 + ' 285 196)');
+    setTimeout(clock, 1000 - d.getMilliseconds() + 5);
+  }
+
   function init() {
     scan();
+    clock();
     // Each hot spot takes only taps on its own object: its outline (in house units, data-clip)
     // clips the button, so a tap just beside it, or on a neighbouring thing, does nothing.
     document.querySelectorAll('[data-clip]').forEach(function (el) {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Blob's app icon: Mochi, warm and happy. Kept inside the 66 dp safe zone. Preview: design/icon/. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="21.00" android:translateY="20.52">
+        <group android:scaleX="0.33" android:scaleY="0.33">
+            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M100,34C136,34 156,60 158,92C160,116 176,130 174,152C172,172 146,178 100,178C54,178 28,172 26,152C24,130 40,116 42,92C44,60 64,34 100,34ZM66,102Q78,86 90,102L88,105Q78,93 68,105ZM110,102Q122,86 134,102L132,105Q122,93 112,105ZM90,124Q100,136 110,124L108,128Q100,138 92,128Z" />
+        </group>
+    </group>
+</vector>
