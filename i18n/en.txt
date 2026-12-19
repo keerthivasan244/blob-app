@@ -17,7 +17,6 @@
 018	a little worried
 019	A preview. Pick Live to see the real sky again.
 020	a quick look
-021	A soft rug with a gold star, right where your blob stands.
 022	a task
 023	a walk-away
 024	Add a task…
@@ -305,7 +304,6 @@
 335	{0} shows you around the house, step by step
 336	{0} walk-aways
 337	{0} XP to level {1}
-338	{0} · need {1}
 339	{0} · {1} app{2}
 340	{0}'s shop
 341	{0}'s weekly dream
@@ -369,3 +367,58 @@
 399	Cloud
 400	Midnight
 401	Gold
+402	Cactus pal
+403	A tiny smiling cactus and a flower on the bedroom window sill.
+404	Party balloons
+405	Three balloons tied to the toolbox. They bob about all day.
+406	Bookshelf
+407	Books, a globe and a little plant on the wall by the stairs.
+408	Glow stars
+409	Stars and a moon on the bedroom walls. They shine in the dark.
+410	A soft rug with gold stars, right where your blob stands.
+411	Beanbag
+412	A squishy purple beanbag for lazy afternoons.
+413	Golden portrait
+414	A painting of your blob in its own colour, in a gold frame.
+415	Lava lamp
+416	Slow glowing blobs drift up and down on the desk.
+417	Neon heart
+418	A pink neon heart in the bedroom. It glows brightest at night.
+419	Goldfish
+420	A goldfish of your own. It swims and blows bubbles all day.
+421	Record player
+422	Spins a record and sends little music notes into the air.
+423	Moon lamp
+424	A sleepy moon that hangs from the ceiling and glows at night.
+425	Sleepy kitty
+426	A ginger cat that naps on the bed, breathing softly and dreaming.
+427	Disco ball
+428	Hangs in the study and throws sparkles of colour round the room.
+429	Golden blob
+430	A solid gold statue of your blob on the fridge. Only for focus legends.
+431	All
+432	Cosy
+433	Glow
+434	Fun
+435	Common
+436	Rare
+437	Epic
+438	Legendary
+439	Moves
+440	Ground floor
+441	Today's deal
+442	{0}% off
+443	Yours! A new deal comes tomorrow.
+444	Ends in {0} h {1} min
+445	Everything's yours! What a house.
+446	You can buy 1 thing right now!
+447	You can buy {0} things right now!
+448	Next up: {0}
+449	{0} more coins for {1}
+450	Finish a focus for +{0}
+451	Need {0} more
+452	It's yours!
+453	{0} is in your house now.
+454	See it in the house
+455	Keep shopping
+456	{0} of {1} in your house

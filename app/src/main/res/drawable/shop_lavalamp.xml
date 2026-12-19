@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by design/house/items.py: the shop's picture of this item. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp" android:height="52dp" android:viewportWidth="26" android:viewportHeight="52">
+  <group android:translateX="2" android:translateY="2">
+    <path android:pathData="M-4,22a15,15 0 1,0 30,0a15,15 0 1,0 -30,0Z" android:fillColor="#FF8FB1" android:fillAlpha="0.25"/>
+    <path android:pathData="M6 34C3 24 6 12 8 6h6c2 6 5 18 2 28z" android:fillColor="#FF8FB1" android:strokeColor="#D97399" android:strokeWidth="1"/>
+    <path android:pathData="M6.5,33a4.5,1.8 0 1,0 9,0a4.5,1.8 0 1,0 -9,0Z" android:fillColor="#FFD66B"/>
+    <group>
+    <path android:pathData="M8.2,27a2.8,3.8 0 1,0 5.6,0a2.8,3.8 0 1,0 -5.6,0Z" android:fillColor="#FFD66B"/>
+    </group>
+    <group>
+    <path android:pathData="M8,15a2,2.8 0 1,0 4,0a2,2.8 0 1,0 -4,0Z" android:fillColor="#FFB347"/>
+    </group>
+    <path android:pathData="M8.5 10c-1 5-1.5 11-.5 17" android:strokeColor="#FFFFFF" android:strokeWidth="1.2" android:strokeAlpha="0.60" android:strokeLineCap="round"/>
+    <path android:pathData="M8 6l1-4h4l1 4z" android:fillColor="#4E4A70"/>
+    <path android:pathData="M6,33.5h10a1,1 0 0 1 1,1v1a1,1 0 0 1 -1,1h-10a1,1 0 0 1 -1,-1v-1a1,1 0 0 1 1,-1Z" android:fillColor="#6A6690"/>
+    <path android:pathData="M3 48h16l-3-12h-10z" android:fillColor="#4E4A70"/>
+    <path android:pathData="M6 44h10" android:fillColor="#000000" android:strokeColor="#8E7CF0" android:strokeWidth="1.2"/>
+  </group>
+</vector>

@@ -17,7 +17,6 @@
 018	sedikit cemas
 019	Ini pratinjau. Pilih Langsung untuk melihat langit asli lagi.
 020	sekilas
-021	Karpet lembut dengan bintang emas, tepat di tempat blobmu berdiri.
 022	satu tugas
 023	satu kali menjauh
 024	Tambah tugas…
@@ -305,7 +304,6 @@
 335	{0} mengajakmu berkeliling rumah, langkah demi langkah
 336	{0} kali menjauh
 337	{0} XP menuju level {1}
-338	{0} · butuh {1}
 339	{0} · {1} aplikasi
 340	Toko {0}
 341	Mimpi mingguan {0}
@@ -369,3 +367,58 @@
 399	Awan
 400	Tengah malam
 401	Emas
+402	Teman kaktus
+403	Kaktus mungil yang tersenyum dan sekuntum bunga di ambang jendela kamar.
+404	Balon pesta
+405	Tiga balon diikat ke kotak perkakas. Bergoyang sepanjang hari.
+406	Rak buku
+407	Buku, bola dunia, dan tanaman kecil di dinding dekat tangga.
+408	Bintang menyala
+409	Bintang dan bulan di dinding kamar. Bersinar dalam gelap.
+410	Karpet lembut berhias bintang emas, tepat di tempat blobmu berdiri.
+411	Bean bag
+412	Bean bag ungu yang empuk untuk sore yang santai.
+413	Potret emas
+414	Lukisan blobmu dengan warnanya sendiri, dalam bingkai emas.
+415	Lampu lava
+416	Gelembung bercahaya naik turun pelan di atas meja.
+417	Hati neon
+418	Hati neon merah muda di kamar. Paling terang di malam hari.
+419	Ikan mas
+420	Ikan mas milikmu sendiri. Berenang dan meniup gelembung sepanjang hari.
+421	Pemutar piringan hitam
+422	Memutar piringan dan menerbangkan not-not musik kecil ke udara.
+423	Lampu bulan
+424	Bulan yang mengantuk tergantung di langit-langit dan bersinar di malam hari.
+425	Kucing ngantuk
+426	Kucing oranye yang tidur siang di kasur, bernapas pelan dan bermimpi.
+427	Bola disko
+428	Tergantung di ruang belajar dan memancarkan kilau warna ke seluruh ruangan.
+429	Blob emas
+430	Patung emas murni blobmu di atas kulkas. Hanya untuk legenda fokus.
+431	Semua
+432	Nyaman
+433	Cahaya
+434	Seru
+435	Biasa
+436	Langka
+437	Epik
+438	Legendaris
+439	Bergerak
+440	Lantai bawah
+441	Promo hari ini
+442	Diskon {0}%
+443	Milikmu! Promo baru datang besok.
+444	Berakhir dalam {0} j {1} mnt
+445	Semuanya milikmu! Rumah yang hebat.
+446	Kamu bisa beli 1 barang sekarang!
+447	Kamu bisa beli {0} barang sekarang!
+448	Berikutnya: {0}
+449	{0} koin lagi untuk {1}
+450	Selesaikan sesi fokus: +{0}
+451	Kurang {0}
+452	Ini milikmu!
+453	{0} sekarang ada di rumahmu.
+454	Lihat di rumah
+455	Lanjut belanja
+456	{0} dari {1} di rumahmu

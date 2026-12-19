@@ -70,8 +70,13 @@ Walk away and stay away, and Blob grows.
   until you turn it on in the window card. Then Blob sends only your rough area (about 10 km) to
   Open-Meteo every 30 minutes while the house is open. You can also preview each weather.
 - **Coins and the shop:** +3 coins a task, +10 a finished focus session, +5 a walk-away. Tap the
-  piggy bank to open the shop: a picture card for each thing (fairy lights, sunny wallpaper, a star
-  rug), with what you can afford, what unlocks at a later level, and what is already in your house.
+  piggy bank to open the shop: 17 things for the house on three shelves (Cosy, Glow, Fun), from a
+  25-coin cactus pal to a 500-coin golden blob. Each is Common, Rare, Epic or Legendary by price,
+  and many move in the house (a goldfish that swims, a sleepy kitty, a spinning record player, a
+  lava lamp, a disco ball). Glowing things light up above the dark at night. The shop shows how
+  full your house is, the next thing to save for, and **today's deal**: one thing you can already
+  buy at 30% off until midnight. Buying something plays a chime and a little celebration, and
+  "See it in the house" takes you to its floor with a burst of sparkles round it.
 - **Today's numbers** (the firefly jar): a Sunday-to-Saturday week strip where only today is
   highlighted, your blob in its little scene, level and XP, today's walk-aways, focus minutes and
   tasks, and any reward that is on its way. Below it, **your history**: pick Day, Week, Month,
@@ -159,5 +164,7 @@ app/src/main/java/com/blobapp/blob/
 ## The house drawing
 
 The house is generated, not hand-drawn. `design/house/` holds the generator shared with the design
-canvas. After changing it, run `python3 design/house/export_app.py` to rebuild
+canvas. Shop items are drawn once in `design/house/items.py`, which places them in the house and
+writes their shop pictures (`res/drawable/shop_*.xml`, run `python3 design/house/items.py`).
+After changing it, run `python3 design/house/export_app.py` to rebuild
 `app/src/main/assets/house/` (the page, its runtime `house.js` and the fonts).

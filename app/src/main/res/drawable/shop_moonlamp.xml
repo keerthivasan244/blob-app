@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by design/house/items.py: the shop's picture of this item. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="54dp" android:height="74dp" android:viewportWidth="54" android:viewportHeight="74">
+  <group android:translateX="2" android:translateY="2">
+    <path android:pathData="M25 0V28M39 0V17" android:fillColor="#000000" android:strokeColor="#5E5A80" android:strokeWidth="1.1"/>
+    <path android:pathData="M-2,46a24,24 0 1,0 48,0a24,24 0 1,0 -48,0Z" android:fillColor="#FFF1B0" android:fillAlpha="0.35"/>
+    <path android:pathData="M25 28A18 18 0 1 0 25 64A30 30 0 0 1 25 28Z" android:fillColor="#FFF1B0" android:strokeColor="#E9C65A" android:strokeWidth="1.2" android:strokeLineJoin="round"/>
+    <path android:pathData="M12.5 44q2 2 4 0" android:strokeColor="#C9A23A" android:strokeWidth="1.3" android:strokeLineCap="round"/>
+    <path android:pathData="M11,49a2,1.2 0 1,0 4,0a2,1.2 0 1,0 -4,0Z" android:fillColor="#FFB3C7"/>
+    <path android:pathData="M16.4,56a1.6,1.6 0 1,0 3.2,0a1.6,1.6 0 1,0 -3.2,0Z" android:fillColor="#F2DE8A"/>
+    <path android:pathData="M9.8,37a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0Z" android:fillColor="#F2DE8A"/>
+    <path android:pathData="M39.0 17.0L40.3 20.2L43.8 20.5L41.1 22.7L41.9 26.0L39.0 24.2L36.1 26.0L36.9 22.7L34.2 20.5L37.7 20.2Z" android:fillColor="#FFD66B" android:strokeColor="#E0A82E" android:strokeWidth="0.8" android:strokeLineJoin="round"/>
+  </group>
+</vector>

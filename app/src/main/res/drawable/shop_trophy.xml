@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by design/house/items.py: the shop's picture of this item. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="34dp" android:height="46dp" android:viewportWidth="34" android:viewportHeight="46">
+  <group android:translateX="2" android:translateY="2">
+    <path android:pathData="M2,40a13,2.2 0 1,0 26,0a13,2.2 0 1,0 -26,0Z" android:fillColor="#3B2A6B" android:fillAlpha="0.20"/>
+    <path android:pathData="M5.8,31h18.4a1.8,1.8 0 0 1 1.8,1.8v5.4a1.8,1.8 0 0 1 -1.8,1.8h-18.4a1.8,1.8 0 0 1 -1.8,-1.8v-5.4a1.8,1.8 0 0 1 1.8,-1.8Z" android:fillColor="#6A4FB8" android:strokeColor="#4535B8" android:strokeWidth="1"/>
+    <path android:pathData="M9,34h12a1,1 0 0 1 1,1v1a1,1 0 0 1 -1,1h-12a1,1 0 0 1 -1,-1v-1a1,1 0 0 1 1,-1Z" android:fillColor="#F5BF3C"/>
+    <path android:pathData="M6 32C5 22 9 13 15 13C21 13 25 22 24 32Z" android:fillColor="#F5BF3C" android:strokeColor="#C98A12" android:strokeWidth="1.2"/>
+    <path android:pathData="M9.5 20q2-4.5 5.5-5" android:strokeColor="#FFF3C4" android:strokeWidth="1.8" android:strokeLineCap="round"/>
+    <path android:pathData="M10.5 24q1.6-2 3.2 0M16.3 24q1.6-2 3.2 0" android:strokeColor="#8A5A0E" android:strokeWidth="1.2" android:strokeLineCap="round"/>
+    <path android:pathData="M13.5 27.5q1.5 1.4 3 0" android:strokeColor="#8A5A0E" android:strokeWidth="1" android:strokeLineCap="round"/>
+    <path android:pathData="M10 13.5l1-6 2.6 3 1.4-4.5 1.4 4.5 2.6-3 1 6z" android:fillColor="#FFE38A" android:strokeColor="#C98A12" android:strokeWidth="0.8" android:strokeLineJoin="round"/>
+    <path android:pathData="M3 8.6L3.952 11.048L6.4 12L3.952 12.952L3 15.4L2.048 12.952L-0.4 12L2.048 11.048Z" android:fillColor="#FFE38A"/>
+    <path android:pathData="M28 17.2L28.784 19.216L30.8 20L28.784 20.784L28 22.8L27.216 20.784L25.2 20L27.216 19.216Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M24 1.8L24.616 3.384L26.2 4L24.616 4.616L24 6.2L23.384 4.616L21.8 4L23.384 3.384Z" android:fillColor="#FFE38A"/>
+  </group>
+</vector>

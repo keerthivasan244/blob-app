@@ -17,7 +17,6 @@
 018	um pouco preocupado
 019	Uma prévia. Escolha Ao vivo para ver o céu de verdade.
 020	uma olhadinha
-021	Um tapete macio com uma estrela dourada, bem onde seu blob fica.
 022	uma tarefa
 023	um afastamento
 024	Adicione uma tarefa…
@@ -305,7 +304,6 @@
 335	{0} mostra a casa para você, passo a passo
 336	{0} afastamentos
 337	{0} XP para o nível {1}
-338	{0} · precisa de {1}
 339	{0} · {1} app{2}
 340	Loja de {0}
 341	O sonho semanal de {0}
@@ -369,3 +367,58 @@
 399	Nuvem
 400	Meia-noite
 401	Ouro
+402	Cacto amigo
+403	Um cacto pequenino e sorridente e uma flor na janela do quarto.
+404	Balões de festa
+405	Três balões presos à caixa de ferramentas. Balançam o dia todo.
+406	Estante
+407	Livros, um globo e uma plantinha na parede ao lado da escada.
+408	Estrelas brilhantes
+409	Estrelas e uma lua nas paredes do quarto. Brilham no escuro.
+410	Um tapete macio com estrelas douradas, bem onde seu blob fica.
+411	Pufe
+412	Um pufe roxo e fofinho para tardes preguiçosas.
+413	Retrato dourado
+414	Uma pintura do seu blob na cor dele, com moldura dourada.
+415	Luminária de lava
+416	Bolhas brilhantes sobem e descem devagar na escrivaninha.
+417	Coração neon
+418	Um coração neon rosa no quarto. Brilha mais à noite.
+419	Peixinho dourado
+420	Um peixinho só seu. Nada e solta bolhas o dia todo.
+421	Toca-discos
+422	Gira um disco e solta notinhas musicais no ar.
+423	Luminária lua
+424	Uma lua sonolenta pendurada no teto que brilha à noite.
+425	Gatinho dorminhoco
+426	Um gato laranja que cochila na cama, respirando de leve e sonhando.
+427	Globo de discoteca
+428	Fica no escritório e espalha brilhos coloridos pela sala.
+429	Blob de ouro
+430	Uma estátua de ouro maciço do seu blob em cima da geladeira. Só para lendas do foco.
+431	Tudo
+432	Aconchego
+433	Brilho
+434	Diversão
+435	Comum
+436	Raro
+437	Épico
+438	Lendário
+439	Se mexe
+440	Térreo
+441	Oferta do dia
+442	{0}% off
+443	É seu! Amanhã chega uma nova oferta.
+444	Termina em {0} h {1} min
+445	Tudo é seu! Que casa.
+446	Você já pode comprar 1 coisa!
+447	Você já pode comprar {0} coisas!
+448	Próximo: {0}
+449	Mais {0} moedas para {1}
+450	Termine uma sessão de foco: +{0}
+451	Faltam {0}
+452	É seu!
+453	{0} já está na sua casa.
+454	Ver na casa
+455	Continuar comprando
+456	{0} de {1} na sua casa

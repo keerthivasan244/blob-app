@@ -11,7 +11,6 @@
 018	un poco preocupado
 019	Es una vista previa. Elige En vivo para ver el cielo real.
 020	un vistazo
-021	Una alfombra suave con una estrella dorada, justo donde está tu blob.
 022	una tarea
 023	un alejamiento
 024	Añade una tarea…
@@ -246,7 +245,6 @@
 333	{0} te pausa antes de estas
 336	{0} alejamientos
 337	{0} XP para el nivel {1}
-338	{0} · necesitas {1}
 339	{0} · {1} app{2}
 340	La tienda de {0}
 341	El sueño semanal de {0}
@@ -369,3 +367,58 @@
 399	Nube
 400	Medianoche
 401	Oro
+402	Cactus amigo
+403	Un cactus diminuto y sonriente y una flor en la ventana del dormitorio.
+404	Globos de fiesta
+405	Tres globos atados a la caja de herramientas. Se mecen todo el día.
+406	Estantería
+407	Libros, un globo terráqueo y una plantita en la pared junto a la escalera.
+408	Estrellas brillantes
+409	Estrellas y una luna en las paredes del dormitorio. Brillan en la oscuridad.
+410	Una alfombra suave con estrellas doradas, justo donde está tu blob.
+411	Puf
+412	Un puf morado y blandito para tardes perezosas.
+413	Retrato dorado
+414	Un cuadro de tu blob en su propio color, con marco dorado.
+415	Lámpara de lava
+416	Burbujas brillantes suben y bajan despacio sobre el escritorio.
+417	Corazón de neón
+418	Un corazón de neón rosa en el dormitorio. Brilla más de noche.
+419	Pez dorado
+420	Un pez dorado para ti. Nada y hace burbujas todo el día.
+421	Tocadiscos
+422	Gira un disco y lanza notitas musicales al aire.
+423	Lámpara luna
+424	Una luna dormilona que cuelga del techo y brilla de noche.
+425	Gatito dormilón
+426	Un gato naranja que duerme la siesta en la cama, respirando suave y soñando.
+427	Bola de discoteca
+428	Cuelga en el estudio y llena la sala de destellos de colores.
+429	Blob dorado
+430	Una estatua de oro macizo de tu blob sobre la nevera. Solo para leyendas de la concentración.
+431	Todo
+432	Acogedor
+433	Brillo
+434	Diversión
+435	Común
+436	Raro
+437	Épico
+438	Legendario
+439	Se mueve
+440	Planta baja
+441	Oferta del día
+442	{0}% menos
+443	¡Es tuyo! Mañana llega una nueva oferta.
+444	Termina en {0} h {1} min
+445	¡Todo es tuyo! Qué casa.
+446	¡Ya puedes comprar 1 cosa!
+447	¡Ya puedes comprar {0} cosas!
+448	Lo siguiente: {0}
+449	{0} monedas más para {1}
+450	Termina una sesión de enfoque: +{0}
+451	Faltan {0}
+452	¡Es tuyo!
+453	{0} ya está en tu casa.
+454	Verlo en la casa
+455	Seguir comprando
+456	{0} de {1} en tu casa
