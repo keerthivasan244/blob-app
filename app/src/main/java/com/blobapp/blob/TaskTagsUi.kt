@@ -13,7 +13,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -49,7 +50,7 @@ import androidx.compose.ui.unit.sp
  * The tag chips under "Add a task": tap one to use it, hold one to change it, or make a new one.
  * [selected] is the chosen tag's name.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun TagPicker(store: BlobStore, selected: String, onSelect: (String) -> Unit) {
     dataVersion()
@@ -57,10 +58,11 @@ fun TagPicker(store: BlobStore, selected: String, onSelect: (String) -> Unit) {
     // null: no editor; "": a new tag; a name: changing that tag
     var editing by remember { mutableStateOf<String?>(null) }
 
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+    // wraps onto more lines, so every tag and "New tag" are always in view
+    FlowRow(
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         tags.forEach { t ->
             val c = TagColors.getOrElse(t.color) { TagColors[0] }
