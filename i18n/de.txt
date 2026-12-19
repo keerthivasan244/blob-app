@@ -434,3 +434,6 @@
 467	Du kannst Blob Watcher jederzeit in den Bedienungshilfen-Einstellungen von Android ausschalten. Blob funktioniert auch ohne, nur ohne die Pause.
 468	Einverstanden, Einstellungen öffnen
 469	Jetzt nicht
+470	Datenschutz
+471	Datenschutzerklärung
+472	Was Blob speichert und warum fast nichts dein Handy verlässt

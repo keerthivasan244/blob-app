@@ -434,3 +434,6 @@
 467	You can turn Blob Watcher off any time in Android's Accessibility settings. Blob works without it, just without the pause.
 468	I agree, open settings
 469	Not now
+470	Privacy
+471	Privacy policy
+472	What Blob keeps, and why almost nothing leaves your phone

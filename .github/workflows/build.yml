@@ -42,3 +42,27 @@ jobs:
             --notes "Built from commit ${GITHUB_SHA::7}. Open this page on your Android phone and tap blob.apk to install." \
             --prerelease \
             --target "$GITHUB_SHA"
+
+      # The Play Store upload: a signed app bundle (.aab). Every push builds it, so release
+      # problems show up early; it is signed and published only on main, once the upload key
+      # is in the repository's secrets (see play-store/SETUP.md).
+      - name: Build Play Store bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_B64: ${{ secrets.BLOB_UPLOAD_KEYSTORE_B64 }}
+          BLOB_UPLOAD_STORE_PASSWORD: ${{ secrets.BLOB_UPLOAD_STORE_PASSWORD }}
+          BLOB_UPLOAD_KEY_ALIAS: ${{ secrets.BLOB_UPLOAD_KEY_ALIAS }}
+          BLOB_UPLOAD_KEY_PASSWORD: ${{ secrets.BLOB_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export BLOB_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          fi
+          ./gradlew bundleRelease --stacktrace
+          rm -f "$RUNNER_TEMP/upload.jks"
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ -n "$KEYSTORE_B64" ]; then
+            cp app/build/outputs/bundle/release/app-release.aab blob.aab
+            gh release upload latest blob.aab --clobber
+          else
+            echo "::notice::Bundle built but not signed or published (needs main and the upload key secrets)."
+          fi

@@ -1,5 +1,7 @@
 package com.blobapp.blob
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -156,8 +158,26 @@ fun SettingsScreen(store: BlobStore, onReplayTour: () -> Unit) {
                 LineIcon(Icons.Star, Palette.Plum, 22.dp)
             }
         }
+
+        // ---- Privacy
+        Text("Privacy", style = Type.Section)
+        BlobCard(onClick = {
+            runCatching {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Privacy policy", style = Type.BodyBold)
+                    Text("What Blob keeps, and why almost nothing leaves your phone", style = Type.Small)
+                }
+                LineIcon(Icons.Shield, Palette.Plum, 22.dp)
+            }
+        }
     }
 }
+
+const val PRIVACY_POLICY_URL = "https://keerthivasan244.github.io/blob-app/privacy"
 
 @Composable
 private fun LanguageRow(option: Lang.Option, onPick: () -> Unit) {
