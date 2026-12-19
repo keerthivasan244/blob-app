@@ -48,6 +48,26 @@ object PhoneAccess {
     fun openAccessibilitySettings(context: Context) =
         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
 
+    /** The person agreed to the Blob Watcher disclosure (shown before Accessibility settings). */
+    fun hasWatcherConsent(context: Context): Boolean =
+        context.getSharedPreferences("blob_access", Context.MODE_PRIVATE).getBoolean("watcher_consent", false)
+
+    fun setWatcherConsent(context: Context, agreed: Boolean) =
+        context.getSharedPreferences("blob_access", Context.MODE_PRIVATE).edit().putBoolean("watcher_consent", agreed).apply()
+
+    /** Installed from Google Play: Android's "restricted settings" step doesn't apply then. */
+    fun fromPlayStore(context: Context): Boolean = try {
+        val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getInstallerPackageName(context.packageName)
+        }
+        installer == "com.android.vending"
+    } catch (_: Exception) {
+        false
+    }
+
     fun openUsageAccessSettings(context: Context) =
         context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
 

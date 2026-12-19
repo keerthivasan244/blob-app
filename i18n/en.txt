@@ -154,7 +154,6 @@
 164	Nothing in particular
 165	of {0} min
 166	Off
-167	Open Accessibility settings
 168	Open App info
 169	Open Usage access settings
 170	Opened {0} time today
@@ -422,3 +421,16 @@
 454	See it in the house
 455	Keep shopping
 456	{0} of {1} in your house
+457	Turn on Blob Watcher
+458	Blob Watcher uses Accessibility
+459	To pause you before the apps you chose, Blob uses Android's Accessibility service. Please read what it does before you turn it on.
+460	What it sees
+461	Only the name of the app that opens, such as “YouTube”. It never reads what's on your screen, what you type, your messages or your passwords.
+462	What it does
+463	When one of your guarded apps opens, it shows the pause screen first. If you choose to walk away, it takes you to your home screen.
+464	Where it goes
+465	Nowhere. Which apps you open stays on your phone, only for your blob and your numbers. Nothing is sent or shared.
+466	You're in charge
+467	You can turn Blob Watcher off any time in Android's Accessibility settings. Blob works without it, just without the pause.
+468	I agree, open settings
+469	Not now

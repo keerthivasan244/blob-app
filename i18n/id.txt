@@ -154,7 +154,6 @@
 164	Tidak ada yang khusus
 165	dari {0} mnt
 166	Mati
-167	Buka setelan Aksesibilitas
 168	Buka info aplikasi
 169	Buka setelan akses penggunaan
 170	Dibuka ke-{0} kali hari ini
@@ -422,3 +421,16 @@
 454	Lihat di rumah
 455	Lanjut belanja
 456	{0} dari {1} di rumahmu
+457	Aktifkan Blob Watcher
+458	Blob Watcher memakai Aksesibilitas
+459	Untuk menjedamu sebelum aplikasi yang kamu pilih, Blob memakai layanan Aksesibilitas Android. Baca dulu apa yang dilakukannya sebelum kamu mengaktifkannya.
+460	Yang dilihatnya
+461	Hanya nama aplikasi yang terbuka, misalnya “YouTube”. Ia tidak pernah membaca isi layarmu, yang kamu ketik, pesan, atau kata sandimu.
+462	Yang dilakukannya
+463	Saat salah satu aplikasi yang kamu jaga terbuka, ia menampilkan layar jeda lebih dulu. Jika kamu memilih pergi, ia membawamu ke layar utama.
+464	Ke mana datanya
+465	Tidak ke mana-mana. Aplikasi yang kamu buka tetap di ponselmu, hanya untuk blob dan angka-angkamu. Tidak ada yang dikirim atau dibagikan.
+466	Kamu yang menentukan
+467	Kamu bisa mematikan Blob Watcher kapan saja di setelan Aksesibilitas Android. Blob tetap berjalan tanpanya, hanya tanpa jeda.
+468	Saya setuju, buka setelan
+469	Nanti saja
