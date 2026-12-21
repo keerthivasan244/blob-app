@@ -1,0 +1,11 @@
+/* ===================== style tokens: Blob's own palette (app/src/main/java/com/blobapp/blob/BlobUi.kt) ===================== */
+:root{--bg:#EEEAFE;--fg:#1F1B4D;--muted:#5E5A80;--line:#DED4FF;--panel:#F7F4FF;--accent:#5B4BD6;--accent-ink:#ffffff;
+  --scene:#E2DBFF;--scene-deep:#CFC3FF;--peri:#B9ABF7;--peach:#FF9466;--peach-l:#FFE2D0;--peach-t:#FFF1E8;--orange:#A6431A;--pink:#F06FA8;--gold:#FFD45E;
+  --display:'Fredoka','Nunito',sans-serif;--ui:'Nunito',sans-serif;--track:-0.015em;--margin:90px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--ui);color:var(--fg);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:var(--bg);visibility:hidden}
+.ready #stage{visibility:visible}
+.scene{position:absolute;inset:0;overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
