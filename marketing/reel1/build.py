@@ -8,7 +8,13 @@ VARIANTS = {
   'guilt-trip': ('screen time hack', ['an app that', 'guilt-trips you', f'and it {HI("WORKS.")}'], 'An app that guilt-trips you'),
   'late-night': ('11:47 PM', ['me:', '“just one reel”', HI('my blob:')], 'Me at 11:47 PM vs my blob'),
 }
-SLUG = sys.argv[1] if len(sys.argv) > 1 else 'pov-47th'
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+SLUG = ARGS[0] if ARGS else 'pov-47th'
+BETA = '--beta' in sys.argv   # pre-launch end card: "Join the beta · Link in bio" instead of the Google Play search
+# the icon keeps id="eMag": it nudges on the beat (scenes.js)
+CTA = ('Join the beta<svg viewBox="0 0 24 24" id="eMag"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' if BETA else
+       '<svg viewBox="0 0 24 24" id="eMag"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Search “Blob focus pet”')
+FINE = 'Link in bio · Android<br>Free · no ads · no account' if BETA else 'on Google Play<br>Free · no ads · no account'
 CHIP, LINES, NAME = VARIANTS[SLUG]
 BIG = '' if SLUG == 'pov-47th' else ' big'   # shorter lines get bigger type
 HOOK = '\n'.join([f'      <div class="pov" id="hPov">{CHIP}</div>'] + [f'      <div class="hl{BIG}" id="h{i + 1}">{l}</div>' for i, l in enumerate(LINES)])
@@ -53,7 +59,7 @@ for i, (col, gl) in enumerate([('#4FA872', 'phone'), ('#3FB27F', 'chat'), ('#4C8
     x = 22 + i * 216
     inner = f'<svg viewBox="0 0 100 100">{G[gl]}</svg>' if gl else '<svg viewBox="0 0 100 100" style="stroke:none;fill:#fff"><path d="M50 18c18 0 28 13 29 29 1 12 9 19 8 30-1 10-14 13-37 13s-36-3-37-13c-1-11 7-18 8-30 1-16 11-29 29-29z"/><circle cx="40" cy="50" r="5" fill="#1F1B4D"/><circle cx="60" cy="50" r="5" fill="#1F1B4D"/></svg>'
     dock.append(f'<div class="ap" style="left:{x}px;top:31px"><i class="ic" style="background:{col}">{inner}</i></div>')
-stage = part('stage.html').replace('{{APPS}}', '\n        '.join(apps)).replace('{{DOCK}}', ''.join(dock)).replace('{{HOOK}}', HOOK)
+stage = part('stage.html').replace('{{APPS}}', '\n        '.join(apps)).replace('{{DOCK}}', ''.join(dock)).replace('{{HOOK}}', HOOK).replace('{{CTA}}', CTA).replace('{{FINE}}', FINE)
 
 head = ['<!doctype html>', '''<!--
   Blob · Reel 1 · hook variant: ''' + SLUG + '''  (1080×1920, 12.9 s, 112 BPM)

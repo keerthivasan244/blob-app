@@ -8,7 +8,10 @@ Only the first 1.9 s differ; the pause screen, payoff and end card are identical
 | B `guilt-trip` | screen time hack · an app that / guilt-trips you / and it **WORKS.** | `blob-reel1-guilt-trip.*` |
 | C `late-night` | 11:47 PM · me: / “just one reel” / **my blob:** | `blob-reel1-late-night.*` |
 
-Build one with `python3 build.py <variant>` (default `pov-47th`); the hooks live in `VARIANTS` at the top of `build.py`.
+**Two end cards.** Files ending in `-beta` end with "Join the beta · Link in bio · Android": use them before launch.
+The others end with "Search “Blob focus pet” on Google Play": use them once Blob is live there.
+
+Build one with `python3 build.py <variant>` (default `pov-47th`), adding `--beta` for the pre-launch end card; the hooks live in `VARIANTS` at the top of `build.py`.
 
 - `blob-reel1-pov-47th.mp4` — the reel (1080×1920, 12.9 s, H.264, −14 LUFS). Upload this.
 - `blob-reel1-pov-47th.jpg` — cover frame (the pause screen).
