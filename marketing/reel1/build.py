@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Assemble film.src.html from the starter engine + this film's parts, then inline fonts into film.html."""
 import pathlib, subprocess, sys
+# hook variants: only the first 1.9 s differ, so an A/B test compares the hooks alone
+HI = lambda w: f'<span class="hi"><i id="hBar"></i><b>{w}</b></span>'
+VARIANTS = {
+  'pov-47th':   ('POV', ['you open Instagram', f'for the {HI("47th")} time', 'today.'], 'POV: the 47th time'),
+  'guilt-trip': ('screen time hack', ['an app that', 'guilt-trips you', f'and it {HI("WORKS.")}'], 'An app that guilt-trips you'),
+  'late-night': ('11:47 PM', ['me:', '“just one reel”', HI('my blob:')], 'Me at 11:47 PM vs my blob'),
+}
+SLUG = sys.argv[1] if len(sys.argv) > 1 else 'pov-47th'
+CHIP, LINES, NAME = VARIANTS[SLUG]
+BIG = '' if SLUG == 'pov-47th' else ' big'   # shorter lines get bigger type
+HOOK = '\n'.join([f'      <div class="pov" id="hPov">{CHIP}</div>'] + [f'      <div class="hl{BIG}" id="h{i + 1}">{l}</div>' for i, l in enumerate(LINES)])
 here = pathlib.Path(__file__).parent
 L = (here / 'starter.html').read_text(encoding='utf-8').split('\n')
 part = lambda n: (here / 'parts' / n).read_text(encoding='utf-8').rstrip('\n')
@@ -42,16 +53,16 @@ for i, (col, gl) in enumerate([('#4FA872', 'phone'), ('#3FB27F', 'chat'), ('#4C8
     x = 22 + i * 216
     inner = f'<svg viewBox="0 0 100 100">{G[gl]}</svg>' if gl else '<svg viewBox="0 0 100 100" style="stroke:none;fill:#fff"><path d="M50 18c18 0 28 13 29 29 1 12 9 19 8 30-1 10-14 13-37 13s-36-3-37-13c-1-11 7-18 8-30 1-16 11-29 29-29z"/><circle cx="40" cy="50" r="5" fill="#1F1B4D"/><circle cx="60" cy="50" r="5" fill="#1F1B4D"/></svg>'
     dock.append(f'<div class="ap" style="left:{x}px;top:31px"><i class="ic" style="background:{col}">{inner}</i></div>')
-stage = part('stage.html').replace('{{APPS}}', '\n        '.join(apps)).replace('{{DOCK}}', ''.join(dock))
+stage = part('stage.html').replace('{{APPS}}', '\n        '.join(apps)).replace('{{DOCK}}', ''.join(dock)).replace('{{HOOK}}', HOOK)
 
 head = ['<!doctype html>', '''<!--
-  Blob · Reel 1 · "POV: you open Instagram for the 47th time today" (1080×1920, 12.9 s, 112 BPM)
+  Blob · Reel 1 · hook variant: ''' + SLUG + '''  (1080×1920, 12.9 s, 112 BPM)
   Watch     open in Chrome or Edge, click play. Space play/pause · ←/→ seek · M mute · F fullscreen · H hide controls
   Record    film.html?record → await window.videoReady → window.seek(t) per frame (silent, UI hidden)
   Source    built by build.py from parts/ + the social-ad starter engine; Mochi and the pause-screen copy come from the app
   Creative  --creativity:medium --typography:medium --animation:medium --motion:medium
 -->'''] + L[find('-->') + 1:find('<title>')]
-out = head + ['<title>Blob — Reel 1 · POV: the 47th time</title>', '<link rel="stylesheet" href="fonts.css">']
+out = head + [f'<title>Blob — Reel 1 · {NAME}</title>', '<link rel="stylesheet" href="fonts.css">']
 i0 = find('<style>'); out += L[find('<title>') + 1:i0 + 1]
 out += [part('css.css')]
 out += L[find('/* ---------- player UI'):find('/* ===================== this film')]
@@ -60,7 +71,7 @@ out += L[find('</style>'):find('<svg width="0"')]
 out += [stage]
 ui = find('<div id="ui">')
 tail = L[ui:find('const SW = 1080')]
-tail = [s.replace('<em>Acme — 12s Reel</em>', '<em>Blob · POV: the 47th time</em>').replace('<small>0:11 ·', '<small>0:13 ·') for s in tail]
+tail = [s.replace('<em>Acme — 12s Reel</em>', f'<em>Blob · {NAME}</em>').replace('<small>0:11 ·', '<small>0:13 ·') for s in tail]
 out += tail + [part('timeline.js')]
 out += L[find('/* ===================== helpers'):find('/* ===================== scenes')]
 out += [part('scenes.js')]

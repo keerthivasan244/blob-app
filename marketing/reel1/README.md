@@ -1,4 +1,14 @@
-# Reel 1 — "POV: you open Instagram for the 47th time today"
+# Reel 1 — three hook variants for an A/B test
+
+Only the first 1.9 s differ; the pause screen, payoff and end card are identical, so views compare the hooks alone.
+
+| Variant | Hook | Files |
+|---|---|---|
+| A `pov-47th` | POV · you open Instagram / for the **47th** time / today. | `blob-reel1-pov-47th.*` |
+| B `guilt-trip` | screen time hack · an app that / guilt-trips you / and it **WORKS.** | `blob-reel1-guilt-trip.*` |
+| C `late-night` | 11:47 PM · me: / “just one reel” / **my blob:** | `blob-reel1-late-night.*` |
+
+Build one with `python3 build.py <variant>` (default `pov-47th`); the hooks live in `VARIANTS` at the top of `build.py`.
 
 - `blob-reel1-pov-47th.mp4` — the reel (1080×1920, 12.9 s, H.264, −14 LUFS). Upload this.
 - `blob-reel1-pov-47th.jpg` — cover frame (the pause screen).
