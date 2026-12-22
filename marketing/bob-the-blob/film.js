@@ -80,6 +80,7 @@ function hops() {
     { t: T.toBed,     to: { x: BED.x, y: BED.y, s: 1.15 }, h: 260 },
     { t: T.bounces[0], to: { x: BED.x, y: BED.y, s: 1.15 }, h: 150 },
     { t: T.bounces[1], to: { x: BED.x, y: BED.y, s: 1.15 }, h: 150 },
+    { t: T.bounces[2], to: { x: BED.x, y: BED.y, s: 1.15 }, h: 170 },
     { t: T.hopOff,    to: { x: BED.x, y: -480, s: 1.15 }, kind: 'leave' },
   ];
 }
@@ -146,7 +147,7 @@ function cam(t) {
   if (t < S.house[0] + 0.5) { const p = E(clamp(t / S.meet[1])) * (1 - snap(t, S.meet[1], 0.5)); ease2(p, 1.06, 1080); }
   if (t >= S.house[0]) ease2(snap(t, b(9), b(16) - b(9)) * (1 - snap(t, S.house[1], 0.5)), 1.03, 960);
   if (t >= T.stopHit) ease2(snap(t, T.stopHit, 0.5) * (1 - snap(t, S.flood[0], 0.5)), 1.18, 1460);
-  if (t >= S.focus[0]) ease2(snap(t, S.focus[0], b(42) - S.focus[0]) * (1 - snap(t, S.end[0], 0.5)), 1.12, 1330);
+  if (t >= S.focus[0] - 0.3) ease2(snap(t, S.focus[0] - 0.3, 0.6) * (1 - snap(t, S.end[0], 0.5)), 1.12 + 0.03 * clamp((t - S.focus[0]) / 4), 1330);
   let dx = 0, dy = 0;
   const sh = t - T.stopHit;
   if (sh >= 0 && sh < 0.125) { const f = Math.floor(sh * 24); dx = [12, -9, 5][f] || 0; dy = [-7, 6, -3][f] || 0; }
@@ -457,10 +458,10 @@ function drawWords(t) {
   line('this is', L, 290, 52, 400, C.grey, T.houseWords[0], T.houseOut, t);
   line('his house.', L, 450, 150, 700, C.plum, T.houseWords[1], T.houseOut + 0.05, t);
 
-  line('you, at 1 AM:', L, 290, 52, 400, C.grey, b(18), b(24.75), t);
+  line('you, at 1 AM:', L, 290, 52, 400, C.grey, b(18), b(25), t);
   font(96, 700);
   const sw = ctx.measureText('scroll. ').width;
-  for (let i = 0; i < 3; i++) line('scroll.', L + i * sw, 430, 96, 700, C.ink, b(19 + 2 * i), b(24.75) + i * 0.05, t, 'scroll' + i);
+  for (let i = 0; i < 3; i++) line('scroll.', L + i * sw, 430, 96, 700, C.ink, b(19 + i), b(25) + i * 0.05, t, 'scroll' + i);
 
   /* Bob's answer is a clean white card laid over the grey feed */
   const pk = land(t, b(26.25), 0.25) * (1 - snap(t, T.stopOut + 0.1, 0.25));
@@ -479,10 +480,10 @@ function drawWords(t) {
   line('stops your scroll', L, 250, 46, 400, C.grey, T.title, T.endOut + 0.1, t);
   line('Blob:', L, 380, 132, 700, C.ink, T.title + 0.25, T.endOut, t);
   line('Focus Pet', L, 500, 132, 700, C.bob, T.title + 0.5, T.endOut + 0.05, t);
-  const r = clamp((t - (T.title + 1.0)) / 0.4) * (1 - snap(t, T.endOut, 0.3));
+  const r = clamp((t - (T.title + 0.25)) / 0.4) * (1 - snap(t, T.endOut, 0.3));
   if (r > 0) R(L, 1712, L + 936 * r, 1714, C.ink);
-  line('join the beta', L, 1790, 56, 700, C.ink, T.title + 1.25, T.endOut + 0.1, t);
-  line('link in bio · Android · free', L, 1850, 36, 400, C.grey, T.title + 1.5, T.endOut + 0.15, t);
+  line('join the beta', L, 1790, 56, 700, C.ink, T.title + 0.5, T.endOut + 0.1, t);
+  line('link in bio · Android · free', L, 1850, 36, 400, C.grey, T.title + 0.75, T.endOut + 0.15, t);
 }
 
 /* ---------- frame ---------- */
@@ -510,6 +511,7 @@ function render(t) {
   burst(t, T.flood, STUDY.x, STUDY.y - 120, 14, 700, 40);
   burst(t, T.bounces[0][1] - 0.45, BED.x, BED.y - 160, 16, 760, 80);
   burst(t, T.bounces[1][1] - 0.45, BED.x, BED.y - 160, 16, 760, 120);
+  burst(t, T.bounces[2][1] - 0.5, BED.x, BED.y - 160, 22, 900, 160);
   ctx.restore();
 
   /* a white header band: when the camera moves in, the page slides under it */
@@ -534,7 +536,7 @@ window.EV = [
   { t: T.backHop[0], type: 'hop' }, { t: T.flood, type: 'flood' },
   ...T.coins.map(x => ({ t: x, type: 'coin' })), ...T.decor.map(x => ({ t: x, type: 'pop' })),
   ...T.ticks.map(x => ({ t: x, type: 'tick' })),
-  { t: T.toBed[0], type: 'hop' }, { t: T.toBed[1], type: 'land' },
+  { t: T.toBed[0], type: 'hop' }, ...T.bounces.map(([a]) => ({ t: a, type: 'spring' })), { t: T.toBed[1], type: 'land' },
   ...T.bounces.map(([a, z]) => ({ t: z, type: 'bounce' })),
   { t: T.hopOff[0], type: 'hop_off' }, { t: T.fold, type: 'fold' },
 ];

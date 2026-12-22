@@ -2,7 +2,7 @@
 const BPM = 120, BEAT = 60 / BPM;
 const b = n => +(n * BEAT).toFixed(4);          // beats → seconds
 const W = 1080, H = 1920;
-const DUR = b(52);                               // 26 s, 13 bars
+const DUR = b(54);                               // 27 s
 
 /* A white page and a grid, with the app's candy palette (flat fills, no gradients). */
 const C = {
@@ -50,17 +50,17 @@ const T = {
   collapse: b(32),
   backHop: [b(32.5), b(33.5)],
   flood: b(33),
-  focusWords: [b(35.5), b(37), b(39)],
+  focusWords: [b(35.5), b(37), b(38.5)],
   coins: [b(37.25), b(37.75), b(38.25)],
   decor: [b(39.25), b(39.75), b(40.25)],
   ticks: [b(36), b(38), b(40), b(42)],
-  focusOut: b(42.5),
+  focusOut: b(42.75),
   toBed: [b(43), b(44)],
-  bounces: [[b(44.5), b(45.5)], [b(46), b(47)]],
+  bounces: [[b(44.5), b(45.5)], [b(46), b(47)], [b(47.5), b(48.5)]],
   title: b(44),
-  hopOff: [b(48.5), b(49.5)],
-  fold: b(49.5),
-  endOut: b(49.75),
+  hopOff: [b(50.5), b(51.5)],
+  fold: b(51.5),
+  endOut: b(51.75),
 };
 
 /* Props pop in one per half beat while the house builds: [id, time] */

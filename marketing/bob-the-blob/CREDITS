@@ -1,0 +1,14 @@
+Meet Bob the Blob — credits
+
+Picture, motion, score and sound effects: made in code for this reel (no stock footage or generated video).
+Bob and his house: redrawn from the Blob app's own art (MochiArt.kt, assets/house).
+
+Typeface: Instrument Sans (Regular, Bold) — SIL Open Font License 1.1 (fonts/InstrumentSans-OFL.txt).
+
+Instruments (sampled): marimba, vibraphone, glockenspiel from the Versilian Community Sample Library (VCSL) — CC0 1.0 (no attribution required).
+Drums, bass and foley: synthesised in mix.py.
+
+Pipeline: Lemo-Opuscar library (render and audio tools), style base "Swiss Motion Graphics", colour logic changed for this film.
+
+Voice: none in this version. Six ElevenLabs lines are scripted and timed in mix.py (voice/v1_meet.wav … v6_end.wav);
+when added, credit the ElevenLabs voice used and follow your ElevenLabs plan's commercial-use terms.
