@@ -10,5 +10,5 @@ Drums, bass and foley: synthesised in mix.py.
 
 Pipeline: Lemo-Opuscar library (render and audio tools), style base "Swiss Motion Graphics", colour logic changed for this film.
 
-Voice: none in this version. Six ElevenLabs lines are scripted and timed in mix.py (voice/v1_meet.wav … v6_end.wav);
-when added, credit the ElevenLabs voice used and follow your ElevenLabs plan's commercial-use terms.
+Voice: Kokoro v1.0 text-to-speech (voice "af_heart"), run offline — model under the Apache 2.0 licence.
+Script and timing in voice/lines.json and mix.py. To swap in another voice (e.g. ElevenLabs), replace the WAVs in voice/ with the same names and rerun build.sh.

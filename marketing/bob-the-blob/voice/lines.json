@@ -1,0 +1,10 @@
+[
+ {"id":"v1_meet","text":"Meet Bob... the blob!","voice":"af_heart","speed":0.95},
+ {"id":"v2_house","text":"This is his house.","voice":"af_heart","speed":0.95},
+ {"id":"v3_scroll","text":"But at one A M, you scroll... and scroll... and scroll.","voice":"af_heart","speed":1.0,"asr":"But at 1 AM, you scroll and scroll and scroll."},
+ {"id":"v4_no","text":"Bob says... no.","voice":"af_heart","speed":0.9},
+ {"id":"v5a_focus","text":"Focus.","voice":"af_heart","speed":0.95},
+ {"id":"v5b_earn","text":"Earn.","voice":"af_heart","speed":0.95},
+ {"id":"v5c_decorate","text":"Decorate!","voice":"af_heart","speed":0.95},
+ {"id":"v6_end","text":"Blob. The focus pet that stops your scroll. Join the beta!","voice":"af_heart","speed":1.05}
+]

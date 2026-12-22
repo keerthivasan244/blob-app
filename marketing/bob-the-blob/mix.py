@@ -192,8 +192,8 @@ for e in EVENTS:
 add(fx, glide(520, 300, .5, .35), b(32.6), 1.0)
 
 # ---------------------------------------------------------------- voice (ElevenLabs), if present
-VOICE = [('v1_meet', b(2)), ('v2_house', b(10.4)), ('v3_scroll', b(17.6)), ('v4_no', b(26.6)),
-         ('v5_focus', b(35.4)), ('v6_end', b(44.2))]
+VOICE = [('v1_meet', b(2)), ('v2_house', b(10.4)), ('v3_scroll', b(17.6)), ('v4_no', b(26.5)),
+         ('v5a_focus', b(35.5)), ('v5b_earn', b(37)), ('v5c_decorate', b(38.5)), ('v6_end', b(44.2))]
 vox = buf(); have_voice = False
 for nm, at in VOICE:
     pth = os.path.join(HERE, 'voice', nm + '.wav')
@@ -203,6 +203,9 @@ for nm, at in VOICE:
     x = x.mean(1)
     if sr != SR:
         import soxr; x = soxr.resample(x, sr, SR)
+    x = hp(x.astype(np.float32), 90)
+    x = sfx.compress(x / (np.abs(x).max() + 1e-9), thr=.22, ratio=3.5)
+    x = x / np.sqrt((x ** 2).mean() + 1e-12) * 10 ** (-17 / 20)       # every line at the same loudness
     add(vox, x.astype(np.float32), at, 1.0); have_voice = True
 
 # ---------------------------------------------------------------- mix
@@ -211,8 +214,9 @@ mix = mus * .8 + fx * .75
 if have_voice:
     env = np.abs(vox[:, 0]); from scipy.ndimage import maximum_filter1d, uniform_filter1d
     env = uniform_filter1d(maximum_filter1d(env, int(.15 * SR)), int(.08 * SR))
-    duck = 1 - .55 * np.clip(env / (env.max() + 1e-9) * 4, 0, 1)
-    mix = mix * duck[:, None] + vox * 1.1
+    duck = 1 - .6 * np.clip(env / (env.max() + 1e-9) * 4, 0, 1)
+    vr = S.room(vox, size=.25, mix=.08)[:len(vox)]
+    mix = mix * duck[:, None] + vr * 1.0
 mix = mix[:int(DUR * SR)]
 # the silence before the hit: everything out, Bob's jump included
 a0, a1 = int(b(25.4) * SR), int((HIT - .01) * SR); fd = int(.04 * SR)

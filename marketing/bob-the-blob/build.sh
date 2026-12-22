@@ -6,6 +6,7 @@ export LIB
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$LIB/core/render/video.mjs" ] || { echo "set LIB to the Lemo-Opuscar library folder"; exit 1; }
 cd "$LIB"
+[ -f "$HERE/voice/v1_meet.wav" ] || .venv/bin/python core/tts/tts.py "$HERE/voice/lines.json" "$HERE/voice"
 node core/render/events.mjs "$HERE" --size 1080x1920
 node core/render/video.mjs "$HERE" --size 1080x1920 --fps 24 --workers 3 --out "$HERE/out/video.mp4"
 "$LIB/.venv/bin/python" "$HERE/mix.py"          # voice lines are picked up from voice/*.wav when present
