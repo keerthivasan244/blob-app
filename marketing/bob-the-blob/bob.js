@@ -13,10 +13,10 @@ function drawBob(ctx, x, y, s, o = {}) {
   ctx.translate(-100, -182);
 
   /* contact shadow: a flat grey ellipse, the page's only "depth" */
-  ctx.fillStyle = 'rgba(17,17,17,0.07)';
+  ctx.fillStyle = 'rgba(31,27,77,0.10)';
   ctx.beginPath(); ctx.ellipse(100, 183, 70, 8, 0, 0, Math.PI * 2); ctx.fill();
 
-  const body = C.signal;
+  const body = C.bob;
   ctx.fillStyle = body;
   /* feet */
   ellipse(ctx, 72, 176, 18, 8, 0); ellipse(ctx, 128, 176, 18, 8, 0);
@@ -27,7 +27,7 @@ function drawBob(ctx, x, y, s, o = {}) {
   ctx.fill(BODY);
 
   /* blush, a deeper shade of the same orange */
-  ctx.fillStyle = C.signalDeep;
+  ctx.fillStyle = C.bobDeep;
   ellipse(ctx, 58, 120, 13, 7, 0); ellipse(ctx, 142, 120, 13, 7, 0);
 
   ctx.fillStyle = C.ink; ctx.strokeStyle = C.ink; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
