@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="108" height="108"><defs>
+<radialGradient id="bgi" gradientUnits="userSpaceOnUse" cx="54" cy="60" r="62"><stop offset="0" stop-color="#3A2C6E"/><stop offset="0.6" stop-color="#221A44"/><stop offset="1" stop-color="#15112B"/></radialGradient>
+<radialGradient id="glowi" gradientUnits="userSpaceOnUse" cx="54" cy="58" r="34"><stop offset="0" stop-color="#8B6FF0" stop-opacity="0.55"/><stop offset="1" stop-color="#8B6FF0" stop-opacity="0"/></radialGradient>
+<radialGradient id="bi" gradientUnits="userSpaceOnUse" cx="77" cy="77" r="117"><stop offset="0" stop-color="#EEE6FF"/><stop offset="0.55" stop-color="#A48BFA"/><stop offset="1" stop-color="#A48BFA"/></radialGradient>
+<linearGradient id="nubi" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="174"><stop offset="0" stop-color="#C9B8FC"/><stop offset="1" stop-color="#7E63DD"/></linearGradient>
+<linearGradient id="deepi" gradientUnits="userSpaceOnUse" x1="0" y1="42" x2="0" y2="178"><stop offset="0.4" stop-color="#2A1C6B" stop-opacity="0"/><stop offset="1" stop-color="#2A1C6B" stop-opacity="0.42"/></linearGradient>
+<linearGradient id="rimi" gradientUnits="userSpaceOnUse" x1="51" y1="69" x2="157" y2="178"><stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.4"/></linearGradient>
+<clipPath id="bci"><path d="M100,42C158,42 183,92 182,136C181,168 166,178 100,178C34,178 19,168 18,136C17,92 42,42 100,42Z"/></clipPath></defs>
+<g clip-path="none">
+<rect width="108" height="108" fill="url(#bgi)"/>
+<ellipse cx="54" cy="58" rx="40" ry="34" fill="url(#glowi)"/>
+<ellipse cx="54" cy="77.8" rx="25" ry="3" fill="#0B0820" fill-opacity="0.55"/>
+<g transform="translate(23.0 21.9) scale(0.31)">
+<path d="M8,156a18,18 0,1 0,36 0a18,18 0,1 0,-36 0zM156,156a18,18 0,1 0,36 0a18,18 0,1 0,-36 0z" fill="url(#nubi)"/>
+<path d="M100,42C158,42 183,92 182,136C181,168 166,178 100,178C34,178 19,168 18,136C17,92 42,42 100,42Z" fill="url(#bi)"/>
+<path d="M100,42C158,42 183,92 182,136C181,168 166,178 100,178C34,178 19,168 18,136C17,92 42,42 100,42Z" fill="url(#deepi)"/>
+<g clip-path="url(#bci)"><path d="M100,42C158,42 183,92 182,136C181,168 166,178 100,178C34,178 19,168 18,136C17,92 42,42 100,42Z" fill="none" stroke="url(#rimi)" stroke-width="8"/></g>
+<path d="M40,94C34,70 62,48 92,50C76,58 58,74 52,98Z" fill="#FFFFFF" fill-opacity="0.25"/>
+<path d="M50,92Q56,64 82,54" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="8" stroke-linecap="round"/>
+<circle cx="95" cy="50" r="4" fill="#FFFFFF" fill-opacity="0.8"/>
+<path d="M67,108a11,16 0,1 0,22 0a11,16 0,1 0,-22 0zM111,108a11,16 0,1 0,22 0a11,16 0,1 0,-22 0z" fill="#1F1B4D"/><path d="M71,101a3.8,3.8 0,1 0,7.6 0a3.8,3.8 0,1 0,-7.6 0zM115,101a3.8,3.8 0,1 0,7.6 0a3.8,3.8 0,1 0,-7.6 0z" fill="#FFFFFF"/>
+</g>
+<path d="M68.5,29L70,34.6M73.8,36.6L78,33" fill="none" stroke="#FFC94D" stroke-width="2.6" stroke-linecap="round"/>
+</g></svg>
