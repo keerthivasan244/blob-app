@@ -325,20 +325,20 @@ STARRUG_PIC = (
 ITEMS = {
     'cactus':    dict(art=CACTUS, w=62, h=34, floor='f', at=(225, 207), layer='f_sill'),
     'balloons':  dict(art=BALLOONS, w=52, h=128, floor='f', at=(303, 575), layer='f_front'),
-    'bookshelf': dict(art=BOOKSHELF, w=80, h=92, floor='g', at=(78, 312), layer='g_wall'),
-    'portrait':  dict(art=PORTRAIT, w=64, h=86, floor='g', at=(246, 296), layer='g_wall'),
+    'bookshelf': dict(art=BOOKSHELF, w=80, h=92, floor='g', at=(78, 334), scale=0.85, layer='g_wall'),
+    'portrait':  dict(art=PORTRAIT, w=64, h=86, floor='g', at=(244, 318), layer='g_wall'),
     'glowstars': dict(art=None, pic=GLOWSTARS_PIC, w=64, h=64, floor='f', layer='f_wall', house=lambda: glowstars(), glow_abs=lambda: glowstars(True)),
     'beanbag':   dict(art=BEANBAG, w=92, h=62, floor='f', at=(14, 706), scale=0.8, layer='f_front'),
-    'lavalamp':  dict(art=LAVA, w=22, h=48, floor='g', at=(186, 409), layer='g_desk',
+    'lavalamp':  dict(art=LAVA, w=22, h=48, floor='g', at=(194, 442), layer='g_desk',
                       glow='<ellipse class="pulse" cx="11" cy="22" rx="20" ry="24" fill="#FF8FB1" opacity="0.35"/>' + '<path d="M6 34C3 24 6 12 8 6h6c2 6 5 18 2 28z" fill="#FF9DBD"/><ellipse cx="11" cy="27" rx="2.8" ry="3.8" fill="#FFE38A"/>'),
     'neon':      dict(art=NEON, w=60, h=58, floor='f', at=(151, 224), layer='f_wall', glow=NEON_GLOW),
-    'fishbowl':  dict(art=FISHBOWL, w=90, h=126, floor='g', at=(12, 660), scale=0.8, layer='g_front'),
+    'fishbowl':  dict(art=FISHBOWL, w=90, h=126, floor='g', at=(104, 738), scale=0.8, layer='g_front'),
     'record':    dict(art=RECORD, w=100, h=82, floor='f', at=(52, 578), scale=0.82, layer='f_mid'),
     'kitty':     dict(art=KITTY, w=100, h=70, floor='f', at=(240, 486), scale=0.74, layer='f_bed'),
     'moonlamp':  dict(art=MOON, w=50, h=70, floor='f', at=(176, 56), layer='f_wall', glow=MOON_GLOW),
     'disco':     dict(art=DISCO, w=50, h=66, floor='g', at=(170, 56), layer='g_wall', extra=DISCO_SPOTS,
                       glow='<circle class="pulse" cx="25" cy="48" r="26" fill="#E6E0FF" opacity="0.3"/>' + DISCO),
-    'trophy':    dict(art=TROPHY, w=30, h=42, floor='g', at=(349, 230), layer='g_fridge'),
+    'trophy':    dict(art=TROPHY, w=30, h=42, floor='g', at=(353, 242), layer='g_fridge'),
     # the first three: drawn in Room.tpl itself, here only for their shop pictures
     'lights':    dict(art=None, pic=LIGHTS_PIC, w=88, h=34, floor='g'),
     'sunny':     dict(art=None, pic=SUNNY_PIC, w=64, h=64, floor='g'),
@@ -392,7 +392,7 @@ def fresh(floor):
             s = i.get('scale', 1)
             cx, cy = i['at'][0] + i['w'] * s / 2, i['at'][1] + i['h'] * s / 2
         else:
-            cx, cy = {'lights': (195, 140), 'sunny': (195, 240), 'starrug': (215, 656), 'glowstars': (200, 160)}[k]
+            cx, cy = {'lights': (195, 140), 'sunny': (195, 240), 'starrug': (214, 700), 'glowstars': (200, 160)}[k]
         r = max(i['w'], i['h']) * i.get('scale', 1) / 2 + 8
         sparks = ''.join(star(cx + (r + 4) * math.cos(a), cy + (r + 4) * math.sin(a), 6, '#FFD66B', '#FFFFFF', sw=1.2)
                          for a in [j * math.pi / 4 for j in range(8)])

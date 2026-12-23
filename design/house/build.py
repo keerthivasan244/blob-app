@@ -1,9 +1,11 @@
 """Builds the house pages for the design canvas (.dc.html) from Room.tpl and the generators."""
 import os
+import shutil
 from geo import *
 from parts import *
 from furn import desk
 import cozy
+import plate
 import items
 import re
 
@@ -22,6 +24,7 @@ def read(name):
 
 def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home', sheet=True, script=True):
     t = read('Room.tpl')
+    t = plate.ground(t)   # the ground floor is the painted picture
     up_m, well = stairs_up()
     g = init_floor == 'g'
     rep = {
@@ -39,8 +42,8 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
         '@@STAIRS_UP@@': up_m,
         # the railing has its own layer above Mochi (see Room.tpl); the mask is its silhouette, so the
         # weather and night tints fall on it exactly as on the room under it
-        '@@STAIR_RAIL@@': stairs_front(),
-        '@@STAIR_RAIL_MASK@@': rail_mask(stairs_front()),
+        '@@STAIR_RAIL@@': plate.rail(),
+        '@@STAIR_RAIL_MASK@@': plate.rail_mask(),
         '@@MARKS@@': marks(),
         '@@SHOP_G_WALL@@': items.layer('g_wall'),
         '@@SHOP_G_DESK@@': items.layer('g_desk'),
@@ -61,9 +64,9 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
         '@@SCRIPT@@': read('script.tpl').replace('@@INIT_FLOOR@@', init_floor).replace('@@INIT_SHEET@@', f"'{init_sheet}'" if init_sheet else 'null').replace('@@INIT_TAB@@', init_tab) if script else '',
     }
     # the two floor() copies need distinct clip ids
-    parts_ = t.split('@@FLOOR@@')
-    assert len(parts_) == 3
-    t = parts_[0] + floor().replace('floorClip', 'floorClipG') + parts_[1] + floor().replace('floorClip', 'floorClipF') + parts_[2]
+    # only the first floor is still drawn: the ground floor is the picture
+    assert t.count('@@FLOOR@@') == 1
+    t = t.replace('@@FLOOR@@', floor().replace('floorClip', 'floorClipF'))
     # the cozy palette: the room itself is drawn warm; Mochi, the piggy bank, the top bar and the
     # shop's own items keep their colours
     t = cozy.warm_except(t, [('<!-- Mochi: follows you', '<!-- the stair railing'),
@@ -72,7 +75,9 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
     rep['@@WP_G@@'] = cozy.wallpaper('wpG', '#EFE3D3', '#D9B97A')
     rep['@@WP_B@@'] = cozy.wallpaper('wpB', '#F1E4D4', '#D9B97A')
     for k, v in rep.items():
-        assert k in t, k
+        if k not in t:
+            assert k in plate.DROPPED, k
+            continue
         if not k.startswith(('@@SHOP_', '@@SHEET', '@@SCRIPT', '@@TITLE', '@@WP_')):
             v = cozy.warm(v)
         t = t.replace(k, v)
@@ -88,4 +93,6 @@ if __name__ == '__main__':
         ('Blob · Shop', 'g', 'shop', 'mochi', 'Shop.dc.html'),
     ]:
         open(OUT + fname, 'w').write(page(fl, sh, tab, title))
+        shutil.copy(os.path.join(HERE, 'ground.webp'), OUT + 'ground.webp')
+        shutil.copy(os.path.join(HERE, 'wall_mask.png'), OUT + 'wall_mask.png')
         print(fname)

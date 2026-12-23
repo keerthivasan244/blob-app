@@ -203,7 +203,7 @@ class Component extends DCLogic {
     const g = st.floor === 'g';
     const moving = !!st.leaving;
     const blob = g
-      ? { x: 150, y: 560, cx: 215, sy: 676, hx: 238, hy: 552 }
+      ? { x: 149, y: 588, cx: 214, sy: 704, hx: 237, hy: 580 }
       : { x: 150, y: 626, cx: 215, sy: 742, hx: 238, hy: 618 };
     const animFor = (f) => (st.floor === f ? st.enter : st.leaving === f ? st.leave : '');
 
@@ -281,6 +281,7 @@ class Component extends DCLogic {
     return {
       weathers,
       wSun: W === 'sun',
+      wLive: W !== 'sun',
       wRain: W === 'rain',
       wStorm: W === 'storm',
       wNight: W === 'night',

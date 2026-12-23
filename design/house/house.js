@@ -22,7 +22,7 @@
 
   // Mochi's spot on each floor: the top-left of his 130 x 130 picture. His feet are at
   // (x + 65, y + 116), and that is the point every run, jump and wobble is anchored to.
-  var SPOT = { g: { x: 150, y: 520 }, f: { x: 150, y: 584 } };
+  var SPOT = { g: { x: 149, y: 588 }, f: { x: 150, y: 584 } };
   function feetOf(f) { var s = SPOT[f]; return { x: s.x + 65, y: s.y + 116 }; }
 
   function move(to) {
@@ -88,7 +88,7 @@
       coins: app.coins,
       coinLabel: app.coinText || (app.coins + ' coins'),
       blobLabel: app.blobLabel || (app.name + ': tap to say hi, or rub gently'),
-      wSun: W === 'sun', wRain: W === 'rain', wStorm: W === 'storm', wNight: W === 'night',
+      wSun: W === 'sun', wLive: W !== 'sun', wRain: W === 'rain', wStorm: W === 'storm', wNight: W === 'night',
       wet: W === 'rain' || W === 'storm',
       hillFar: tint[0], hillNear: tint[1], treeCol: tint[2],
       swayClass: W === 'storm' ? 'swayHard' : 'sway',
@@ -251,8 +251,9 @@
   function P(xw, h, s) { return { x: 195 + xw * s, y: 330 + (h - 330) * s }; }
   function pt(p, k, op, step) { return { x: p.x, y: p.y, k: k, op: op, step: step }; }
   function groundStairs(op) {
-    return [pt(P(-54, 520, 1.44), 0.92, 1), pt(P(-74, 494, 1.44), 0.9, 1, 1), pt(P(-90, 468, 1.44), 0.88, 1, 1),
-            pt(P(-106, 442, 1.44), 0.86, 1, 1), pt(P(-128, 416, 1.44), 0.84, op, 1)];
+    // the steps in the ground floor's picture: the floor in front, four treads, the doorway
+    return [pt({ x: 124, y: 690 }, 0.92, 1), pt({ x: 70, y: 646 }, 0.9, 1, 1), pt({ x: 48, y: 600 }, 0.88, 1, 1),
+            pt({ x: 27, y: 555 }, 0.86, 1, 1), pt({ x: 6, y: 503 }, 0.84, op, 1)];
   }
   function spotPt(f, op) { var F = feetOf(f); return pt(F, 1, op); }
   var upDoor = function (op) { return pt(P(-112, 520, 1.5), 0.8, op); };
@@ -442,8 +443,8 @@
   function fit() {
     var w = window.innerWidth, h = window.innerHeight;
     var avail = h - inset.top - inset.bottom;
-    // up to 14px of each side wall may be trimmed on narrow screens
-    var s = Math.min(w / 362, (avail + 40) / 740);
+    // the whole room is shown, as painted: nothing is trimmed
+    var s = Math.min(w / 390, h / 844);
     var stage = document.getElementById('stage'), hud = document.getElementById('hud');
     var tx = (w - 390 * s) / 2, ty;
     if (844 * s <= h) ty = (h - 844 * s) / 2 + Math.max(0, Math.min((h - 844 * s) / 2, (inset.top - inset.bottom) / 2));
@@ -453,7 +454,7 @@
     var root = document.documentElement, wide = tx > 48;
     root.classList.toggle('wide', wide);
     var fy = Math.round(ty + 652 * s);
-    root.style.background = wide ? '' : 'linear-gradient(#E6D8C4 0,#F1E6D8 ' + fy + 'px,#C08A60 ' + fy + 'px,#A87048 100%)';
+    root.style.background = wide ? '' : 'linear-gradient(#D0AF9E 0,#D0AF9E ' + fy + 'px,#BF7F56 ' + fy + 'px,#BF7F56 100%)';
     if (hud) {
       var hw = Math.min(w, 520);
       hud.style.width = hw + 'px';
