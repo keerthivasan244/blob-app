@@ -316,20 +316,20 @@
 357	Where you focus. Tap it.
 358	Pick a time and a task, then start.
 359	Tap it for the real weather outside.
-360	The shop for your house.
+360	The shop for your house. Tap it.
 361	Your numbers. Tap it.
 362	Your numbers
 363	Tap a bar for details. Swipe to go back in time.
-364	Invite your friends.
+364	Invite your friends. Tap it.
 365	Tap the stairs to climb up.
 366	The locker
 367	It guards the apps that distract you. Tap it.
 368	Add apps, then turn on Blob Watcher with the button here.
 369	When you open one
 370	{0} pauses you first. Walk away to earn XP.
-371	Colours, hats and a new name.
-372	{0} dreams of your week here.
-373	Language, sound, vibration and this tour.
+371	Colours, hats and a new name. Tap it.
+372	{0} dreams of your week here. Tap it.
+373	Language, sound, vibration and this tour. Tap it.
 374	Have a lovely day with {0}.
 375	Skip
 376	New tag
@@ -454,3 +454,4 @@
 495	Your cosy little focus friend.
 496	Your first steps
 497	{0} has moved in!
+498	I love my new name.
