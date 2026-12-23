@@ -165,7 +165,7 @@ private fun ColourSwatch(c: BlobColor, locked: Boolean, on: Boolean, modifier: M
                         size = Size(size.width * 0.22f, size.height * 0.12f),
                     )
                     // locked colours are shown, gently veiled
-                    if (locked) drawCircle(Color(0xFF1F1B4D).copy(alpha = 0.28f))
+                    if (locked) drawCircle(Palette.Ink.copy(alpha = 0.28f))
                 }
                 .clickable(enabled = !locked, role = Role.RadioButton, onClickLabel = c.name) { onPick() },
             contentAlignment = Alignment.Center,

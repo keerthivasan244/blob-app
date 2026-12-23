@@ -124,7 +124,7 @@ fun HouseScreen(store: BlobStore, visible: Boolean = true, onAction: (HouseActio
         if (ready) w.evaluateJavascript("house.set({insetTop:$insetTop,insetBottom:$insetBottom})", null)
     }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF3B2F6E))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF3A2B22))) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx -> makeHouseView(ctx, bridge).also { web = it; HouseControl.web = it } },

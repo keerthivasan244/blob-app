@@ -264,7 +264,7 @@ private fun SpotlightLayer(hole: Rect?, tryIt: Boolean, card: @Composable (Float
                 addRect(Rect(Offset.Zero, size))
                 if (open > 0.01f) addRoundRect(RoundRect(rect, radius))
             }
-            drawPath(dim, Color(0xFF1F1B4D).copy(alpha = 0.66f))
+            drawPath(dim, Palette.Ink.copy(alpha = 0.66f))
             if (open > 0.01f) {
                 drawRoundRect(Color.White, rect.topLeft, rect.size, radius, style = Stroke(3.dp.toPx()), alpha = 0.95f * open)
                 val grow = 1f + 0.08f * pulse
@@ -344,7 +344,7 @@ private fun CardBody(
             .fillMaxWidth()
             .shadow(18.dp, shape, ambientColor = Palette.Ink, spotColor = Palette.Ink)
             .clip(shape)
-            .background(Color.White)
+            .background(Palette.Card)
             // a card never lets a touch through to what's under it
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
             .padding(horizontal = 18.dp, vertical = 16.dp),

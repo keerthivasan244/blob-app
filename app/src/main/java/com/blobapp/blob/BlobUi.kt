@@ -61,18 +61,18 @@ import androidx.compose.ui.unit.sp
 // ---------------------------------------------------------------- Colours
 
 object Palette {
-    val Lavender = Color(0xFFEEEAFE)
-    val Scene = Color(0xFFE2DBFF)
-    val SceneDeep = Color(0xFFCFC3FF)
-    val Ink = Color(0xFF1F1B4D)
-    val Muted = Color(0xFF5E5A80)
-    val Plum = Color(0xFF5B4BD6)
-    val PlumDark = Color(0xFF4535B8)
-    val Lilac = Color(0xFFE6E0FF)
-    val LilacLine = Color(0xFFDED4FF)
-    val LilacSoft = Color(0xFFF7F4FF)
-    val Periwinkle = Color(0xFFB9ABF7)
-    val Card = Color.White
+    val Lavender = Color(0xFFF5EDE1)   // the app background: warm cream, as in the house
+    val Scene = Color(0xFFEADCC9)
+    val SceneDeep = Color(0xFFD9C4A6)
+    val Ink = Color(0xFF3A2F28)
+    val Muted = Color(0xFF6E5E50)
+    val Plum = Color(0xFF5E6B47)        // the accent: deep sage (buttons, selections)
+    val PlumDark = Color(0xFF47522F)
+    val Lilac = Color(0xFFECE2D2)
+    val LilacLine = Color(0xFFE0D0B9)
+    val LilacSoft = Color(0xFFFAF5EC)
+    val Periwinkle = Color(0xFFC7B08C)
+    val Card = Color(0xFFFFFCF7)
     val Cream = Color(0xFFFFFBF5)
     val PeachTint = Color(0xFFFFF1E8)
     val PeachDeep = Color(0xFFFFE3D2)
@@ -241,7 +241,7 @@ fun SoftButton(
         modifier
             .heightIn(min = height)
             .clip(shape)
-            .background(Color.White)
+            .background(Palette.Card)
             .border(2.dp, Palette.LilacLine, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
@@ -277,7 +277,7 @@ fun SquareIconButton(icon: ImageVector, contentDescription: String, onClick: () 
             .size(48.dp)
             .shadow(6.dp, RoundedCornerShape(16.dp), ambientColor = Palette.Ink.copy(alpha = 0.2f), spotColor = Palette.Ink.copy(alpha = 0.2f))
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
+            .background(Palette.Card)
             .clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -302,7 +302,7 @@ fun BackLink(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 10.dp, track: Color = Color(0xFFD9D1FF)) {
+fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 10.dp, track: Color = Color(0xFFE6D8C4)) {
     Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(50)).background(track)) {
         Box(
             Modifier
@@ -366,10 +366,10 @@ fun SceneBox(
             drawOval(cloud, Offset(w * 0.05f, h * 0.16f), Size(w * 0.3f, h * 0.17f))
             drawOval(cloud, Offset(w * 0.17f, h * 0.12f), Size(w * 0.17f, h * 0.15f))
             drawOval(cloud.copy(alpha = 0.5f), Offset(w * 0.72f, h * 0.55f), Size(w * 0.26f, h * 0.14f))
-            sparkle(Offset(w * 0.88f, h * 0.14f), w * 0.06f, Color(0xFF8F7FF0))
+            sparkle(Offset(w * 0.88f, h * 0.14f), w * 0.06f, Color(0xFFE9A94B))
             sparkle(Offset(w * 0.12f, h * 0.66f), w * 0.035f, Color.White)
             drawCircle(Color.White, w * 0.016f, Offset(w * 0.9f, h * 0.78f))
-            drawOval(Color(0xFFB9ABF7).copy(alpha = 0.8f), Offset(w * 0.32f, h * 0.88f), Size(w * 0.36f, h * 0.07f))
+            drawOval(Palette.Periwinkle.copy(alpha = 0.8f), Offset(w * 0.32f, h * 0.88f), Size(w * 0.36f, h * 0.07f))
             if (plant) {
                 val potTop = h * 0.8f
                 val px = w * 0.14f

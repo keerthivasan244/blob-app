@@ -172,7 +172,7 @@ private fun Header(store: BlobStore, coins: Int, have: Int) {
             .fillMaxWidth()
             .shadow(10.dp, RoundedCornerShape(28.dp), ambientColor = Palette.Plum, spotColor = Palette.Plum)
             .clip(RoundedCornerShape(28.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF5B4BD6), Color(0xFF9B6BE8), Color(0xFFF07FB0)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF5E6B47), Color(0xFF7A7448), Color(0xFFB46A42)))),
     ) {
         Canvas(Modifier.matchParentSize()) { confetti() }
         Column(Modifier.padding(start = 20.dp, top = 18.dp, bottom = 16.dp, end = 130.dp)) {
@@ -246,7 +246,7 @@ private fun DealCard(item: ShopItem, price: Int, coins: Int, have: Boolean, onBu
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Today's deal", style = Type.Label.copy(color = Color.White))
                 Spacer(Modifier.width(6.dp))
-                Box(Modifier.clip(CircleShape).background(Color.White).padding(horizontal = 7.dp, vertical = 2.dp)) {
+                Box(Modifier.clip(CircleShape).background(Palette.Card).padding(horizontal = 7.dp, vertical = 2.dp)) {
                     Text("${BlobStore.DEAL_OFF}% off", style = Type.Label.copy(color = Color(0xFFE0457A), fontSize = 11.sp))
                 }
             }
@@ -342,7 +342,7 @@ private fun ItemCard(modifier: Modifier, item: ShopItem, price: Int, coins: Int,
         modifier
             .shadow(6.dp, shape, ambientColor = Palette.Periwinkle, spotColor = Palette.Periwinkle)
             .clip(shape)
-            .background(Color.White)
+            .background(Palette.Card)
             .then(if (item.rarity == Rarity.LEGENDARY) Modifier.border(2.dp, Color(0xFFF5BF3C), shape) else Modifier),
     ) {
         Box(Modifier.fillMaxWidth().height(132.dp).background(Brush.verticalGradient(backdrop(item)))) {
@@ -403,7 +403,7 @@ private fun BuyButton(price: Int, coins: Int, lockedAt: Int, have: Boolean, ligh
                     light && short -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.35f)))
                     locked || short -> Brush.linearGradient(listOf(Palette.Lilac, Palette.Lilac))
                     light -> Brush.linearGradient(listOf(Color.White, Color.White))
-                    else -> Brush.linearGradient(listOf(Color(0xFF8E7CF0), Palette.Plum))
+                    else -> Brush.linearGradient(listOf(Color(0xFF8A9A6B), Palette.Plum))
                 },
             )
             .clickable(enabled = !have && !locked && !short, role = Role.Button, onClickLabel = tr("Buy $name")) { onBuy() },
@@ -475,7 +475,7 @@ private fun Celebration(item: ShopItem, onSee: () -> Unit, onDismiss: () -> Unit
                     .widthIn(max = 380.dp)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(32.dp))
-                    .background(Color.White)
+                    .background(Palette.Card)
                     .pointerInput(Unit) { detectTapGestures { } }
                     .padding(bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -491,7 +491,7 @@ private fun Celebration(item: ShopItem, onSee: () -> Unit, onDismiss: () -> Unit
                 Spacer(Modifier.height(18.dp))
                 Box(
                     Modifier.padding(horizontal = 20.dp).fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(16.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF8E7CF0), Palette.Plum)))
+                        .background(Brush.linearGradient(listOf(Color(0xFF8A9A6B), Palette.Plum)))
                         .clickable(role = Role.Button, onClick = onSee),
                     contentAlignment = Alignment.Center,
                 ) { Text("See it in the house", style = Type.BodyBold.copy(color = Color.White)) }

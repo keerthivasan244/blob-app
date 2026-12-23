@@ -163,7 +163,7 @@ private fun TagEditor(store: BlobStore, editing: String?, onDone: (String?) -> U
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White)
+                    .background(Palette.Card)
                     .border(2.dp, Palette.LilacLine, RoundedCornerShape(14.dp))
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
