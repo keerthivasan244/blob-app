@@ -148,6 +148,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <linearGradient id="holeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2140"/><stop offset="1" stop-color="#5A4632"/></linearGradient>
       <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="0.5" stop-color="#FFC43D"/><stop offset="1" stop-color="#E59A12"/></linearGradient>
       <linearGradient id="quilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC2A4"/><stop offset="1" stop-color="#FF9F7A"/></linearGradient>
+      <linearGradient id="lampBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A0" stop-opacity="0.75"/><stop offset="1" stop-color="#FFE38A" stop-opacity="0"/></linearGradient>
       <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE38A" stop-opacity="0.95"/><stop offset="1" stop-color="#FFE38A" stop-opacity="0"/></radialGradient>
       <radialGradient id="jarGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF2A8" stop-opacity="1"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient>
       <radialGradient id="rug" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#EEE8FF"/><stop offset="1" stop-color="#D9CFFB"/></radialGradient>
@@ -238,10 +239,13 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
 
       <!-- desk: lamp, piggy bank, candle (drawn in the room's perspective) -->
       @@DESK@@
-      <g transform="translate(-60 2.2)"><sc-if value="{{lampOn}}" hint-placeholder-val="{{ false }}"><ellipse cx="226" cy="446" rx="50" ry="32" fill="url(#glow)"/></sc-if>
+      <g transform="translate(-60 2.2)">
+      <!-- when lit, the light pours out of the shade's open mouth and pools on the desk below it -->
+      <sc-if value="{{lampOn}}" hint-placeholder-val="{{ false }}"><polygon points="216,419 244,412 268,455 202,459" fill="url(#lampBeam)"/><ellipse cx="234" cy="456" rx="36" ry="8" fill="url(#glow)"/></sc-if>
       <path d="M210 454l-8-34 20-11" stroke="#4E4A70" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <ellipse cx="210" cy="455" rx="13" ry="3.5" fill="#4E4A70"/>
-      <path d="M214 400l17-5 13 17-28 7z" fill="#FF9466" stroke="#D9703F" stroke-width="1.5" stroke-linejoin="round"/></g>
+      <path d="M214 400l17-5 13 17-28 7z" fill="#FF9466" stroke="#D9703F" stroke-width="1.5" stroke-linejoin="round"/>
+      <sc-if value="{{lampOn}}" hint-placeholder-val="{{ false }}"><ellipse cx="230" cy="416" rx="22" ry="12" fill="url(#glow)" opacity="0.8"/><path d="M219 418L241 412.5" stroke="#FFF4C2" stroke-width="3" stroke-linecap="round"/></sc-if></g>
       <g transform="translate(17 3.4)">
       <ellipse cx="258" cy="455" rx="18" ry="3" fill="#3B2A6B" opacity="0.18"/>
       <ellipse cx="258" cy="440" rx="17" ry="13" fill="url(#piggy)" stroke="#D97399" stroke-width="1.5"/>
@@ -277,7 +281,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
 
       @@SHOP_G_FRONT@@
 
-      <sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.26"/><circle cx="156" cy="470" r="32" fill="url(#glow)"/><ellipse cx="222" cy="448" rx="54" ry="34" fill="url(#glow)"/></sc-if>
+      <sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.26"/><ellipse cx="222" cy="448" rx="54" ry="34" fill="url(#glow)"/></sc-if>
       @@SHOP_G_GLOW@@
     </svg>
 
