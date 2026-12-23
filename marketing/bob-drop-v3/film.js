@@ -128,24 +128,42 @@ let CURBG = C.ink;
 function bg(col) { CURBG = col; ctx.fillStyle = col; ctx.fillRect(-1500, -1500, W + 3000, H + 3000); }
 
 /* a phone mockup; screen(x, y, w, h) draws in screen space, clipped */
-function phone(cx, top, w, h, rot, screen) {
-  ctx.save(); ctx.translate(cx, top + h / 2); ctx.rotate(rot); ctx.translate(-cx, -(top + h / 2));
+let BOXES = [], CLIP = null;
+function phone(cx, top, w, h, rot, screen, sc = 1) {
+  ctx.save(); ctx.translate(cx, top); ctx.scale(sc, sc); ctx.translate(-cx, -top);
+  ctx.translate(cx, top + h / 2); ctx.rotate(rot); ctx.translate(-cx, -(top + h / 2));
   const x = cx - w / 2;
   ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 30;
   rr(x, top, w, h, 86, '#0E0D18'); ctx.shadowColor = 'transparent';
   ctx.save(); ctx.beginPath(); ctx.roundRect(x + 18, top + 18, w - 36, h - 36, 70); ctx.clip();
+  CLIP = { m: ctx.getTransform(), x: x + 18, y: top + 18, w: w - 36, h: h - 36 };
   screen(x + 18, top + 18, w - 36, h - 36);
+  CLIP = null;
   ctx.restore();
   rr(cx - 80, top + 40, 160, 44, 22, '#0E0D18');
   ctx.restore();
 }
-/* a tilted pill sticker */
-function pill(x, y, rot, s, label, value, col, t, strike = 0) {
+const _drawBob = drawBob;
+drawBob = function (c, x, y, s, o = {}) {
+  const { sx = 1, sy = 1, lean = 0 } = o;
+  const m = ctx.getTransform().translate(x, y).rotate(lean * 180 / Math.PI).scale(s * sx, s * sy).translate(-100, -182);
+  BOXES.push({ kind: 'bob', pts: [[8, 26], [192, 26], [8, 194], [192, 194]].map(([a, b]) => { const p = m.transformPoint(new DOMPoint(a, b)); return [p.x, p.y]; }), clip: CLIP });
+  _drawBob(c, x, y, s, o);
+};
+/* a tilted pill sticker; its resting place is kept inside the frame */
+function pill(x, y, rot, s, label, value, col, t, strike = 0, ox = 0, oy = 0, k = 1) {
   if (s <= 0) return;
   setF('ITX', 60); const lw = ctx.measureText(label).width;
   setF('GM', 40); const vw = ctx.measureText(value).width;
   const w = 150 + lw + 30 + vw + 60, h = 138;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  const hw = w / 2 * Math.abs(Math.cos(rot)) + h / 2 * Math.abs(Math.sin(rot)) + 20, hh = w / 2 * Math.abs(Math.sin(rot)) + h / 2 * Math.abs(Math.cos(rot)) + 20;
+  const hwk = hw * k, hhk = hh * k;
+  x = clamp(x, hwk * 1.12 + 30, W - hwk * 1.12 - 30) + ox; y = clamp(y, hhk * 1.12 + 30, H - hhk * 1.12 - 30) + oy;   // room for the pop's overshoot
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * k, s * k);
+  if (s > 0.999 && !ox && !oy) {
+    const m = ctx.getTransform();
+    BOXES.push({ kind: 'pill ' + label, pts: [[-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2]].map(([a, b]) => { const p = m.transformPoint(new DOMPoint(a, b)); return [p.x, p.y]; }), clip: null });
+  }
   ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
   rr(-w / 2, -h / 2, w, h, h / 2, col); ctx.shadowColor = 'transparent';
   circ(-w / 2 + 70, 0, 46, C.white);
@@ -187,8 +205,9 @@ function sceneA(t) {
     const p = pop(t, t0 + 0.06, 0.2);
     setF('GM', 40); ctx.fillStyle = fg; ctx.globalAlpha = 0.75;
     const lab = 'REELS WATCHED TONIGHT'; ctx.fillText(lab, 540 - measure(lab, 'GM', 40) / 2, 720); ctx.globalAlpha = 1;
-    ctx.save(); ctx.translate(540, 1150); ctx.scale(lerp(1.35, 1, p), lerp(1.35, 1, p));
-    setF('IT', 620); ctx.fillStyle = fg; const s = String(arg); ctx.fillText(s, -measure(s, 'IT', 620) / 2, 220);
+    const s = String(arg), size = Math.min(620, 880 / measure(s, 'IT', 620) * 620);
+    ctx.save(); ctx.translate(540, 1150); ctx.scale(lerp(0.8, 1, p), lerp(0.8, 1, p));
+    setF('IT', size); ctx.fillStyle = fg; ctx.fillText(s, -measure(s, 'IT', size) / 2, 220);
     ctx.restore();
     if (arg >= 52) { setF('GM', 44); ctx.fillStyle = fg; ctx.globalAlpha = 0.75; const d = `+${arg - (SA[i - 1][3] || 0)}`; ctx.fillText(d, 540 - measure(d, 'GM', 44) / 2, 1540); ctx.globalAlpha = 1; }
   } else if (kind === 'clock') {
@@ -197,9 +216,9 @@ function sceneA(t) {
   } else if (kind === 'fan') {
     for (let j = 0; j < 7; j++) {
       const s = pop(t, t0 + 0.05 + j * 0.035, 0.24); if (s <= 0) continue;
-      ctx.save(); ctx.translate(540, 2050); ctx.rotate((j - 3) * 0.26 * s); ctx.translate(0, -1050);
+      ctx.save(); ctx.translate(540, 1950); ctx.rotate((j - 3) * 0.12 * s); ctx.translate(0, -900);
       ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
-      feedCard(-190, -260, 380, 520, j + 2); ctx.shadowColor = 'transparent'; ctx.restore();
+      feedCard(-160, -220, 320, 440, j + 2); ctx.shadowColor = 'transparent'; ctx.restore();
     }
   } else {
     // the dark: the phone glows, Bob's eyes open in the screen, he climbs out to stop it
@@ -208,8 +227,8 @@ function sceneA(t) {
     const ant = snap(t, B(15) - 0.05, 0.3), sh = t > B(14) ? Math.sin(t * 90) * 6 * (1 - ant) : 0;
     phone(540 + sh, 300, 680, 1480, 0, (x, y, w, h) => {
       feedScreen(x, y, w, h, B(12), B(12), 30, true);
-      const rise = 0.35 * land(t, B(12) + 0.12, 0.2) + 0.65 * land(t, B(13), 0.2);
-      drawBob(ctx, x + w / 2, y + h + 200 - rise * 720 + ant * 60, 3.0, {
+      const s1 = pop(t, B(12) + 0.1, 0.26), s2 = 1 + 0.15 * pop(t, B(13), 0.22);
+      if (s1 > 0) drawBob(ctx, x + w / 2, y + h - 170, 2.3 * s1 * s2, {
         face: t < B(13) ? 'worried' : 'stern', blink: t < B(12) + 0.25 ? 0.1 : 1, look: t < B(13) ? [0, -8] : [0, 0],
         sx: 1 + ant * 0.15, sy: 1 - ant * 0.22, arms: ant,
       });
@@ -262,14 +281,14 @@ function sceneC(t) {
   type('Stops', 100 - dt * 6, 420, 'IT', 320, fg, B(24), t, { from: 'left' });
   type('the scroll.', 975 + dt * 6, 610, 'IT', 190, col === C.lime ? C.plum : C.lime, B(25), t, { from: 'right', align: 'right' });
   const rise = land(t, B(24), 0.24);
-  phone(560, 760 + (1 - rise) * 1300, 620, 1280, -0.05, (x, y, w, h) => homeScreen(x, y, w, h, t));
+  phone(560, 760 + (1 - rise) * 1300, 620, 1280, -0.04, (x, y, w, h) => homeScreen(x, y, w, h, t), 0.86);
   for (const P of PILLS) {
     const s = pop(t, B(P.in), 0.26);
     const strike = snap(t, B(P.out) - 0.12, 0.14);
     const f = clamp((t - B(P.out)) / 0.5);
     if (f >= 1) continue;
     const dir = P.x < 540 ? -1 : 1;
-    pill(P.x + dir * 1500 * f * f, P.y - 500 * f + 900 * f * f, P.r + dir * 1.6 * f, s, P.l, P.v, P.col, t, strike);
+    pill(P.x, P.y, P.r + dir * 1.6 * f, s, P.l, P.v, P.col, t, strike, dir * 1500 * f * f, -500 * f + 900 * f * f);
   }
   pill(700, 1560, 0.12, pop(t, B(31), 0.26), 'Focus', '25:00', C.plum, t);
 }
@@ -304,7 +323,7 @@ function sceneD(t) {
   const dw = measure('& DECORATE.', 'BO', 100), ds = Math.min(100, 940 / dw * 100);
   type('& DECORATE.', 70, 900, 'BO', ds, C.white, B(34), t, { from: 'left' });
   const rise = land(t, B(32), 0.24);
-  phone(540, 1020 + (1 - rise) * 1200, 600, 1200, 0.04, (x, y, w, h) => timerScreen(x, y, w, h, t));
+  phone(540, 980 + (1 - rise) * 1200, 600, 1200, 0.03, (x, y, w, h) => timerScreen(x, y, w, h, t), 0.74);
   for (const [i, n] of [35, 37, 39].entries()) {
     const u = clamp((t - B(n)) / 0.9); if (u <= 0 || u >= 1) continue;
     const dir = i % 2 ? 1 : -1;
@@ -348,23 +367,23 @@ function sceneE(t) {
   });
   caption('build his home.', 1080, B(40), B(48) - 0.05, t);
   const bb = bounce(t, 120);
-  drawBob(ctx, 540, 1880 + bb.dy, 2.0, { face: 'happy', sx: bb.sx, sy: bb.sy, arms: 1 - phase(t) * 0.5 });
+  drawBob(ctx, 540, 1800 + bb.dy, 2.0, { face: 'happy', sx: bb.sx, sy: bb.sy, arms: 1 - phase(t) * 0.5 });
 }
 
 /* ---------- F · beats 48–63: logo end card ---------- */
 const ENDPILLS = [
-  { l: 'Streak', v: '14 days', col: C.plum, x: 270, y: 520, r: -0.14, n: 56 },
-  { l: 'Coins', v: '+120', col: C.pink, x: 800, y: 700, r: 0.12, n: 57 },
-  { l: 'Focus', v: '25:00', col: C.blue, x: 250, y: 990, r: 0.1, n: 58 },
-  { l: 'Feed', v: 'blocked', col: C.red, x: 830, y: 1070, r: -0.1, n: 59 },
+  { l: 'Streak', v: '14 days', col: C.plum, x: 275, y: 250, r: -0.08, n: 56 },
+  { l: 'Coins', v: '+120', col: C.pink, x: 805, y: 250, r: 0.08, n: 57 },
+  { l: 'Focus', v: '25:00', col: C.blue, x: 275, y: 440, r: 0.07, n: 58 },
+  { l: 'Feed', v: 'blocked', col: C.red, x: 805, y: 440, r: -0.07, n: 59 },
 ];
 function sceneF(t) {
   const cyc = [C.lime, C.sun, C.lime, C.white, C.lime, C.sun, C.lime, C.white];
   bg(cyc[clamp(Math.floor((t - B(48)) / B(2)), 0, 7)]);
   for (let k = 0; k < 4; k++) burst(t, B(48 + 4 * k), 540, 1000, 60 - k * 5, 1500, 21 + k * 7, 1.3);
-  for (const P of ENDPILLS) pill(P.x, P.y, P.r + Math.sin(t * 3 + P.n) * 0.03, pop(t, B(P.n), 0.26), P.l, P.v, P.col, t);
+  for (const P of ENDPILLS) pill(P.x, P.y, P.r + Math.sin(t * 3 + P.n) * 0.02, pop(t, B(P.n), 0.26), P.l, P.v, P.col, t, 0, 0, 0, 0.78);
   const bb = bounce(t, 100), p = pop(t, B(48), 0.3);
-  drawBob(ctx, 540, 1080 + bb.dy, lerp(1.2, 2.7, p), { face: 'happy', sx: bb.sx, sy: bb.sy, arms: 1 - phase(t) * 0.7 });
+  drawBob(ctx, 540, 1110 + bb.dy, lerp(1.1, 2.3, p), { face: 'happy', sx: bb.sx, sy: bb.sy, arms: 1 - phase(t) * 0.7 });
   type('Blob', 540, 1390, 'BO', 210, C.ink, B(48), t, { from: 'slam', align: 'center' });
   type('FOCUS PET', 540, 1490, 'GM', 60, C.ink, B(49), t, { align: 'center' });
   const s = pop(t, B(52), 0.3);
@@ -374,8 +393,6 @@ function sceneF(t) {
     if (s > 0.98) type('Join the beta →', 540, 1650, 'ITX', 70, C.lime, B(52), t, { from: 'slam', align: 'center' });
   }
   type('LINK IN BIO · ANDROID · FREE', 540, 1780, 'GM', 36, C.ink, B(54), t, { align: 'center' });
-  setF('GM', 30); ctx.fillStyle = C.ink; ctx.globalAlpha = 0.6;
-  ctx.fillText('BOB THE BLOB', 80, 170); const r = 'BETA 2026'; ctx.fillText(r, 1000 - measure(r, 'GM', 30), 170); ctx.globalAlpha = 1;
 }
 
 /* ---------- camera: zoom-through cuts, punch on colour flips, pump on every beat ---------- */
@@ -385,25 +402,22 @@ const CUTS = [ // the outgoing zoom dives into this point; dir sets the twist
 ];
 const OUTD = 0.24, IND = 0.34;
 /* sub-shots: a new framing every two beats after the drop (every beat before it), each arriving with a zoom cut */
-const FR = [
-  [16, 1], [18, 1.9, 540, 1560, 0, 1450], [20, 1], [22, 1.5, 540, 1500, -0.05, 1450],
-  [24, 1], [26, 1.6, 560, 1250, 0, 1300], [28, 1], [30, 1.45, 600, 1450, 0.05, 1350],
-  [32, 1], [34, 1.8, 540, 1460, 0, 1420], [36, 1], [38, 1.4, 540, 1300, -0.04, 1400],
-  [40, 1], [42, 1.35, 540, 960, 0.07], [44, 1], [46, 1.7, 540, 1700, 0, 1500],
-  [48, 1], [50, 1.22, 540, 1000, 0.04], [52, 1], [54, 1.18, 540, 1050, -0.04], [56, 1], [58, 1.25, 540, 980, 0.05], [60, 1], [62, 1.3, 540, 1000, -0.05],
-];
+const TILT = n => [n + 2, 0.93, 540, 960, ((n / 2) % 2 ? 1 : -1) * 0.035];
+const FR = [];
+for (const n0 of [16, 24, 32, 40, 48, 56]) { FR.push([n0, 1]); FR.push(TILT(n0 + 2)); FR.push([n0 + 4, 1]); FR.push(TILT(n0 + 6)); }
+FR.forEach(r => { if (r.length > 2) r[0] -= 2; });
 const SUB = [1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 18, 20, 22, 26, 28, 30, 34, 36, 38, 42, 44, 46, 50, 52, 54, 56, 58, 60, 62];
 function framing(t) {
   let f = [0, 1, 540, 960, 0];
   for (const r of FR) if (t >= B(r[0])) f = r;
-  let z = f[1], fx = f[2] ?? 540, fy = f[3] ?? 960, rot = f[4] ?? 0, sy = f[5] ?? 960, streak = 0;
-  if (t >= B(12) && t < B(16)) { const u = E(clamp((t - B(12)) / B(4))); z *= 1 + 0.12 * u; fy = lerp(960, 1150, u); }
+  let z = f[1], fx = f[2] ?? 540, fy = f[3] ?? 960, rot = f[4] ?? 0, streak = 0;
+  if (t >= B(12) && t < B(16)) { const u = E(clamp((t - B(12)) / B(4))); z *= 1 + 0.08 * u; fy = lerp(960, 1040, u); }
   for (const [j, n] of SUB.entries()) {
     const v = (t - B(n)) / (n < 16 ? 0.2 : 0.26);
-    if (v >= 0 && v < 1) { const e = OUT(v); z *= lerp(n < 8 ? 1.4 : n < 16 ? 1.25 : 1.55, 1, e); rot += (j % 2 ? 1 : -1) * 0.05 * (1 - e); streak = Math.max(streak, (1 - v) * 0.6); }
+    if (v >= 0 && v < 1) { const e = OUT(v); z *= lerp(n < 16 ? 0.82 : 0.72, 1, e); rot += (j % 2 ? 1 : -1) * 0.07 * (1 - e); streak = Math.max(streak, (1 - v) * 0.6); }
   }
-  if (t < 0.2) z *= lerp(1.6, 1, OUT(t / 0.2));          // the very first frame already moves
-  return { z, fx, fy, rot, sy, streak, close: f[1] > 1.01 };
+  if (t < 0.2) z *= lerp(0.7, 1, OUT(t / 0.2));
+  return { z, fx, fy, rot, sy: 960, streak, close: false };
 }
 function camera(t) {
   let z = 1, rot = 0, fx = 540, fy = 960, streak = 0;
@@ -411,17 +425,11 @@ function camera(t) {
   for (const c of CUTS) {
     const tb = B(c.n);
     const u = (t - (tb - OUTD)) / OUTD;
-    if (u > 0 && u < 1) {
-      const e = u * u * u;
-      // dive into the target point as the current framing shows it
-      const tx = (c.f[0] - fr.fx) * fr.z + 540, ty = (c.f[1] - fr.fy) * fr.z + fr.sy;
-      z *= 1 + 4.5 * e; rot += c.dir * 0.14 * e;
-      fx = lerp(fx, tx, clamp(u * 1.6)); fy = lerp(fy, ty, clamp(u * 1.6)); streak = Math.max(streak, u);
-    }
+    if (u > 0 && u < 1) { const e = u * u; z *= lerp(1, 0.32, e); rot += c.dir * 0.3 * e; streak = Math.max(streak, u); }
     const v = (t - tb) / IND;
-    if (v >= 0 && v < 1) { const e = OUT(v); z *= lerp(2.8, 1, e); rot -= c.dir * 0.1 * (1 - e); streak = Math.max(streak, 1 - v); }
+    if (v >= 0 && v < 1) { const e = OUT(v); z *= lerp(0.45, 1, e); rot -= c.dir * 0.18 * (1 - e); streak = Math.max(streak, 1 - v); }
   }
-  if (t >= B(16)) z *= 1 + (0.03 + 0.025 * t / DUR) * Math.exp(-phase(t) * BT * 10);   // the pump grows as the reel goes
+  if (t >= B(16)) z *= 1 + 0.02 * Math.exp(-phase(t) * BT * 10);
   return { z, rot, fx, fy, streak: Math.max(streak, fr.streak), fr };
 }
 function streaks(s, t) {
@@ -438,7 +446,7 @@ function streaks(s, t) {
 }
 
 function render(t) {
-  TXT = []; QUEUE = [];
+  TXT = []; QUEUE = []; BOXES = [];
   t = clamp(t, 0, DUR - 1e-4);
   const cam = camera(t), fr = cam.fr;
   const sceneCam = () => { ctx.setTransform(K, 0, 0, K, 0, 0); ctx.translate(540, 960); ctx.rotate(cam.rot); ctx.scale(cam.z, cam.z); ctx.translate(-cam.fx, -cam.fy); };
@@ -464,6 +472,7 @@ function render(t) {
 }
 
 window.DUR = DUR;
+window.CHECK = t => { BOXES = []; render(t); return { boxes: BOXES, txt: TXT }; };
 window.render = render;
 window.TEXTS = t => { render(t); return TXT; };
 window.EV = Array.from({ length: 64 }, (_, n) => ({ t: B(n), type: n % 4 ? 'beat' : 'bar' }));
