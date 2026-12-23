@@ -12,8 +12,6 @@
 012	Ein Brummen, wenn du {0} streichelst, und sanftes Ticken bei Berührung
 013	ein Fokus
 014	Ein Neuanfang: Im Zeitraum davor war nichts.
-016	Ein kleiner Freund für
-017	Ein kleiner Freund für\nweniger Scrollen
 018	etwas besorgt
 019	Eine Vorschau. Wähle Live, um wieder den echten Himmel zu sehen.
 020	ein kurzer Blick
@@ -91,7 +89,6 @@
 099	Kopfhörer
 100	Hallo, Nachteule
 101	Hilfe
-102	Hallo! Ich bin dein Blob.
 103	Zuhause
 104	Startbildschirm-Widgets
 105	Haus
@@ -112,10 +109,8 @@
 122	{0} zuletzt gesehen {1}
 123	Letzte Woche
 124	Später
-125	weniger Scrollen
 126	Los geht's!
 127	Machen wir die nächste Woche traumhaft.
-128	Lernen wir uns kennen
 129	Damit kann Blob zeigen, wie oft du jede App heute wirklich geöffnet hast.
 130	Level {0}
 131	Flieder
@@ -131,7 +126,6 @@
 141	Ich
 142	Minze
 143	Monat
-144	Mehr Farben und Hüte werden mit jedem Level freigeschaltet.
 145	Weitere Sprachen
 146	Bald mehr
 147	Überwiegend klar
@@ -170,7 +164,6 @@
 182	Handy runter, Blob hoch
 183	Wähle eine Farbe
 184	Wähle Farbe, Hut oder Name, um {0}s Aussehen zu ändern. Tippe auf {1}, um Hallo zu sagen.
-186	Wähle die, die du ohne nachzudenken öffnest. Du kannst das jederzeit ändern.
 187	Wetter-Vorschau
 188	Regen
 189	Regen (Vorschau)
@@ -277,7 +270,6 @@
 307	Alles bereit!
 308	Du machst das heute großartig!
 309	Dein Blob
-310	Dein Blob hält dich vor den Apps an, die du weniger nutzen willst, und wächst jedes Mal, wenn du weggehst, fokussierst oder eine Aufgabe erledigst.
 311	Deine Münzen
 312	Deine kostenlosen Namensänderungen sind aufgebraucht. Eine Änderung kostet {0} Münzen; du hast {1}. Verdiene mehr mit Aufgaben, Fokus und Weggehen.
 313	Deine kostenlosen Namensänderungen sind aufgebraucht. Diese Änderung kostet {0} Münzen (du hast {1}).
@@ -437,3 +429,28 @@
 470	Datenschutz
 471	Datenschutzerklärung
 472	Was Blob speichert und warum fast nichts dein Handy verlässt
+473	Zu deinen Aufgaben hinzugefügt.
+474	Eine 25-minütige Fokus-Session machen
+475	Besser fokussieren
+476	Meine Aufgaben erledigen
+477	Los geht's
+478	Hallo! Ich bin ein kleiner Blob und würde gern bei dir einziehen. Wie möchtest du mich nennen?
+479	Mein Handy eine Stunde lang in einen anderen Raum legen
+480	Auf geht's
+481	Weitere Farben werden frei, wenn {0} wächst.
+482	Kein Konto. Alles bleibt auf deinem Handy.
+483	Kein Handy 30 Minuten vor dem Schlafen
+484	Wähle eine Farbe für {0}
+485	Wähle so viele, wie du möchtest.
+486	Wähle die Apps, die du ohne Nachdenken öffnest. {0} hält dich vorher kurz auf. Du kannst das jederzeit ändern.
+487	Weniger scrollen
+488	Zufällig
+489	Besser lernen
+490	25 Minuten ohne Handy lernen
+491	Wobei möchtest du Hilfe?
+492	Abends zur Ruhe kommen
+493	Drei Dinge für heute aufschreiben
+494	Dein gemütliches Zuhause ist bereit. Schauen wir es uns an.
+495	Dein kleiner, gemütlicher Fokus-Freund.
+496	Deine ersten Schritte
+497	{0} ist eingezogen!

@@ -12,8 +12,6 @@
 012	A buzz when you rub {0}, and soft ticks on touch
 013	a focus
 014	A fresh start: nothing in the time before this one.
-016	A little friend for
-017	A little friend for\nless scrolling
 018	a little worried
 019	A preview. Pick Live to see the real sky again.
 020	a quick look
@@ -91,7 +89,6 @@
 099	headphones
 100	Hello, night owl
 101	Help
-102	Hi! I'm your blob.
 103	Home
 104	Home-screen widgets
 105	House
@@ -112,10 +109,8 @@
 122	Last saw {0} {1}
 123	Last week
 124	Later
-125	less scrolling
 126	Let's go!
 127	Let's make next week dreamy.
-128	Let's meet
 129	Lets Blob show how many times you really opened each app today.
 130	Level {0}
 131	Lilac
@@ -131,7 +126,6 @@
 141	Me
 142	Mint
 143	Month
-144	More colours and hats unlock as you level up.
 145	More languages
 146	More soon
 147	Mostly clear
@@ -170,7 +164,6 @@
 182	Phone down, blob up
 183	Pick a colour
 184	Pick Colour, Hat or Name to change how {0} looks. Tap {1} to say hi.
-186	Pick the ones you open without thinking. You can change this any time.
 187	Preview the weather
 188	Rain
 189	Rain (preview)
@@ -277,7 +270,6 @@
 307	You're all set!
 308	You're doing great today!
 309	Your blob
-310	Your blob pauses you before the apps you want to use less, and grows every time you walk away, focus or finish a task.
 311	Your coins
 312	Your free name changes are used up. A change costs {0} coins; you have {1}. Earn more with tasks, focus and walk-aways.
 313	Your free name changes are used up. This change costs {0} coins (you have {1}).
@@ -437,3 +429,28 @@
 470	Privacy
 471	Privacy policy
 472	What Blob keeps, and why almost nothing leaves your phone
+473	Added to your tasks.
+474	Do one 25 minute focus session
+475	Focus deeper
+476	Get my tasks done
+477	Get started
+478	Hi! I'm a little blob, and I'd love to move in with you. What would you like to call me?
+479	Leave my phone in another room for an hour
+480	Let's go
+481	More colours unlock as {0} grows.
+482	No account. Everything stays on your phone.
+483	No phone for 30 minutes before bed
+484	Pick a colour for {0}
+485	Pick as many as you like.
+486	Pick the ones you open without thinking. {0} will pause you first. You can change this any time.
+487	Scroll less
+488	Shuffle
+489	Study better
+490	Study for 25 minutes without my phone
+491	What would you like help with?
+492	Wind down at night
+493	Write down three things to do today
+494	Your cosy house is ready. Let's go and see it.
+495	Your cosy little focus friend.
+496	Your first steps
+497	{0} has moved in!

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later: a calm launch splash, just Mochi on warm paper white,
+         which the first screen of the app picks up from. -->
+    <style name="Theme.Blob" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/blob_background</item>
+        <item name="android:windowSplashScreenBackground">@color/blob_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

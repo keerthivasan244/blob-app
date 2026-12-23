@@ -6,8 +6,6 @@
 006	25 minutos de calma, +{0} XP extra
 007	25 minutos en “{0}”
 013	un enfoque
-016	Un amiguito para
-017	Un amiguito para\nhacer menos scroll
 018	un poco preocupado
 019	Es una vista previa. Elige En vivo para ver el cielo real.
 020	un vistazo
@@ -72,7 +70,6 @@
 096	Apps vigiladas
 097	Sombrero
 100	Hola, ave nocturna
-102	¡Hola! Soy tu blob.
 103	Casa
 104	Widgets de inicio
 105	Casa
@@ -91,9 +88,7 @@
 120	Mantén una racha de {0} días con un amigo y vuestros blobs harán crecer un brote juntos.
 121	Idioma
 122	Vi a {0} por última vez {1}
-125	hacer menos scroll
 127	Hagamos que la próxima semana sea de ensueño.
-128	Vamos a conocernos
 129	Permite que Blob muestre cuántas veces abriste de verdad cada app hoy.
 130	Nivel {0}
 131	Lila
@@ -107,7 +102,6 @@
 140	Marcar no hecha
 141	Yo
 142	Menta
-144	Al subir de nivel se desbloquean más colores y sombreros.
 146	Más pronto
 147	Mayormente despejado
 148	Música
@@ -142,7 +136,6 @@
 182	Móvil abajo, blob arriba
 183	Elige un color
 184	Elige Color, Sombrero o Nombre para cambiar el aspecto de {0}. Toca a {1} para saludar.
-186	Elige las que abres sin pensar. Puedes cambiarlo cuando quieras.
 187	Vista previa del tiempo
 188	Lluvia
 189	Lluvia (vista previa)
@@ -225,7 +218,6 @@
 306	Podrás elegir en {0}…
 308	¡Hoy lo estás haciendo genial!
 309	Tu blob
-310	Tu blob te pausa antes de las apps que quieres usar menos, y crece cada vez que te alejas, te enfocas o terminas una tarea.
 312	Ya usaste tus cambios de nombre gratis. Un cambio cuesta {0} monedas; tienes {1}. Gana más con tareas, enfoque y alejándote.
 313	Ya usaste tus cambios de nombre gratis. Este cambio cuesta {0} monedas (tienes {1}).
 316	Tu racha: {0} de {1} días
@@ -437,3 +429,28 @@
 470	Privacidad
 471	Política de privacidad
 472	Qué guarda Blob y por qué casi nada sale de tu teléfono
+473	Añadido a tus tareas.
+474	Haz una sesión de concentración de 25 minutos
+475	Concentrarme más
+476	Terminar mis tareas
+477	Empezar
+478	¡Hola! Soy un pequeño blob y me encantaría vivir contigo. ¿Cómo te gustaría llamarme?
+479	Dejar el móvil en otra habitación durante una hora
+480	Vamos
+481	Más colores se desbloquean a medida que {0} crece.
+482	Sin cuenta. Todo se queda en tu teléfono.
+483	Nada de móvil 30 minutos antes de dormir
+484	Elige un color para {0}
+485	Elige todas las que quieras.
+486	Elige las que abres sin pensar. {0} te hará una pausa antes. Puedes cambiarlo cuando quieras.
+487	Hacer menos scroll
+488	Aleatorio
+489	Estudiar mejor
+490	Estudiar 25 minutos sin el móvil
+491	¿En qué te gustaría recibir ayuda?
+492	Relajarme por la noche
+493	Escribir tres cosas para hacer hoy
+494	Tu casa acogedora está lista. Vamos a verla.
+495	Tu pequeño amigo para concentrarte.
+496	Tus primeros pasos
+497	¡{0} ya vive contigo!
