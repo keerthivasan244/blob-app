@@ -12,8 +12,6 @@
 012	Une vibration quand tu caresses {0}, et de petits tics au toucher
 013	une séance
 014	Un nouveau départ : rien sur la période d'avant.
-016	Un petit ami pour
-017	Un petit ami pour\nmoins scroller
 018	un peu inquiet
 019	Un aperçu. Choisis En direct pour revoir le vrai ciel.
 020	un coup d'œil
@@ -91,7 +89,6 @@
 099	casque audio
 100	Bonsoir, oiseau de nuit
 101	Aide
-102	Coucou ! Je suis ton blob.
 103	Maison
 104	Widgets d'écran d'accueil
 105	Maison
@@ -112,10 +109,8 @@
 122	Vu {0} pour la dernière fois {1}
 123	Semaine dernière
 124	Plus tard
-125	moins scroller
 126	C'est parti !
 127	Faisons une semaine prochaine de rêve.
-128	Faisons connaissance
 129	Permet à Blob d'afficher combien de fois tu as vraiment ouvert chaque app aujourd'hui.
 130	Niveau {0}
 131	Lilas
@@ -131,7 +126,6 @@
 141	Moi
 142	Menthe
 143	Mois
-144	D'autres couleurs et chapeaux se débloquent en montant de niveau.
 145	Plus de langues
 146	Bientôt plus
 147	Plutôt dégagé
@@ -170,7 +164,6 @@
 182	Téléphone en bas, blob en haut
 183	Choisis une couleur
 184	Choisis Couleur, Chapeau ou Nom pour changer l'allure de {0}. Touche {1} pour dire bonjour.
-186	Choisis celles que tu ouvres sans réfléchir. Tu peux changer ça quand tu veux.
 187	Aperçu de la météo
 188	Pluie
 189	Pluie (aperçu)
@@ -277,7 +270,6 @@
 307	Tout est prêt !
 308	Tu t'en sors très bien aujourd'hui !
 309	Ton blob
-310	Ton blob te met en pause avant les apps que tu veux moins utiliser, et grandit chaque fois que tu t'éloignes, te concentres ou finis une tâche.
 311	Tes pièces
 312	Tes changements de nom gratuits sont épuisés. Un changement coûte {0} pièces ; tu en as {1}. Gagnes-en plus avec les tâches, la concentration et les pauses tenues.
 313	Tes changements de nom gratuits sont épuisés. Ce changement coûte {0} pièces (tu en as {1}).
@@ -437,3 +429,28 @@
 470	Confidentialité
 471	Politique de confidentialité
 472	Ce que Blob conserve, et pourquoi presque rien ne quitte ton téléphone
+473	Ajouté à tes tâches.
+474	Faire une séance de concentration de 25 minutes
+475	Mieux me concentrer
+476	Finir mes tâches
+477	Commencer
+478	Coucou ! Je suis un petit blob et j'aimerais beaucoup vivre avec toi. Comment veux-tu m'appeler ?
+479	Laisser mon téléphone dans une autre pièce pendant une heure
+480	C'est parti
+481	D'autres couleurs se débloquent quand {0} grandit.
+482	Pas de compte. Tout reste sur ton téléphone.
+483	Pas de téléphone 30 minutes avant de dormir
+484	Choisis une couleur pour {0}
+485	Choisis-en autant que tu veux.
+486	Choisis celles que tu ouvres sans réfléchir. {0} te fera d'abord une pause. Tu peux changer ça à tout moment.
+487	Moins scroller
+488	Au hasard
+489	Mieux étudier
+490	Étudier 25 minutes sans mon téléphone
+491	Pour quoi aimerais-tu de l'aide ?
+492	Me détendre le soir
+493	Noter trois choses à faire aujourd'hui
+494	Ta maison douillette est prête. Allons la voir.
+495	Ton petit compagnon de concentration.
+496	Tes premiers pas
+497	{0} a emménagé !

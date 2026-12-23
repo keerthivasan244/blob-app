@@ -27,117 +27,6 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// ---------------------------------------------------------------- Onboarding
-
-@Composable
-fun Onboarding(store: BlobStore) {
-    var step by rememberSaveable { mutableIntStateOf(0) }
-    var name by rememberSaveable { mutableStateOf("") }
-    var colorId by rememberSaveable { mutableStateOf(BlobColors[0].id) }
-    val color = BlobColors.first { it.id == colorId }
-
-    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-        when (step) {
-            0 -> Column(
-                Modifier.fillMaxSize().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                SceneBox(Modifier.fillMaxWidth().height(320.dp)) {
-                    Blob(Modifier.size(240.dp).align(Alignment.BottomCenter), level = 2, mood = BlobMood.HAPPY, color = color)
-                    SpeechBubble("Hi! I'm your blob.", Modifier.align(Alignment.TopEnd).padding(16.dp))
-                }
-                Spacer(Modifier.height(28.dp))
-                Text("A little friend for\nless scrolling", style = Type.Title.copy(fontSize = 32.sp), textAlign = TextAlign.Center)
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "Your blob pauses you before the apps you want to use less, and grows every time you walk away, focus or finish a task.",
-                    style = Type.Body.copy(color = Palette.Muted),
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(28.dp))
-                PrimaryButton("Let's meet") { step = 1 }
-                StepDots(0)
-            }
-
-            1 -> Column(
-                Modifier.fillMaxSize().verticalScrollCompat().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("Name your blob", style = Type.Title, modifier = Modifier.fillMaxWidth())
-                Text("You can change it later.", style = Type.Body.copy(color = Palette.Muted), modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(18.dp))
-                SceneBox(Modifier.fillMaxWidth().height(240.dp)) {
-                    Blob(Modifier.size(190.dp).align(Alignment.BottomCenter), level = 2, mood = BlobMood.HAPPY, color = color)
-                }
-                Spacer(Modifier.height(18.dp))
-                NameField(name, { name = it }, Modifier.fillMaxWidth()) { step = 2 }
-                Spacer(Modifier.height(18.dp))
-                Text("Pick a colour", style = Type.Section, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    BlobColors.filter { it.unlockLevel <= 1 }.forEach { c ->
-                        Box(
-                            Modifier
-                                .size(54.dp)
-                                .clip(CircleShape)
-                                .border(3.dp, if (c.id == colorId) Palette.Plum else Color.Transparent, CircleShape)
-                                .padding(6.dp)
-                                .clip(CircleShape)
-                                .background(Brush.radialGradient(listOf(c.light, c.main)))
-                                .clickable(role = Role.RadioButton, onClickLabel = c.name) { colorId = c.id },
-                        )
-                    }
-                }
-                Text(
-                    "More colours and hats unlock as you level up.",
-                    style = Type.Small,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                )
-                Spacer(Modifier.height(28.dp))
-                PrimaryButton("Next") {
-                    store.setName(name.ifBlank { "Mochi" })
-                    store.setColor(colorId)
-                    step = 2
-                }
-                StepDots(1)
-            }
-
-            else -> Column(Modifier.fillMaxSize()) {
-                AppPicker(
-                    store = store,
-                    title = "Which apps should ${name.ifBlank { "Mochi" }} guard?",
-                    subtitle = "Pick the ones you open without thinking. You can change this any time.",
-                    doneLabel = "Done",
-                    onDone = { picked ->
-                        store.setName(name.ifBlank { "Mochi" })
-                        store.setColor(colorId)
-                        store.setLimitedApps(picked)
-                        store.claimWelcomeXpOnce()
-                        store.setOnboarded()
-                    },
-                    onBack = { step = 1 },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StepDots(current: Int) {
-    Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(3) { i ->
-            Box(
-                Modifier
-                    .height(8.dp)
-                    .width(if (i == current) 22.dp else 8.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(if (i == current) Palette.Plum else Palette.LilacLine)
-            )
-        }
-    }
-}
-
 // ---------------------------------------------------------------- Guard settings
 
 @Composable
@@ -279,13 +168,15 @@ fun AppPickerScreen(store: BlobStore, onDone: () -> Unit) {
 }
 
 @Composable
-private fun AppPicker(
+internal fun AppPicker(
     store: BlobStore,
     title: String,
     subtitle: String,
     doneLabel: String,
     onDone: (Set<String>) -> Unit,
     onBack: () -> Unit,
+    background: Color = Palette.Lavender,
+    showBack: Boolean = true,
 ) {
     val context = LocalContext.current
     var apps by remember { mutableStateOf<List<PhoneAccess.LaunchableApp>?>(null) }
@@ -295,9 +186,9 @@ private fun AppPicker(
         apps = withContext(Dispatchers.Default) { PhoneAccess.launchableApps(context) }
     }
 
-    Column(Modifier.fillMaxSize().background(Palette.Lavender)) {
+    Column(Modifier.fillMaxSize().background(background)) {
         Column(Modifier.padding(horizontal = 18.dp).padding(top = 8.dp)) {
-            BackLink("Back", onBack)
+            if (showBack) BackLink("Back", onBack)
             Text(title, style = Type.Title.copy(fontSize = 26.sp))
             Text(subtitle, style = Type.Body.copy(color = Palette.Muted))
             Spacer(Modifier.height(10.dp))
@@ -348,7 +239,7 @@ private fun AppPicker(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(Palette.Lavender)
+                .background(background)
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(18.dp),
         ) {

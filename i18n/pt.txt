@@ -12,8 +12,6 @@
 012	Uma vibração quando você faz carinho em {0}, e toques suaves ao tocar
 013	um foco
 014	Um novo começo: nada no período anterior.
-016	Um amiguinho para
-017	Um amiguinho para\nrolar menos a tela
 018	um pouco preocupado
 019	Uma prévia. Escolha Ao vivo para ver o céu de verdade.
 020	uma olhadinha
@@ -91,7 +89,6 @@
 099	fones de ouvido
 100	Olá, coruja da noite
 101	Ajuda
-102	Oi! Eu sou seu blob.
 103	Casa
 104	Widgets da tela inicial
 105	Casa
@@ -112,10 +109,8 @@
 122	Vi {0} pela última vez {1}
 123	Semana passada
 124	Depois
-125	rolar menos a tela
 126	Vamos lá!
 127	Vamos fazer a próxima semana um sonho.
-128	Vamos nos conhecer
 129	Permite que o Blob mostre quantas vezes você realmente abriu cada app hoje.
 130	Nível {0}
 131	Lilás
@@ -131,7 +126,6 @@
 141	Eu
 142	Menta
 143	Mês
-144	Mais cores e chapéus se desbloqueiam ao subir de nível.
 145	Mais idiomas
 146	Mais em breve
 147	Quase limpo
@@ -170,7 +164,6 @@
 182	Celular para baixo, blob para cima
 183	Escolha uma cor
 184	Escolha Cor, Chapéu ou Nome para mudar o visual de {0}. Toque em {1} para dizer oi.
-186	Escolha os que você abre sem pensar. Você pode mudar isso quando quiser.
 187	Prévia do clima
 188	Chuva
 189	Chuva (prévia)
@@ -277,7 +270,6 @@
 307	Tudo pronto!
 308	Você está indo muito bem hoje!
 309	Seu blob
-310	Seu blob pausa você antes dos apps que você quer usar menos e cresce toda vez que você se afasta, foca ou termina uma tarefa.
 311	Suas moedas
 312	Suas trocas de nome grátis acabaram. Uma troca custa {0} moedas; você tem {1}. Ganhe mais com tarefas, foco e afastamentos.
 313	Suas trocas de nome grátis acabaram. Esta troca custa {0} moedas (você tem {1}).
@@ -437,3 +429,28 @@
 470	Privacidade
 471	Política de privacidade
 472	O que o Blob guarda e por que quase nada sai do seu celular
+473	Adicionado às suas tarefas.
+474	Fazer uma sessão de foco de 25 minutos
+475	Focar melhor
+476	Terminar minhas tarefas
+477	Começar
+478	Oi! Sou um pequeno blob e adoraria morar com você. Como você quer me chamar?
+479	Deixar o celular em outro cômodo por uma hora
+480	Vamos lá
+481	Mais cores são liberadas conforme {0} cresce.
+482	Sem conta. Tudo fica no seu celular.
+483	Nada de celular 30 minutos antes de dormir
+484	Escolha uma cor para {0}
+485	Escolha quantos quiser.
+486	Escolha os que você abre sem pensar. {0} vai te pausar antes. Você pode mudar isso quando quiser.
+487	Rolar menos a tela
+488	Sortear
+489	Estudar melhor
+490	Estudar 25 minutos sem o celular
+491	Com o que você gostaria de ajuda?
+492	Desacelerar à noite
+493	Anotar três coisas para fazer hoje
+494	Sua casa aconchegante está pronta. Vamos ver.
+495	Seu pequeno amigo do foco.
+496	Seus primeiros passos
+497	{0} se mudou!
