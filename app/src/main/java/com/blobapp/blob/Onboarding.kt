@@ -206,15 +206,16 @@ private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
         if (welcomePlayed) return@LaunchedEffect
         delay(120)
         Sound.play("hop", 0.3f)
+        // one unbroken movement: the arm starts lifting while he is still springing up, so the
+        // entrance flows straight into the wave, and the wave flows straight into the rise
         coroutineScope {
             launch { grow.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 140f)) }
-            delay(650)
-            wave.animateTo(1f, tween(600, easing = Smooth))
-            delay(2400)
-            launch { wave.animateTo(0f, tween(520, easing = Smooth)) }
-            delay(220)
-            launch { rise.animateTo(1f, tween(1000, easing = Smooth)) }
-            delay(420)
+            delay(300)
+            wave.animateTo(1f, tween(700, easing = Smooth))
+            delay(2300)
+            launch { wave.animateTo(0f, tween(650, easing = Smooth)) }
+            launch { rise.animateTo(1f, tween(1100, easing = Smooth)) }
+            delay(450)
             launch { words.animateTo(1f, tween(750, easing = Smooth)) }
             delay(520)
             button.animateTo(1f, tween(650, easing = Smooth))
@@ -243,6 +244,7 @@ private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
             color = BlobColors[0],
             description = "Mochi",
             wave = wave.value,
+            joy = 1f, // beaming from his very first frame, so his face never changes mid-entrance
         )
         Column(
             Modifier
