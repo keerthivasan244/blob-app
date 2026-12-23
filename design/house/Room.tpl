@@ -100,10 +100,10 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
   <!-- shared paints -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <pattern id="wpG" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#F3EEFF"/><rect x="0" width="9" height="28" fill="#ECE4FF"/><circle cx="19" cy="9" r="1.7" fill="#D3C6FB"/><circle cx="16" cy="12" r="1.7" fill="#D3C6FB"/><circle cx="22" cy="12" r="1.7" fill="#D3C6FB"/><circle cx="19" cy="15" r="1.7" fill="#D3C6FB"/><circle cx="19" cy="12" r="1.5" fill="#FFC6D6"/></pattern>
+      @@WP_G@@
       <pattern id="wpSun" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#FFF7E2"/><rect x="0" width="9" height="28" fill="#FFEEC4"/><circle cx="19" cy="12" r="3" fill="#F8D98A"/><circle cx="19" cy="12" r="1.3" fill="#FFFFFF"/></pattern>
-      <pattern id="wpB" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#FFF1EC"/><path d="M12 6l3 6-3 6-3-6z" fill="#FFE0D5"/><circle cx="0" cy="0" r="1.6" fill="#F9C9B8"/><circle cx="24" cy="24" r="1.6" fill="#F9C9B8"/><circle cx="0" cy="24" r="1.6" fill="#F9C9B8"/><circle cx="24" cy="0" r="1.6" fill="#F9C9B8"/></pattern>
-      <linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6DFFB"/><stop offset="1" stop-color="#FBF9FF"/></linearGradient>
+      @@WP_B@@
+      <linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9DBC8"/><stop offset="1" stop-color="#F6EDE1"/></linearGradient><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3" stop-opacity="0.7"/><stop offset="0.75" stop-color="#FFE3A3" stop-opacity="0.18"/><stop offset="1" stop-color="#FFE3A3" stop-opacity="0"/></linearGradient><radialGradient id="warmth" gradientUnits="userSpaceOnUse" cx="200" cy="260" r="520"><stop offset="0" stop-color="#FFC979" stop-opacity="0.22"/><stop offset="0.55" stop-color="#FFB066" stop-opacity="0.1"/><stop offset="1" stop-color="#7A4320" stop-opacity="0.2"/></radialGradient>
       <linearGradient id="shadeL" gradientUnits="userSpaceOnUse" x1="80" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#2A1F5C" stop-opacity="0.04"/><stop offset="1" stop-color="#2A1F5C" stop-opacity="0.2"/></linearGradient>
       <linearGradient id="shadeR" gradientUnits="userSpaceOnUse" x1="310" y1="0" x2="390" y2="0"><stop offset="0" stop-color="#2A1F5C" stop-opacity="0.04"/><stop offset="1" stop-color="#2A1F5C" stop-opacity="0.2"/></linearGradient>
       <linearGradient id="floorShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A2A12" stop-opacity="0.28"/><stop offset="0.45" stop-color="#4A2A12" stop-opacity="0.06"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.08"/></linearGradient>
@@ -132,7 +132,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <linearGradient id="quilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC2A4"/><stop offset="1" stop-color="#FF9F7A"/></linearGradient>
       <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE38A" stop-opacity="0.95"/><stop offset="1" stop-color="#FFE38A" stop-opacity="0"/></radialGradient>
       <radialGradient id="jarGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF2A8" stop-opacity="1"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient>
-      <radialGradient id="rug" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#EEE8FF"/><stop offset="1" stop-color="#D9CFFB"/></radialGradient>
+      <radialGradient id="rug" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#F6EEDF"/><stop offset="1" stop-color="#E7DAC3"/></radialGradient>
       <radialGradient id="rugB" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#FFEDE4"/><stop offset="1" stop-color="#FFD4C2"/></radialGradient>
       <radialGradient id="body" cx="36%" cy="26%" r="78%"><stop offset="0" stop-color="{{col.light}}"/><stop offset="0.55" stop-color="{{col.main}}" stop-opacity="0.92"/><stop offset="1" stop-color="{{col.main}}"/></radialGradient><linearGradient id="bodyShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.4" stop-color="#2A1C6B" stop-opacity="0"/><stop offset="1" stop-color="#2A1C6B" stop-opacity="0.38"/></linearGradient><linearGradient id="bodyRim" x1="0.2" y1="0.2" x2="0.85" y2="1"><stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.32"/></linearGradient><radialGradient id="bodyGloss" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><clipPath id="mochiClip"><path d="M100 42C158 42 183 92 182 136C181 168 166 178 100 178C34 178 19 168 18 136C17 92 42 42 100 42Z"/></clipPath>
       <radialGradient id="piggy" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFD3E0"/><stop offset="1" stop-color="#F59AB8"/></radialGradient>
@@ -189,10 +189,10 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       @@SHOP_G_WALL@@
 
       <!-- mailbox -->
-      <rect x="176" y="322" width="40" height="28" rx="9" fill="#F06FA8" stroke="#C84C83" stroke-width="1.5"/>
-      <rect x="182" y="331" width="28" height="4" rx="2" fill="#A0294F"/>
-      <path d="M186 322l6-8 6 8" fill="#FFFFFF" stroke="#DED4FF"/>
-      <rect x="214" y="312" width="4" height="18" fill="#A0294F"/><rect x="214" y="312" width="11" height="7" fill="#A0294F"/>
+      <rect x="176" y="322" width="40" height="28" rx="9" fill="#7F8E5F" stroke="#5E6B47" stroke-width="1.5"/>
+      <rect x="182" y="331" width="28" height="4" rx="2" fill="#4E5A3B"/>
+      <path d="M186 322l6-8 6 8" fill="#FFFBF3" stroke="#E2D2BD"/>
+      <rect x="214" y="312" width="4" height="18" fill="#8A5634"/><rect x="214" y="312" width="11" height="7" fill="#C27A3E"/>
       <path d="M178 352h36" stroke="#3B2A6B" stroke-opacity="0.12" stroke-width="4"/>
 
       <!-- growth marks on the corner -->
@@ -211,8 +211,8 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
 
       <!-- rug -->
       <g transform="translate(0 -40)"><ellipse cx="215" cy="700" rx="124" ry="34" fill="#3B2A6B" opacity="0.1"/>
-      <ellipse cx="215" cy="696" rx="122" ry="32" fill="url(#rug)" stroke="#C3B6F3" stroke-width="2"/>
-      <ellipse cx="215" cy="696" rx="102" ry="24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="7 6"/>
+      <ellipse cx="215" cy="696" rx="122" ry="32" fill="#A9B68A" stroke="#8D9B6C" stroke-width="2"/><ellipse cx="215" cy="696" rx="110" ry="28" fill="url(#rug)"/>
+      <ellipse cx="215" cy="696" rx="88" ry="21" fill="none" stroke="#B9C59B" stroke-width="7"/><ellipse cx="215" cy="696" rx="56" ry="13" fill="none" stroke="#D3DABD" stroke-width="5"/>
       <sc-if value="{{hasStarRug}}" hint-placeholder-val="{{ false }}"><g fill="#FFD66B"><path d="M150 690l2 4 4 1-4 1-2 4-2-4-4-1 4-1z"/><path d="M280 700l2 4 4 1-4 1-2 4-2-4-4-1 4-1z"/><path d="M214 714l2 4 4 1-4 1-2 4-2-4-4-1 4-1z"/><path d="M246 680l2 4 4 1-4 1-2 4-2-4-4-1 4-1z"/></g></sc-if></g>
 
       <!-- sunlight from the window, projected onto the floor -->
@@ -223,7 +223,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <g transform="translate(-60 2.2)"><sc-if value="{{lampOn}}" hint-placeholder-val="{{ false }}"><ellipse cx="226" cy="446" rx="50" ry="32" fill="url(#glow)"/></sc-if>
       <path d="M210 454l-8-34 20-11" stroke="#4E4A70" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <ellipse cx="210" cy="455" rx="13" ry="3.5" fill="#4E4A70"/>
-      <path d="M214 400l17-5 13 17-28 7z" fill="#FF9466" stroke="#D9703F" stroke-width="1.5" stroke-linejoin="round"/></g>
+      <path d="M214 400l17-5 13 17-28 7z" fill="#7F8E5F" stroke="#5E6B47" stroke-width="1.5" stroke-linejoin="round"/><path d="M216 418l28-7" stroke="#FFE7B0" stroke-width="2.5" stroke-linecap="round"/></g>
       <g transform="translate(17 3.4)">
       <ellipse cx="258" cy="455" rx="18" ry="3" fill="#3B2A6B" opacity="0.18"/>
       <ellipse cx="258" cy="440" rx="17" ry="13" fill="url(#piggy)" stroke="#D97399" stroke-width="1.5"/>
@@ -255,11 +255,13 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
         <path d="M340 690c-18 2-28-10-26-18 14-4 26 4 26 18z" fill="#5DC18C" stroke="#3A9566" stroke-width="1.2"/><path d="M362 688c16 4 28-6 27-14-13-5-26 2-27 14z" fill="#4FB37E" stroke="#3A9566" stroke-width="1.2"/>
         <path d="M324 650c-8-6-12-12-14-18" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.5" fill="none"/>
       </g>
-      <path d="M324 722h52l-6 46h-40z" fill="#E8876B" stroke="#C9674D" stroke-width="1.5" stroke-linejoin="round"/><rect x="320" y="716" width="60" height="10" rx="4" fill="#D9705A"/><path d="M330 740h40" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3"/>
+      <path d="M324 722h52l-6 46h-40z" fill="#A9A498" stroke="#878275" stroke-width="1.5" stroke-linejoin="round"/><rect x="320" y="716" width="60" height="10" rx="4" fill="#9A9588"/><rect x="345" y="738" width="10" height="8" rx="1.5" fill="#F2C14E" stroke="#B88A1C"/><path d="M330 740h40" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3"/>
 
       @@SHOP_G_FRONT@@
 
-      <sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.26"/><circle cx="156" cy="470" r="32" fill="url(#glow)"/><ellipse cx="222" cy="448" rx="54" ry="34" fill="url(#glow)"/></sc-if>
+      <sc-if value="{{wSun}}" hint-placeholder-val="{{ true }}"><g style="mix-blend-mode:screen" opacity="0.9"><polygon points="150,160 196,160 110,640 -10,640" fill="url(#beam)"/><polygon points="204,160 246,160 196,640 120,640" fill="url(#beam)" opacity="0.75"/></g></sc-if>
+      <rect width="390" height="844" fill="url(#warmth)" style="pointer-events:none"/>
+<sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.36"/><circle cx="156" cy="470" r="32" fill="url(#glow)"/><ellipse cx="222" cy="448" rx="54" ry="34" fill="url(#glow)"/></sc-if>
       @@SHOP_G_GLOW@@
     </svg>
 
@@ -292,9 +294,9 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <!-- calendar: streak hearts -->
       <path d="M152 214h52" stroke="#3B2A6B" stroke-opacity="0.12" stroke-width="5"/>
       <rect x="150" y="156" width="54" height="56" rx="6" fill="#FFFFFF" stroke="#E2D6FA" stroke-width="1.5"/>
-      <rect x="150" y="156" width="54" height="14" rx="6" fill="#F06FA8"/><rect x="150" y="163" width="54" height="7" fill="#F06FA8"/>
+      <rect x="150" y="156" width="54" height="14" rx="6" fill="#C97B52"/><rect x="150" y="163" width="54" height="7" fill="#C97B52"/>
       <circle cx="163" cy="154" r="2.6" fill="#4535B8"/><circle cx="191" cy="154" r="2.6" fill="#4535B8"/>
-      <g fill="#F06FA8"><path d="M160 181c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/><path d="M172 181c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/><path d="M184 181c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/><path d="M196 181c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/><path d="M160 195c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/></g>
+      <g fill="#D9785A"><path d="M160 181c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/><path d="M172 181c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/><path d="M184 181c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/><path d="M196 181c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/><path d="M160 195c-2-3-5-1-3.5 2l3.5 3.5 3.5-3.5c1.5-3-1.5-5-3.5-2z"/></g>
       <g fill="#EEE8FF"><rect x="169" y="193" width="6" height="6" rx="1.5"/><rect x="181" y="193" width="6" height="6" rx="1.5"/><rect x="193" y="193" width="6" height="6" rx="1.5"/></g>
 
       @@SHOP_F_WALL@@
@@ -324,8 +326,8 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <path class="tw" d="M340 214l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z" fill="#FFD66B"/>
 
       <!-- rug, egg, toolbox -->
-      <g transform="translate(0 -36)"><ellipse cx="214" cy="716" rx="112" ry="30" fill="url(#rugB)" stroke="#F2B9A4" stroke-width="2"/>
-      <ellipse cx="214" cy="716" rx="92" ry="22" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="7 6"/></g>
+      <g transform="translate(0 -36)"><ellipse cx="214" cy="716" rx="112" ry="30" fill="#A9B68A" stroke="#8D9B6C" stroke-width="2"/><ellipse cx="214" cy="716" rx="101" ry="26" fill="url(#rugB)"/>
+      <ellipse cx="214" cy="716" rx="80" ry="19" fill="none" stroke="#B9C59B" stroke-width="6"/><ellipse cx="214" cy="716" rx="50" ry="12" fill="none" stroke="#D3DABD" stroke-width="4"/></g>
       <g transform="translate(-262 10)">
       <ellipse cx="350" cy="702" rx="28" ry="6" fill="#3B2A6B" opacity="0.15"/>
       <ellipse cx="350" cy="672" rx="15" ry="19" fill="#FFF6D6" stroke="#E9B949" stroke-width="1.5"/>
@@ -335,9 +337,9 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <path d="M334 686l6 4M346 688l5 3M358 686l6 3" stroke="#8A5634" stroke-width="1.2"/>
       </g>
       <ellipse cx="320" cy="736" rx="32" ry="5" fill="#3B2A6B" opacity="0.15"/>
-      <rect x="292" y="708" width="58" height="26" rx="5" fill="#5AAEF0" stroke="#2F7FC2" stroke-width="1.5"/>
-      <path d="M292 718h58" stroke="#2F7FC2" stroke-width="1.5"/>
-      <path d="M311 708v-7h20v7" stroke="#1F5C99" stroke-width="3" fill="none"/>
+      <rect x="292" y="708" width="58" height="26" rx="5" fill="#8A9A6B" stroke="#5E6B47" stroke-width="1.5"/>
+      <path d="M292 718h58" stroke="#5E6B47" stroke-width="1.5"/>
+      <path d="M311 708v-7h20v7" stroke="#4E5A3B" stroke-width="3" fill="none"/>
       <rect x="316" y="715" width="10" height="6" rx="1.5" fill="#FFD66B" stroke="#B88A1C"/>
 
       @@SHOP_F_FRONT@@
@@ -345,7 +347,9 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <!-- stairs down: the doorway in the left wall (tap to go downstairs) -->
       @@STAIRS_DOWN@@
 
-      <sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.3"/></sc-if>
+      <sc-if value="{{wSun}}" hint-placeholder-val="{{ true }}"><g style="mix-blend-mode:screen" opacity="0.9"><polygon points="222,160 256,160 190,600 90,600" fill="url(#beam)"/><polygon points="262,160 292,160 270,600 200,600" fill="url(#beam)" opacity="0.75"/></g></sc-if>
+      <rect width="390" height="844" fill="url(#warmth)" style="pointer-events:none"/>
+<sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.3"/></sc-if>
       @@SHOP_F_GLOW@@
     </svg>
 
@@ -367,7 +371,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
         <sc-if value="{{hatFlowers}}" hint-placeholder-val="{{ false }}"><path d="M50 58Q100 14 150 58" stroke="#4FA872" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="48.9" cy="60.9" rx="7.2" ry="3.3" transform="rotate(-40.2 48.9 60.9)" fill="#7FD3A6" stroke="#4FA872" stroke-width="1.2"/><ellipse cx="67.7" cy="35.6" rx="7.2" ry="3.3" transform="rotate(63.4 67.7 35.6)" fill="#7FD3A6" stroke="#4FA872" stroke-width="1.2"/><ellipse cx="89.0" cy="27.9" rx="7.2" ry="3.3" transform="rotate(80.5 89.0 27.9)" fill="#7FD3A6" stroke="#4FA872" stroke-width="1.2"/><ellipse cx="111.0" cy="27.9" rx="7.2" ry="3.3" transform="rotate(99.5 111.0 27.9)" fill="#7FD3A6" stroke="#4FA872" stroke-width="1.2"/><ellipse cx="132.3" cy="35.6" rx="7.2" ry="3.3" transform="rotate(116.6 132.3 35.6)" fill="#7FD3A6" stroke="#4FA872" stroke-width="1.2"/><ellipse cx="151.1" cy="60.9" rx="7.2" ry="3.3" transform="rotate(40.2 151.1 60.9)" fill="#7FD3A6" stroke="#4FA872" stroke-width="1.2"/><circle cx="62.8" cy="40.9" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="67.3" cy="45.3" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="64.5" cy="51.0" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="58.2" cy="50.1" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="57.1" cy="43.8" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="62.0" cy="46.2" r="3.1" fill="#F08A3C"/><circle cx="61.1" cy="45.2" r="1.0" fill="#FFFFFF" opacity="0.7"/><circle cx="80.0" cy="30.8" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="86.3" cy="33.9" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="85.3" cy="40.8" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="78.4" cy="42.1" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="75.1" cy="35.8" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="81.0" cy="36.7" r="3.5" fill="#FFC93D"/><circle cx="80.0" cy="35.6" r="1.1" fill="#FFFFFF" opacity="0.7"/><circle cx="100.0" cy="25.9" r="7.0" fill="#FF8FB1" stroke="#E8668F" stroke-width="1.3"/><circle cx="107.2" cy="31.2" r="7.0" fill="#FF8FB1" stroke="#E8668F" stroke-width="1.3"/><circle cx="104.5" cy="39.6" r="7.0" fill="#FF8FB1" stroke="#E8668F" stroke-width="1.3"/><circle cx="95.5" cy="39.6" r="7.0" fill="#FF8FB1" stroke="#E8668F" stroke-width="1.3"/><circle cx="92.8" cy="31.2" r="7.0" fill="#FF8FB1" stroke="#E8668F" stroke-width="1.3"/><circle cx="100.0" cy="33.5" r="4.3" fill="#FFD66B"/><circle cx="98.7" cy="32.1" r="1.4" fill="#FFFFFF" opacity="0.7"/><circle cx="120.5" cy="30.9" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="125.0" cy="36.3" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="121.2" cy="42.2" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="114.4" cy="40.5" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="113.9" cy="33.5" r="5.6" fill="#FFFFFF" stroke="#F2B8CC" stroke-width="1.3"/><circle cx="119.0" cy="36.7" r="3.5" fill="#FFC93D"/><circle cx="118.0" cy="35.6" r="1.1" fill="#FFFFFF" opacity="0.7"/><circle cx="137.4" cy="40.8" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="142.9" cy="44.0" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="141.6" cy="50.2" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="135.3" cy="50.9" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="132.7" cy="45.1" r="5.0" fill="#FFD66B" stroke="#E8A93A" stroke-width="1.3"/><circle cx="138.0" cy="46.2" r="3.1" fill="#F08A3C"/><circle cx="137.1" cy="45.2" r="1.0" fill="#FFFFFF" opacity="0.7"/><!--/flowers--></sc-if>
         <sc-if value="{{glasses}}" hint-placeholder-val="{{ false }}"><path d="M40 98H60M140 98H160" stroke="#1F1B4D" stroke-width="5" stroke-linecap="round"/></sc-if>
       </svg>
-      <rect x="193.3" y="468.6" width="6" height="100.8" rx="2.5" fill="#5B4BD6"/><rect x="194.3" y="470.6" width="1.6" height="96.8" rx="0.8" fill="#8E7CF0"/><rect x="231.1" y="468.6" width="6" height="100.8" rx="2.5" fill="#5B4BD6"/><rect x="232.1" y="470.6" width="1.6" height="96.8" rx="0.8" fill="#8E7CF0"/><rect x="193.7" y="468.6" width="42.9" height="15.1" rx="5" fill="#7A68E8" stroke="#5B4BD6" stroke-width="1.5"/><path d="M198.7 472.1H231.6" stroke="#A797F5" stroke-width="1.6" stroke-linecap="round"/><rect x="205.1" y="483.7" width="5" height="42.9" rx="2" fill="#6A57DE"/><rect x="220.2" y="483.7" width="5" height="42.9" rx="2" fill="#6A57DE"/>
+      <rect x="193.3" y="468.6" width="6" height="100.8" rx="2.5" fill="#6F7E55"/><rect x="194.3" y="470.6" width="1.6" height="96.8" rx="0.8" fill="#9DAC7E"/><rect x="231.1" y="468.6" width="6" height="100.8" rx="2.5" fill="#6F7E55"/><rect x="232.1" y="470.6" width="1.6" height="96.8" rx="0.8" fill="#9DAC7E"/><rect x="193.7" y="468.6" width="42.9" height="15.1" rx="5" fill="#8A9A6B" stroke="#6F7E55" stroke-width="1.5"/><path d="M198.7 472.1H231.6" stroke="#B3C097" stroke-width="1.6" stroke-linecap="round"/><rect x="205.1" y="483.7" width="5" height="42.9" rx="2" fill="#76855B"/><rect x="220.2" y="483.7" width="5" height="42.9" rx="2" fill="#76855B"/>
     </sc-if>
     <sc-if value="{{onFloor}}" hint-placeholder-val="{{ true }}">
       <g id="mochiShadow"><ellipse cx="{{blob.cx}}" cy="{{blob.sy}}" rx="56" ry="7" fill="#1F1B4D" opacity="0.18"/></g>
@@ -403,7 +407,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <mask id="railMask" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="844">@@STAIR_RAIL_MASK@@</mask>
       @@STAIR_RAIL@@
       <g mask="url(#railMask)">
-        <sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.26"/><circle cx="156" cy="470" r="32" fill="url(#glow)"/><ellipse cx="222" cy="448" rx="54" ry="34" fill="url(#glow)"/></sc-if>
+        <sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if><sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.36"/><circle cx="156" cy="470" r="32" fill="url(#glow)"/><ellipse cx="222" cy="448" rx="54" ry="34" fill="url(#glow)"/></sc-if>
       </g>
     </svg>
   </div>
@@ -412,20 +416,20 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
 
   <!-- top bar: level with glimmering XP, and coins -->
   <div style="position:absolute;left:16px;right:16px;top:44px;display:flex;justify-content:flex-start;align-items:center;gap:10px">
-    <div id="hudLevel" role="img" aria-label="Level 3, 86 XP to level 4" style="height:48px;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px;border:0;border-radius:24px;background:rgba(255,255,255,0.94);box-shadow:0 6px 18px rgba(31,27,77,0.16);font-family:'Nunito',sans-serif">
-      <span style="width:36px;height:36px;border-radius:18px;background:#5B4BD6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;position:relative">3<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="position:absolute;right:-3px;top:-3px"><path d="M6 0l1.6 4.4L12 6l-4.4 1.6L6 12 4.4 7.6 0 6l4.4-1.6z" fill="#FFD23F"/></svg></span>
+    <div id="hudLevel" role="img" aria-label="Level 3, 86 XP to level 4" style="height:48px;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px;border:0;border-radius:24px;background:rgba(255,248,238,0.94);box-shadow:0 6px 18px rgba(74,51,36,0.18);font-family:'Nunito',sans-serif">
+      <span style="width:36px;height:36px;border-radius:18px;background:#2F2A3E;color:#FFF8EE;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;position:relative">3<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="position:absolute;right:-3px;top:-3px"><path d="M6 0l1.6 4.4L12 6l-4.4 1.6L6 12 4.4 7.6 0 6l4.4-1.6z" fill="#FFD23F"/></svg></span>
       <span style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
-        <span style="font-size:13px;font-weight:800;color:#1F1B4D">86 XP to level 4</span>
-        <span style="width:104px;height:9px;border-radius:5px;background:#E6E0FF;overflow:hidden;position:relative;display:block">
-          <span style="position:absolute;left:0;top:0;bottom:0;width:45px;border-radius:5px;background:linear-gradient(90deg,#8F7FF0,#5B4BD6 60%,#FFC43D);overflow:hidden;display:block"><span class="glint"></span></span>
+        <span style="font-size:13px;font-weight:800;color:#3A2F28">86 XP to level 4</span>
+        <span style="width:104px;height:9px;border-radius:5px;background:#E9DCC9;overflow:hidden;position:relative;display:block">
+          <span style="position:absolute;left:0;top:0;bottom:0;width:45px;border-radius:5px;background:linear-gradient(90deg,#E9A94B,#F5C451 70%,#FFE08A);overflow:hidden;display:block"><span class="glint"></span></span>
         </span>
       </span>
     </div>
-    <div id="hudCoins" role="img" aria-label="{{coinLabel}}" style="margin-left:auto;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;border:0;border-radius:24px;background:rgba(255,255,255,0.94);box-shadow:0 6px 18px rgba(31,27,77,0.16)">
+    <div id="hudCoins" role="img" aria-label="{{coinLabel}}" style="margin-left:auto;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;border:0;border-radius:24px;background:rgba(255,248,238,0.94);box-shadow:0 6px 18px rgba(74,51,36,0.18)">
       <span style="width:32px;height:32px;border-radius:16px;background:radial-gradient(circle at 35% 30%,#FFF1B8,#FFC43D 55%,#E59A12);box-shadow:inset 0 0 0 2px #E59A12;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;color:#8A5A0A">B<span class="glint"></span></span>
-      <span style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;color:#1F1B4D">{{coins}}</span>
+      <span style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;color:#3A2F28">{{coins}}</span>
     </div>
-    <button type="button" class="gear" onClick="{{open.settings}}" aria-label="Settings" style="flex:none;width:48px;height:48px;margin-left:-2px;padding:0;border:0;border-radius:24px;background:rgba(255,255,255,0.94);box-shadow:0 6px 18px rgba(31,27,77,0.16);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;outline:none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B4BD6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.26,9.75 L22.02,10.07 L22.02,13.93 L19.26,14.25 L18.72,15.55 L20.44,17.72 L17.72,20.44 L15.55,18.72 L14.25,19.26 L13.93,22.02 L10.07,22.02 L9.75,19.26 L8.45,18.72 L6.28,20.44 L3.56,17.72 L5.28,15.55 L4.74,14.25 L1.98,13.93 L1.98,10.07 L4.74,9.75 L5.28,8.45 L3.56,6.28 L6.28,3.56 L8.45,5.28 L9.75,4.74 L10.07,1.98 L13.93,1.98 L14.25,4.74 L15.55,5.28 L17.72,3.56 L20.44,6.28 L18.72,8.45Z" stroke-width="1.9"/><circle cx="12" cy="12" r="3.1"/></svg></button>
+    <button type="button" class="gear" onClick="{{open.settings}}" aria-label="Settings" style="flex:none;width:48px;height:48px;margin-left:-2px;padding:0;border:0;border-radius:24px;background:rgba(255,248,238,0.94);box-shadow:0 6px 18px rgba(74,51,36,0.18);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;outline:none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.26,9.75 L22.02,10.07 L22.02,13.93 L19.26,14.25 L18.72,15.55 L20.44,17.72 L17.72,20.44 L15.55,18.72 L14.25,19.26 L13.93,22.02 L10.07,22.02 L9.75,19.26 L8.45,18.72 L6.28,20.44 L3.56,17.72 L5.28,15.55 L4.74,14.25 L1.98,13.93 L1.98,10.07 L4.74,9.75 L5.28,8.45 L3.56,6.28 L6.28,3.56 L8.45,5.28 L9.75,4.74 L10.07,1.98 L13.93,1.98 L14.25,4.74 L15.55,5.28 L17.72,3.56 L20.44,6.28 L18.72,8.45Z" stroke-width="1.9"/><circle cx="12" cy="12" r="3.1"/></svg></button>
   </div>
 
 @@SHEET@@

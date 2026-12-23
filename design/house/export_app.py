@@ -134,8 +134,8 @@ def main():
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>{faces}
 html,body{{margin:0;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}}
-html{{background:#3B2F6E}}
-html.wide{{background:radial-gradient(120% 70% at 50% 35%,#5A4BA8,#2E2560 70%)}}
+html{{background:#3A2B22}}
+html.wide{{background:radial-gradient(120% 70% at 50% 35%,#6E4E38,#2C1F18 70%)}}
 #stage{{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden}}
 html.wide #stage{{box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 60px rgba(0,0,0,0.35)}}
 #hud{{position:absolute;left:0;top:0;width:390px;height:100px;pointer-events:none}}

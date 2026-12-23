@@ -3,6 +3,7 @@ import os
 from geo import *
 from parts import *
 from furn import desk
+import cozy
 import items
 import re
 
@@ -63,8 +64,17 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
     parts_ = t.split('@@FLOOR@@')
     assert len(parts_) == 3
     t = parts_[0] + floor().replace('floorClip', 'floorClipG') + parts_[1] + floor().replace('floorClip', 'floorClipF') + parts_[2]
+    # the cozy palette: the room itself is drawn warm; Mochi, the piggy bank, the top bar and the
+    # shop's own items keep their colours
+    t = cozy.warm_except(t, [('<!-- Mochi: follows you', '<!-- the stair railing'),
+                             ('<g transform="translate(17 3.4)">', 'fill="url(#gold)" stroke="#C98A12"/></g>'),
+                             ('<!-- top bar', '@@SHEET@@')])
+    rep['@@WP_G@@'] = cozy.wallpaper('wpG', '#EFE3D3', '#D9B97A')
+    rep['@@WP_B@@'] = cozy.wallpaper('wpB', '#F1E4D4', '#D9B97A')
     for k, v in rep.items():
         assert k in t, k
+        if not k.startswith(('@@SHOP_', '@@SHEET', '@@SCRIPT', '@@TITLE', '@@WP_')):
+            v = cozy.warm(v)
         t = t.replace(k, v)
     assert '@@' not in t
     return t

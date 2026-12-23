@@ -44,10 +44,10 @@ def fridge():
     top = [wallR(330, 300), wallR(382, 300), wallR(382, 292), wallR(330, 292)]
     sh = [wallR(326, 520), wallR(386, 520), (386, 660), (318, 566)]
     return (f'<polygon points="{pts(sh)}" fill="#3B2A6B" opacity="0.14"/>'
-            f'<polygon points="{pts(face)}" fill="url(#fridgeG)" stroke="#5FA889" stroke-width="2" stroke-linejoin="round"/>'
-            f'<polygon points="{pts(top)}" fill="#E2F6EC" stroke="#5FA889" stroke-width="1.5"/>'
-            f'<path d="M{div[0][0]} {div[0][1]}L{div[1][0]} {div[1][1]}" stroke="#5FA889" stroke-width="2.5"/>'
-            f'<path d="M{h1[0][0]} {h1[0][1]}L{h1[1][0]} {h1[1][1]}M{h2[0][0]} {h2[0][1]}L{h2[1][0]} {h2[1][1]}" stroke="#7E8AA8" stroke-width="5" stroke-linecap="round"/>'
+            f'<polygon points="{pts(face)}" fill="url(#fridgeG)" stroke="#A86A43" stroke-width="2" stroke-linejoin="round"/>'
+            f'<polygon points="{pts(top)}" fill="#E2F6EC" stroke="#A86A43" stroke-width="1.5"/>'
+            f'<path d="M{div[0][0]} {div[0][1]}L{div[1][0]} {div[1][1]}" stroke="#A86A43" stroke-width="2.5"/>'
+            f'<path d="M{h1[0][0]} {h1[0][1]}L{h1[1][0]} {h1[1][1]}M{h2[0][0]} {h2[0][1]}L{h2[1][0]} {h2[1][1]}" stroke="#8E7A66" stroke-width="5" stroke-linecap="round"/>'
             f'<path d="M{h1[0][0]+1.5} {h1[0][1]}L{h1[1][0]+1.5} {h1[1][1]}M{h2[0][0]+1.5} {h2[0][1]}L{h2[1][0]+1.5} {h2[1][1]}" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>')
 
 def marks():

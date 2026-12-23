@@ -453,7 +453,7 @@
     var root = document.documentElement, wide = tx > 48;
     root.classList.toggle('wide', wide);
     var fy = Math.round(ty + 652 * s);
-    root.style.background = wide ? '' : 'linear-gradient(#E3DBF8 0,#EFEAFD ' + fy + 'px,#C08A60 ' + fy + 'px,#A87048 100%)';
+    root.style.background = wide ? '' : 'linear-gradient(#E6D8C4 0,#F1E6D8 ' + fy + 'px,#C08A60 ' + fy + 'px,#A87048 100%)';
     if (hud) {
       var hw = Math.min(w, 520);
       hud.style.width = hw + 'px';
