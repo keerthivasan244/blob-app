@@ -15,7 +15,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
+import kotlin.random.Random
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
@@ -89,25 +95,98 @@ fun Blob(
         infiniteRepeatable(tween(320, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "wave",
     )
-    val breath by motion.animateFloat(
-        if (breathing) 0.9f else 0.985f,
-        if (breathing) 1.08f else 1.015f,
-        infiniteRepeatable(tween(if (breathing) 2500 else 1700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "breath",
-    )
-    val blink by motion.animateFloat(
-        1f, 1f,
-        infiniteRepeatable(keyframes { durationMillis = 4300; 1f at 3950; 0.05f at 4050; 1f at 4200 }),
-        label = "blink",
-    )
-    val bob by motion.animateFloat(
-        0f, 1f,
-        infiniteRepeatable(tween(if (mood == BlobMood.HAPPY) 420 else 1700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "bob",
-    )
-    val lift = if (breathing) 0f else bob * if (mood == BlobMood.HAPPY) 7f else 3f
+    // one clock for all his small movements; read only while drawing, so it redraws without recomposing
+    val clock = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        val start = withFrameNanos { it }
+        while (true) withFrameNanos { clock.floatValue = (it - start) / 1_000_000_000f }
+    }
+    // each Mochi gets his own rhythm, so two on one screen never move in lockstep
+    val seed = remember { Random.nextFloat() * 97f }
+    // blinks come at uneven times, now and then twice in a row, like a real blink
+    val blink = remember { Animatable(1f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(Random.nextLong(2000, 5200))
+            blink.animateTo(0.05f, tween(70, easing = LinearEasing))
+            blink.animateTo(1f, tween(140, easing = FastOutSlowInEasing))
+            if (Random.nextFloat() < 0.25f) {
+                delay(90)
+                blink.animateTo(0.05f, tween(70, easing = LinearEasing))
+                blink.animateTo(1f, tween(140, easing = FastOutSlowInEasing))
+            }
+        }
+    }
+    val happy = mood == BlobMood.HAPPY
     Canvas(modifier.semantics { contentDescription = description }) {
-        drawMochi(mood, color, hat, blink = blink, stretch = breath, lift = lift, wave = if (wave > 0f) -40f + (swing + 40f) * wave else null, raise = wave)
+        val m = Motion.at(clock.floatValue, seed, happy, breathing)
+        val raisedWave = if (wave > 0f) -40f + (swing + 40f) * wave else null
+        drawMochi(mood, color, hat, blink = blink.value, stretch = m.stretch, lift = m.lift, wave = raisedWave, raise = wave, lean = m.lean, pose = m.pose)
+    }
+}
+
+/**
+ * Mochi's idle life, worked out from the time alone: he breathes, sways his weight from foot to
+ * foot, lets his arms swing loosely, turns his face a little, glances about (quick darts that then
+ * rest, as eyes do) and his smile softens and widens. Every movement runs at its own slow pace, so
+ * together they never repeat in an obvious loop.
+ */
+private class Motion(val lift: Float, val stretch: Float, val lean: Float, val pose: MochiArt.Pose) {
+    companion object {
+        private const val TAU = 6.2831855f
+        private fun wave(t: Float, hz: Float, phase: Float) = kotlin.math.sin(TAU * hz * t + phase)
+        private fun hash(i: Int, ch: Int): Float {
+            var h = i * 374761393 + ch * 668265263
+            h = (h xor (h ushr 13)) * 1274126177
+            return ((h xor (h ushr 16)) and 0xFFFF) / 32767.5f - 1f // -1..1
+        }
+        /** Holds a value, then darts to the next one quickly and eases in: how eyes move. */
+        private fun dart(x: Float, ch: Int): Float {
+            val i = kotlin.math.floor(x).toInt()
+            val f = x - i
+            val u = (f / 0.16f).coerceIn(0f, 1f)
+            val e = u * u * (3f - 2f * u)
+            val a = hash(i, ch); val b = hash(i + 1, ch)
+            return a + (b - a) * e
+        }
+
+        fun at(t: Float, s: Float, happy: Boolean, breathing: Boolean): Motion {
+            val calm = if (breathing) 0.5f else 1f
+            // breathing: a slow swell, longer on the pause screen
+            val breathHz = if (breathing) 0.2f else 0.33f
+            val breath = wave(t, breathHz, s)
+            val stretch = if (breathing) 0.99f + 0.09f * (0.5f + 0.5f * breath) else 1f + 0.016f * breath
+            // happy: little bouncing hops; calm: a gentle float
+            val lift: Float
+            val squash: Float
+            if (breathing) { lift = 0f; squash = 0f }
+            else if (happy) {
+                val hop = kotlin.math.abs(kotlin.math.sin(TAU * 0.55f * t / 2f + s))
+                lift = 7f * hop
+                squash = (1f - hop).let { it * it * it } * 0.05f // squashes a touch as he lands
+            } else { lift = 3f * (0.5f - 0.5f * wave(t, 0.29f, s)); squash = 0f }
+            // weight shifts from foot to foot, his top leaning with it
+            val sway = wave(t, 0.17f, s * 1.3f)
+            val lean = 5f * sway * calm
+            val footL = 2.4f * (if (sway < 0f) -sway else 0f).let { it * it } * calm
+            val footR = 2.4f * (if (sway > 0f) sway else 0f).let { it * it } * calm
+            // arms swing loosely, a beat behind each other, and lift as he hops
+            val armBase = if (happy) 10f * lift / 7f else 0f
+            val armL = (6f * wave(t, 0.41f, s) + 2.5f * sway) * calm + armBase
+            val armR = (6f * wave(t, 0.41f, s + 2.2f) - 2.5f * sway) * calm + armBase
+            // glances: the eyes dart, the face follows a little behind
+            val g = t * 0.38f + s
+            val gx = 3.2f * dart(g, 1) * calm
+            val gy = 1.6f * dart(g, 2) * calm
+            val faceDx = gx * 0.8f + 1.6f * wave(t, 0.13f, s) * calm + lean * 0.35f
+            val faceDy = gy * 0.5f + 0.9f * wave(t, 0.21f, s + 1f) * calm - breath * 0.6f
+            val mouth = 1f + 0.07f * wave(t, 0.27f, s + 0.5f)
+            val squint = if (happy) 0.2f * (0.5f + 0.5f * wave(t, 0.23f, s)) + 0.25f * (lift / 7f) else 0f
+            return Motion(
+                lift, stretch - squash, lean,
+                MochiArt.Pose(faceDx, faceDy, gx, gy, armL, armR, footL, footR, mouth, squint),
+            )
+        }
     }
 }
 
@@ -124,13 +203,16 @@ fun StaticBlob(
 }
 
 /** Mochi fitted into this canvas: centred, standing on its bottom edge. [lift] is in 200-unit design space. */
-internal fun DrawScope.drawMochi(mood: BlobMood, color: BlobColor, hat: BlobHat, blink: Float = 1f, stretch: Float = 1f, lift: Float = 0f, wave: Float? = null, raise: Float = 0f) {
+internal fun DrawScope.drawMochi(
+    mood: BlobMood, color: BlobColor, hat: BlobHat, blink: Float = 1f, stretch: Float = 1f, lift: Float = 0f,
+    wave: Float? = null, raise: Float = 0f, lean: Float = 0f, pose: MochiArt.Pose = MochiArt.Pose.STILL,
+) {
     val side = size.minDimension
     drawIntoCanvas { canvas ->
         val c = canvas.nativeCanvas
         c.save()
         c.translate((size.width - side) / 2f, size.height - side - lift * side / 200f)
-        MochiArt.draw(c, side, color, hat, mood.face(), stretch = stretch, blink = blink, shadow = lift == 0f, wave = wave, raise = raise)
+        MochiArt.draw(c, side, color, hat, mood.face(), stretch = stretch, blink = blink, shadow = lift == 0f, wave = wave, raise = raise, lean = lean, pose = pose)
         c.restore()
     }
 }

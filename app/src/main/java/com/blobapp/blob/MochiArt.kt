@@ -25,6 +25,26 @@ object MochiArt {
     enum class Face { HAPPY, RUB, LOOK, CALM, SLEEPY, WORRIED, FOCUSED, HUNGRY }
 
     /**
+     * The small living movements laid over a face, in the 200-unit design space: where the face has
+     * drifted to (as if turning his head), where the pupils look, how far each arm is lifted (degrees),
+     * how high each foot is, how wide the mouth is, and how squeezed happy eyes are.
+     */
+    class Pose(
+        val faceDx: Float = 0f,
+        val faceDy: Float = 0f,
+        val gazeX: Float = 0f,
+        val gazeY: Float = 0f,
+        val armL: Float = 0f,
+        val armR: Float = 0f,
+        val footL: Float = 0f,
+        val footR: Float = 0f,
+        val mouth: Float = 1f,
+        val squint: Float = 0f,
+    ) {
+        companion object { val STILL = Pose() }
+    }
+
+    /**
      * Draws Mochi in a [size] x [size] box at the canvas origin.
      * [look] is a point in the box's own 0..200 units for the eyes to follow (with [Face.LOOK]).
      * [sparkleMillis] is the time for the sparkle and heart animation, or null for none.
@@ -46,6 +66,7 @@ object MochiArt {
         blink: Float = 1f,
         wave: Float? = null,
         raise: Float = if (wave != null) 1f else 0f,
+        pose: Pose = Pose.STILL,
     ) {
         val unit = size / 200f
         c.save()
@@ -72,7 +93,8 @@ object MochiArt {
         fun part(r: RectF, draw: () -> Unit) { fill.color = Color.BLACK; fill.shader = shade(r); draw(); fill.shader = null }
 
         for (cx in floatArrayOf(72f, 128f)) {
-            val r = RectF(cx - 17f, 168f, cx + 17f, 184f)
+            val up = if (cx < 100f) pose.footL else pose.footR
+            val r = RectF(cx - 17f, 168f - up, cx + 17f, 184f - up)
             part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
         }
         for ((cx, rot) in listOf(30f to -30f, 170f to 30f)) {
@@ -89,13 +111,18 @@ object MochiArt {
                 val ang = 30f + ((wave ?: -40f) - 30f) * k
                 val rx = 12f + 3f * k
                 val ry = 8f + 2f * k
-                c.save(); c.rotate(ang, ccx, ccy)
+                c.save()
+                c.rotate(-pose.armR * (1f - k), 158f, 126f) // the idle sway, fading out as the arm lifts
+                c.rotate(ang, ccx, ccy)
                 val r = RectF(ccx - rx, ccy - ry, ccx + rx, ccy + ry)
                 part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
                 c.restore()
                 continue
             }
-            c.save(); c.rotate(rot, cx, 132f)
+            c.save()
+            // the arm hangs from the shoulder: lifting it turns it about there
+            if (cx < 100f) c.rotate(pose.armL, 42f, 126f) else c.rotate(-pose.armR, 158f, 126f)
+            c.rotate(rot, cx, 132f)
             val r = RectF(cx - 12f, 124f, cx + 12f, 140f)
             part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
             c.restore()
@@ -104,20 +131,31 @@ object MochiArt {
         c.drawPath(SPROUT, edge)
 
         // the soft shine, as in the house
-        c.save(); c.rotate(25f, 128f, 62f)
+        c.save(); c.translate(-pose.faceDx * 0.35f, -pose.faceDy * 0.35f); c.rotate(25f, 128f, 62f)
         fill.color = Color.argb(128, 255, 255, 255); c.drawOval(RectF(113f, 54f, 143f, 70f), fill)
         c.restore()
 
         drawHat(c, hat)
 
+        // the face moves together, a little, as if he turns his head
+        c.save()
+        c.translate(pose.faceDx, pose.faceDy)
+        val gaze = if (pose.gazeX != 0f || pose.gazeY != 0f) Pair(pose.gazeX, pose.gazeY) else null
         when (face) {
             Face.RUB -> { stroke(5f); c.drawPath(RUB_EYES, line) }
-            Face.HAPPY -> { stroke(5f); c.drawPath(HAPPY_EYES, line) }
+            Face.HAPPY -> {
+                stroke(5f)
+                c.save(); c.scale(1f, 1f - 0.55f * pose.squint, 100f, 94f)
+                c.drawPath(HAPPY_EYES, line)
+                c.restore()
+            }
             Face.SLEEPY -> { stroke(5f); c.drawPath(SLEEPY_EYES, line) }
-            Face.LOOK, Face.CALM, Face.HUNGRY -> openEyes(c, look, blink, 0f, color)
-            Face.FOCUSED -> openEyes(c, look, blink, 0.38f, color)
-            Face.WORRIED -> { openEyes(c, look, blink, 0f, color, pupil = 7f); stroke(4f); c.drawPath(WORRIED_BROWS, line) }
+            Face.LOOK, Face.CALM, Face.HUNGRY -> openEyes(c, look, blink, 0f, color, gaze = gaze)
+            Face.FOCUSED -> openEyes(c, look, blink, 0.38f, color, gaze = gaze)
+            Face.WORRIED -> { openEyes(c, look, blink, 0f, color, pupil = 7f, gaze = gaze); stroke(4f); c.drawPath(WORRIED_BROWS, line) }
         }
+        // the mouth breathes a little wider and narrower
+        c.save(); c.scale(pose.mouth, 1f + (pose.mouth - 1f) * 0.6f, 100f, 127f)
         val blush = if (face == Face.WORRIED) 70 else 128
         when (face) {
             Face.RUB -> {
@@ -134,6 +172,7 @@ object MochiArt {
             Face.HAPPY -> { stroke(4.5f); c.drawPath(CAT_MOUTH, line) }
             else -> { stroke(4.5f); c.drawPath(SMILE, line) }
         }
+        c.restore()
         if (face == Face.RUB) {
             fill.color = Color.argb(204, 255, 111, 145)
             c.drawOval(RectF(42f, 109f, 74f, 127f), fill); c.drawOval(RectF(126f, 109f, 158f, 127f), fill)
@@ -141,6 +180,7 @@ object MochiArt {
             fill.color = Color.argb(blush, 255, 126, 157)
             c.drawOval(RectF(46f, 110f, 74f, 126f), fill); c.drawOval(RectF(126f, 110f, 154f, 126f), fill)
         }
+        c.restore() // face
         c.restore()
 
         if (sparkleMillis != null) drawSparkles(c, sparkleMillis)
@@ -151,7 +191,7 @@ object MochiArt {
      * The open eyes from the house: big, dark and glossy.
      * [blink] 1 = open, 0 = shut. [lid] 0..1 lowers the upper lids (a focused look). [pupil] 8 = full size.
      */
-    private fun openEyes(c: Canvas, look: Pair<Float, Float>?, blink: Float, lid: Float, color: BlobColor, pupil: Float = 8f) {
+    private fun openEyes(c: Canvas, look: Pair<Float, Float>?, blink: Float, lid: Float, color: BlobColor, pupil: Float = 8f, gaze: Pair<Float, Float>? = null) {
         val open = blink.coerceIn(0f, 1f)
         if (open < 0.2f) { stroke(5f); c.drawPath(SHUT_EYES, line); return }
         // big, glossy dark eyes with a large sparkle up top and a little one below (as in the house)
@@ -166,6 +206,9 @@ object MochiArt {
                 val m = min(3.5f, d / 20f)
                 px += dx / d * m
                 py += dy / d * m * 1.2f
+            } else if (gaze != null) {
+                px += gaze.first
+                py += gaze.second
             }
             val rx = 13f * k
             val ry = 13f * k * open
