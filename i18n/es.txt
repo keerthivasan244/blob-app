@@ -316,20 +316,20 @@
 357	Aquí te concentras. Tócalo.
 358	Elige un tiempo y una tarea, y empieza.
 359	Tócala para ver el tiempo real de fuera.
-360	La tienda para tu casa.
+360	La tienda para tu casa. Tócalo.
 361	Tus números. Tócalo.
 362	Tus números
 363	Toca una barra para ver detalles. Desliza para ir atrás en el tiempo.
-364	Invita a tus amigos.
+364	Invita a tus amigos. Tócalo.
 365	Toca la escalera para subir.
 366	La taquilla
 367	Vigila las apps que te distraen. Tócala.
 368	Añade apps y activa Blob Watcher con el botón de aquí.
 369	Cuando abras una
 370	{0} te hace una pausa primero. Aléjate para ganar XP.
-371	Colores, sombreros y un nombre nuevo.
-372	{0} sueña aquí con tu semana.
-373	Idioma, sonido, vibración y este recorrido.
+371	Colores, sombreros y un nombre nuevo. Tócalo.
+372	{0} sueña aquí con tu semana. Tócalo.
+373	Idioma, sonido, vibración y este recorrido. Tócalo.
 374	Que tengas un día precioso con {0}.
 375	Saltar
 376	Nueva etiqueta
@@ -454,3 +454,4 @@
 495	Tu pequeño amigo para concentrarte.
 496	Tus primeros pasos
 497	¡{0} ya vive contigo!
+498	Me encanta mi nuevo nombre.

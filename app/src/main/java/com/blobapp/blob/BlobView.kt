@@ -78,8 +78,15 @@ fun Blob(
     hat: BlobHat = BlobHat.NONE,
     breathing: Boolean = false,
     description: String = "Your blob",
+    waving: Boolean = false,
 ) {
     val motion = rememberInfiniteTransition(label = "mochi")
+    // a happy little wave: the raised arm swings to and fro
+    val swing by motion.animateFloat(
+        -15f, -65f,
+        infiniteRepeatable(tween(320, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "wave",
+    )
     val breath by motion.animateFloat(
         if (breathing) 0.9f else 0.985f,
         if (breathing) 1.08f else 1.015f,
@@ -98,7 +105,7 @@ fun Blob(
     )
     val lift = if (breathing) 0f else bob * if (mood == BlobMood.HAPPY) 7f else 3f
     Canvas(modifier.semantics { contentDescription = description }) {
-        drawMochi(mood, color, hat, blink = blink, stretch = breath, lift = lift)
+        drawMochi(mood, color, hat, blink = blink, stretch = breath, lift = lift, wave = if (waving) swing else null)
     }
 }
 
@@ -115,13 +122,13 @@ fun StaticBlob(
 }
 
 /** Mochi fitted into this canvas: centred, standing on its bottom edge. [lift] is in 200-unit design space. */
-internal fun DrawScope.drawMochi(mood: BlobMood, color: BlobColor, hat: BlobHat, blink: Float = 1f, stretch: Float = 1f, lift: Float = 0f) {
+internal fun DrawScope.drawMochi(mood: BlobMood, color: BlobColor, hat: BlobHat, blink: Float = 1f, stretch: Float = 1f, lift: Float = 0f, wave: Float? = null) {
     val side = size.minDimension
     drawIntoCanvas { canvas ->
         val c = canvas.nativeCanvas
         c.save()
         c.translate((size.width - side) / 2f, size.height - side - lift * side / 200f)
-        MochiArt.draw(c, side, color, hat, mood.face(), stretch = stretch, blink = blink, shadow = lift == 0f)
+        MochiArt.draw(c, side, color, hat, mood.face(), stretch = stretch, blink = blink, shadow = lift == 0f, wave = wave)
         c.restore()
     }
 }

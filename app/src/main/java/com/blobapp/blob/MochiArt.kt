@@ -44,6 +44,7 @@ object MochiArt {
         stretch: Float = 1f,
         shadow: Boolean = true,
         blink: Float = 1f,
+        wave: Float? = null,
     ) {
         val unit = size / 200f
         c.save()
@@ -74,6 +75,7 @@ object MochiArt {
             part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
         }
         for ((cx, rot) in listOf(30f to -30f, 170f to 30f)) {
+            if (wave != null && cx > 100f) continue // the waving arm is drawn in front, below
             c.save(); c.rotate(rot, cx, 132f)
             val r = RectF(cx - 12f, 124f, cx + 12f, 140f)
             part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
@@ -81,6 +83,13 @@ object MochiArt {
         }
         part(BODY_BOX) { c.drawPath(SPROUT, fill) }
         c.drawPath(SPROUT, edge)
+        // waving: the right arm raised from the shoulder, swinging by [wave] degrees
+        if (wave != null) {
+            c.save(); c.rotate(wave, 160f, 116f)
+            val r = RectF(163f, 102f, 193f, 122f)
+            part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
+            c.restore()
+        }
         // the soft shine, as in the house
         c.save(); c.rotate(25f, 128f, 62f)
         fill.color = Color.argb(128, 255, 255, 255); c.drawOval(RectF(113f, 54f, 143f, 70f), fill)

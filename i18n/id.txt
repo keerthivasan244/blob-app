@@ -316,20 +316,20 @@
 357	Tempat untuk fokus. Ketuk mejanya.
 358	Pilih durasi dan tugas, lalu mulai.
 359	Ketuk untuk melihat cuaca asli di luar.
-360	Toko untuk rumahmu.
+360	Toko untuk rumahmu. Ketuk.
 361	Angka-angkamu. Ketuk toplesnya.
 362	Angka-angkamu
 363	Ketuk batang untuk detail. Geser untuk mundur ke masa lalu.
-364	Undang teman-temanmu.
+364	Undang teman-temanmu. Ketuk.
 365	Ketuk tangga untuk naik.
 366	Loker
 367	Loker menjaga aplikasi yang mengganggumu. Ketuk lokernya.
 368	Tambahkan aplikasi, lalu nyalakan Blob Watcher dengan tombol di sini.
 369	Saat kamu membuka salah satunya
 370	{0} menghentikanmu dulu. Menjauhlah untuk dapat XP.
-371	Warna, topi, dan nama baru.
-372	{0} memimpikan minggumu di sini.
-373	Bahasa, suara, getaran, dan tur ini.
+371	Warna, topi, dan nama baru. Ketuk.
+372	{0} memimpikan minggumu di sini. Ketuk.
+373	Bahasa, suara, getaran, dan tur ini. Ketuk.
 374	Semoga harimu menyenangkan bersama {0}.
 375	Lewati
 376	Label baru
@@ -454,3 +454,4 @@
 495	Teman fokus kecilmu yang nyaman.
 496	Langkah pertamamu
 497	{0} sudah pindah!
+498	Aku suka nama baruku.

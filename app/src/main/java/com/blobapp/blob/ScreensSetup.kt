@@ -190,6 +190,7 @@ internal fun AppPicker(
         Column(Modifier.padding(horizontal = 18.dp).padding(top = 8.dp)) {
             if (showBack) BackLink("Back", onBack)
             Text(title, style = Type.Title.copy(fontSize = 26.sp))
+            Spacer(Modifier.height(10.dp))
             Text(subtitle, style = Type.Body.copy(color = Palette.Muted))
             Spacer(Modifier.height(10.dp))
         }

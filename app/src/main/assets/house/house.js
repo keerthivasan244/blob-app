@@ -25,13 +25,19 @@
   var SPOT = { g: { x: 150, y: 520 }, f: { x: 150, y: 584 } };
   function feetOf(f) { var s = SPOT[f]; return { x: s.x + 65, y: s.y + 116 }; }
 
+  // tell the app when Mochi sets off and when he has fully arrived (the tour waits for him)
+  function moving(to) { try { if (bridge.moving) bridge.moving(to); } catch (_) { /* older app */ } }
+  function settled(f) { try { if (bridge.settled) bridge.settled(f); } catch (_) { /* older app */ } }
+
   function move(to) {
     if (st.floor === to) return;
+    if (!motion.busy) moving(to);
     var up = to === 'f';
     set({ floor: to, leaving: st.floor, enter: up ? 'enterUp' : 'enterDown', leave: up ? 'leaveDown' : 'leaveUp', lookAt: null });
     later('move', 820, function () {
       set({ leaving: null, enter: '' });
       try { if (bridge.floor) bridge.floor(to); } catch (_) { /* older app */ }
+      if (!motion.busy) settled(to);
     });
   }
 
@@ -262,6 +268,7 @@
     if (st.floor === to || motion.busy || st.leaving) return;
     if (reduced || app.focusing) return move(to);
     motion.busy = true;
+    moving(to);
     set({ lookAt: null, rubbed: false });
     var from = st.floor;
     var out = from === 'g' ? [spotPt('g', 1)].concat(groundStairs(0)) : [spotPt('f', 1), upDoor(1), upDoor(0)];
@@ -279,7 +286,7 @@
       // so it never floats over the room while the house moves
       later('arrive', 820, function () {
         if (to === 'g') onStairs(true);
-        play(hops(inn), function () { onStairs(false); unpose(); motion.busy = false; });
+        play(hops(inn), function () { onStairs(false); unpose(); motion.busy = false; settled(to); });
       });
     });
   }

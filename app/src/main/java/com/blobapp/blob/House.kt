@@ -132,6 +132,9 @@ fun HouseScreen(store: BlobStore, visible: Boolean = true, onAction: (HouseActio
         )
     }
 
+    SideEffect { HouseControl.sheet = sheet }
+    DisposableEffect(Unit) { onDispose { HouseControl.sheet = null } }
+
     when (sheet) {
         "window" -> ModalBottomSheet(onDismissRequest = { sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color.White) {
             WindowSheet(weather)
@@ -152,6 +155,10 @@ object HouseControl {
     var web: WebView? = null
     /** The floor the house is on: "g" (ground) or "f" (first). */
     var floor by mutableStateOf("g")
+    /** True from the moment Mochi sets off for the other floor until he stands in his spot there. */
+    var moving by mutableStateOf(false)
+    /** The sheet open over the house ("window" or "shop"), or null. */
+    var sheet by mutableStateOf<String?>(null)
 
     /** A thing's box on screen, in dp from the top-left, or null if it isn't showing. */
     fun rect(key: String, onResult: (androidx.compose.ui.geometry.Rect?) -> Unit) {
@@ -211,6 +218,18 @@ private class HouseBridge(val onOpen: (String) -> Unit, val onReady: () -> Unit)
     @JavascriptInterface
     fun floor(f: String) {
         view?.post { HouseControl.floor = f }
+    }
+
+    /** Mochi set off for floor [f]. */
+    @JavascriptInterface
+    fun moving(f: String) {
+        view?.post { HouseControl.moving = true }
+    }
+
+    /** Mochi has fully arrived on floor [f] and stands in his spot. */
+    @JavascriptInterface
+    fun settled(f: String) {
+        view?.post { HouseControl.floor = f; HouseControl.moving = false }
     }
 
     /** Mochi's little sounds: "hop", "jump" or "rub". */

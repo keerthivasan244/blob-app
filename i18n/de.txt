@@ -316,20 +316,20 @@
 357	Hier konzentrierst du dich. Tippe darauf.
 358	Wähle eine Dauer und eine Aufgabe, dann los.
 359	Tippe darauf für das echte Wetter draußen.
-360	Der Laden für dein Haus.
+360	Der Laden für dein Haus. Tippe darauf.
 361	Deine Zahlen. Tippe darauf.
 362	Deine Zahlen
 363	Tippe auf einen Balken für Details. Wische, um zurückzugehen.
-364	Lade deine Freunde ein.
+364	Lade deine Freunde ein. Tippe darauf.
 365	Tippe auf die Treppe, um hochzugehen.
 366	Der Spind
 367	Er bewacht die Apps, die dich ablenken. Tippe darauf.
 368	Füge Apps hinzu und schalte Blob Watcher mit dem Knopf hier ein.
 369	Wenn du eine öffnest
 370	{0} hält dich zuerst kurz an. Bleib weg und verdiene XP.
-371	Farben, Hüte und ein neuer Name.
-372	{0} träumt hier von deiner Woche.
-373	Sprache, Ton, Vibration und diese Tour.
+371	Farben, Hüte und ein neuer Name. Tippe darauf.
+372	{0} träumt hier von deiner Woche. Tippe darauf.
+373	Sprache, Ton, Vibration und diese Tour. Tippe darauf.
 374	Einen schönen Tag mit {0}!
 375	Überspringen
 376	Neues Etikett
@@ -454,3 +454,4 @@
 495	Dein kleiner, gemütlicher Fokus-Freund.
 496	Deine ersten Schritte
 497	{0} ist eingezogen!
+498	Ich liebe meinen neuen Namen.

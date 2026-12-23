@@ -8,6 +8,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
@@ -51,6 +52,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -65,7 +67,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /*
  * The first time Blob opens: calm and simple. One idea per screen, a lot of white space,
@@ -79,7 +83,7 @@ private val FieldTint = Color(0xFFF6F2EB)
 private val Hairline = Color(0xFFEDE6DA)
 private val Smooth = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-private enum class Step { WELCOME, NAME, COLOUR, GOALS, APPS, READY }
+private enum class Step { WELCOME, NAME, HELLO, COLOUR, GOALS, APPS, READY }
 
 private data class Goal(val id: String, val emoji: String, val label: String, val task: String, val tag: String)
 
@@ -130,7 +134,7 @@ fun Onboarding(store: BlobStore) {
             enter = fadeIn(tween(300)) + expandVertically(tween(420, easing = Smooth)),
             exit = fadeOut(tween(200)) + shrinkVertically(tween(420, easing = Smooth)),
         ) {
-            ProgressHeader(progress = step.ordinal / 5f, onBack = { go(Step.entries[step.ordinal - 1]) })
+            ProgressHeader(progress = step.ordinal / 6f, onBack = { go(Step.entries[step.ordinal - 1]) })
         }
 
         AnimatedContent(
@@ -149,7 +153,8 @@ fun Onboarding(store: BlobStore) {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
                 })
-                Step.NAME -> NamePage(name, { name = it.take(16) }, color, onNext = { if (name.isNotBlank()) go(Step.COLOUR) })
+                Step.NAME -> NamePage(name, { name = it.take(16) }, color, onNext = { if (name.isNotBlank()) go(Step.HELLO) })
+                Step.HELLO -> HelloPage(shownName, color, onNext = { go(Step.COLOUR) })
                 Step.COLOUR -> ColourPage(shownName, colorId, { colorId = it; Sound.tap() }, onNext = { go(Step.GOALS) })
                 Step.GOALS -> GoalsPage(
                     color = color,
@@ -178,32 +183,73 @@ fun Onboarding(store: BlobStore) {
 
 // ---------------------------------------------------------------- screens
 
-/** The very first screen: Mochi rises out of the launch splash, then the name and one button. */
+/** The welcome only plays its entrance once; coming back to it shows it settled. */
+private var welcomePlayed = false
+
+/**
+ * The very first screen. At first there is only Mochi, in the middle: he wobbles into being like
+ * jelly, waves hello, then floats up, and only then do the words and the button arrive. There is
+ * nothing to tap until he has finished, so nobody skips his hello.
+ */
 @Composable
 private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
-    var shown by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(220); shown = true }
-    val t by animateFloatAsState(if (shown) 1f else 0f, tween(1100, easing = Smooth), label = "rise")
-    val words = ((t - 0.3f) / 0.7f).coerceIn(0f, 1f)
-    val button = ((t - 0.5f) / 0.5f).coerceIn(0f, 1f)
+    val grow = remember { Animatable(if (welcomePlayed) 1f else 0f) }
+    val rise = remember { Animatable(if (welcomePlayed) 1f else 0f) }
+    val words = remember { Animatable(if (welcomePlayed) 1f else 0f) }
+    val button = remember { Animatable(if (welcomePlayed) 1f else 0f) }
+    var waving by remember { mutableStateOf(false) }
+    var happy by remember { mutableStateOf(welcomePlayed) }
+
+    LaunchedEffect(Unit) {
+        if (welcomePlayed) return@LaunchedEffect
+        delay(350)
+        Sound.play("hop", 0.3f)
+        grow.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 140f))
+        happy = true
+        delay(150)
+        waving = true
+        delay(1900)
+        waving = false
+        delay(250)
+        coroutineScope {
+            launch { rise.animateTo(1f, tween(950, easing = Smooth)) }
+            delay(380)
+            launch { words.animateTo(1f, tween(750, easing = Smooth)) }
+            delay(520)
+            button.animateTo(1f, tween(650, easing = Smooth))
+        }
+        welcomePlayed = true
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val restY = maxHeight * 0.36f
-        val size = lerp(176.dp, 196.dp, t)
-        val centre = lerp(maxHeight / 2, restY, t)
+        val size = 196.dp
+        val restY = maxHeight * 0.34f
+        val centre = lerp(maxHeight / 2, restY, rise.value)
+        val g = grow.value
         Blob(
-            Modifier.size(size).align(Alignment.TopCenter).offset(y = centre - size / 2),
-            mood = BlobMood.CALM,
+            Modifier
+                .size(size)
+                .align(Alignment.TopCenter)
+                .offset(y = centre - size / 2)
+                .graphicsLayer {
+                    // jelly: grows from the floor, and overshoots taller than wide, then settles
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                    scaleX = g.coerceAtLeast(0f)
+                    scaleY = (g + (g - 1f) * 0.7f).coerceAtLeast(0f)
+                    alpha = (g * 3f).coerceIn(0f, 1f)
+                },
+            mood = if (happy) BlobMood.HAPPY else BlobMood.CALM,
             color = BlobColors[0],
             description = "Mochi",
+            waving = waving,
         )
         Column(
             Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = restY + 110.dp)
+                .offset(y = restY + 112.dp)
                 .padding(horizontal = 32.dp)
-                .alpha(words)
-                .graphicsLayer { translationY = (1f - words) * 40f },
+                .alpha(words.value)
+                .graphicsLayer { translationY = (1f - words.value) * 44f },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text("Blob", style = Type.Title.copy(fontSize = 44.sp, letterSpacing = (-1).sp), textAlign = TextAlign.Center)
@@ -214,24 +260,26 @@ private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
         }
-        Column(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 20.dp)
-                .alpha(button)
-                .graphicsLayer { translationY = (1f - button) * 60f },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            ChunkyButton("Get started", onClick = onStart)
-            Spacer(Modifier.height(14.dp))
-            Text("No account. Everything stays on your phone.", style = Type.Small, textAlign = TextAlign.Center)
-            Text(
-                "Privacy policy",
-                style = Type.Small.copy(color = Palette.Plum, textDecoration = TextDecoration.Underline),
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onPrivacy).padding(6.dp),
-            )
+        if (button.value > 0f) {
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 20.dp)
+                    .alpha(button.value)
+                    .graphicsLayer { translationY = (1f - button.value) * 60f },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ChunkyButton("Get started", onClick = onStart)
+                Spacer(Modifier.height(14.dp))
+                Text("No account. Everything stays on your phone.", style = Type.Small, textAlign = TextAlign.Center)
+                Text(
+                    "Privacy policy",
+                    style = Type.Small.copy(color = Palette.Plum, textDecoration = TextDecoration.Underline),
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onPrivacy).padding(6.dp),
+                )
+            }
         }
     }
 }
@@ -268,6 +316,129 @@ private fun NamePage(name: String, onName: (String) -> Unit, color: BlobColor, o
             Text("Shuffle", style = Type.BodyBold.copy(color = Palette.Plum))
         }
         Text("You can change it later.", style = Type.Small)
+    }
+}
+
+/**
+ * Right after you name your blob: Mochi crouches, springs up into a twirl, lands with a squash and a
+ * little bounce, and a burst of confetti goes off. Then the new name pops in.
+ */
+@Composable
+private fun HelloPage(name: String, color: BlobColor, onNext: () -> Unit) {
+    val jump = remember { Animatable(0f) }      // 0 on the floor .. 1 at the top
+    val squash = remember { Animatable(1f) }    // body height; width follows so the volume stays
+    val spin = remember { Animatable(0f) }      // degrees
+    val burst = remember { Animatable(0f) }     // confetti, 0..1
+    val title = remember { Animatable(0f) }
+    val button = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        delay(350)
+        squash.animateTo(0.78f, tween(220, easing = FastOutSlowInEasing))           // crouch
+        Sound.play("jump", 0.4f)
+        val effect = this
+        coroutineScope {
+            launch { squash.animateTo(1.14f, tween(160)) }                           // stretch on take-off
+            launch { spin.animateTo(360f, tween(720, easing = Smooth)) }             // twirl in the air
+            jump.animateTo(1f, tween(360, easing = CubicBezierEasing(0.2f, 0.7f, 0.4f, 1f)))
+            effect.launch { burst.animateTo(1f, tween(1300, easing = LinearEasing)) } // confetti at the top
+            launch { squash.animateTo(1f, tween(200)) }
+            jump.animateTo(0f, tween(320, easing = CubicBezierEasing(0.6f, 0f, 0.8f, 0.4f)))
+        }
+        Sound.play("hop", 0.3f)
+        squash.snapTo(0.8f)                                                          // land
+        launch { squash.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = 420f)) }
+        delay(160)
+        title.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f))
+        delay(250)
+        button.animateTo(1f, tween(500, easing = Smooth))
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(300.dp), contentAlignment = Alignment.BottomCenter) {
+                    Confetti(Modifier.matchParentSize(), burst.value)
+                    val sq = squash.value
+                    Blob(
+                        Modifier
+                            .size(190.dp)
+                            .graphicsLayer {
+                                // the leap and the twirl turn round his middle
+                                translationY = -jump.value * 120.dp.toPx()
+                                rotationZ = spin.value
+                            }
+                            .graphicsLayer {
+                                // the squash and stretch stay anchored at his feet
+                                transformOrigin = TransformOrigin(0.5f, 0.9f)
+                                scaleY = sq
+                                scaleX = 1f / kotlin.math.sqrt(sq)
+                            },
+                        mood = BlobMood.HAPPY,
+                        color = color,
+                    )
+                }
+                Spacer(Modifier.height(18.dp))
+                Column(
+                    Modifier.padding(horizontal = 28.dp).graphicsLayer {
+                        alpha = title.value.coerceIn(0f, 1f)
+                        scaleX = 0.7f + 0.3f * title.value
+                        scaleY = 0.7f + 0.3f * title.value
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text("$name!", style = Type.Title.copy(fontSize = 38.sp), textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(6.dp))
+                    Text("I love my new name.", style = Type.Body.copy(fontSize = 17.sp, color = Palette.Muted), textAlign = TextAlign.Center)
+                }
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(top = 8.dp, bottom = 20.dp)
+                .alpha(button.value)
+                .graphicsLayer { translationY = (1f - button.value) * 40f },
+        ) {
+            if (button.value > 0f) ChunkyButton("Next", onClick = onNext)
+            else Spacer(Modifier.height(63.dp))
+        }
+    }
+}
+
+/** A quick, tidy burst: soft dots and little stars flying out and falling, in the app's colours. */
+@Composable
+private fun Confetti(modifier: Modifier, t: Float) {
+    if (t <= 0f || t >= 1f) return
+    val colours = listOf(Color(0xFFFF9466), Palette.Plum, Color(0xFF5FCF95), Color(0xFFF5BF3C), Color(0xFFF06FA8), Color(0xFF5AAEF0))
+    Canvas(modifier) {
+        val origin = Offset(size.width / 2f, size.height * 0.42f)
+        val count = 18
+        for (i in 0 until count) {
+            val a = (i / count.toFloat()) * 2f * Math.PI.toFloat() + (i % 3) * 0.21f
+            val speed = size.minDimension * (0.42f + 0.14f * ((i * 7) % 5) / 4f)
+            val ease = 1f - (1f - t) * (1f - t)
+            val x = origin.x + kotlin.math.cos(a) * speed * ease
+            val y = origin.y + kotlin.math.sin(a) * speed * ease + size.height * 0.35f * t * t
+            val fade = if (t < 0.65f) 1f else (1f - t) / 0.35f
+            val c = colours[i % colours.size].copy(alpha = fade)
+            val r = 5.dp.toPx() * (1f - 0.35f * t)
+            if (i % 3 == 0) {
+                // a little four-point star
+                val p = Path().apply {
+                    moveTo(x, y - r * 1.8f); lineTo(x + r * 0.5f, y - r * 0.5f); lineTo(x + r * 1.8f, y)
+                    lineTo(x + r * 0.5f, y + r * 0.5f); lineTo(x, y + r * 1.8f); lineTo(x - r * 0.5f, y + r * 0.5f)
+                    lineTo(x - r * 1.8f, y); lineTo(x - r * 0.5f, y - r * 0.5f); close()
+                }
+                drawPath(p, c)
+            } else {
+                drawCircle(c, r, Offset(x, y))
+            }
+        }
+        // a soft ring that opens out and fades
+        val ring = size.minDimension * 0.2f + size.minDimension * 0.35f * t
+        drawCircle(Color(0xFFFFD66B).copy(alpha = (1f - t) * 0.6f), ring, origin, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
     }
 }
 
