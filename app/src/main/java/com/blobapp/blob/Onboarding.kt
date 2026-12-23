@@ -197,23 +197,24 @@ private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
     val rise = remember { Animatable(if (welcomePlayed) 1f else 0f) }
     val words = remember { Animatable(if (welcomePlayed) 1f else 0f) }
     val button = remember { Animatable(if (welcomePlayed) 1f else 0f) }
-    var waving by remember { mutableStateOf(false) }
-    var happy by remember { mutableStateOf(welcomePlayed) }
+    val wave = remember { Animatable(0f) }
 
+    // One continuous movement, each part flowing into the next: he wobbles up out of the floor, his
+    // arm lifts into a wave while he is still settling, waves, lowers it as he floats up, and the
+    // words follow him. His face never changes, so nothing jumps.
     LaunchedEffect(Unit) {
         if (welcomePlayed) return@LaunchedEffect
-        delay(350)
+        delay(120)
         Sound.play("hop", 0.3f)
-        grow.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 140f))
-        happy = true
-        delay(150)
-        waving = true
-        delay(1900)
-        waving = false
-        delay(250)
         coroutineScope {
-            launch { rise.animateTo(1f, tween(950, easing = Smooth)) }
-            delay(380)
+            launch { grow.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 140f)) }
+            delay(650)
+            wave.animateTo(1f, tween(520, easing = Smooth))
+            delay(1900)
+            launch { wave.animateTo(0f, tween(520, easing = Smooth)) }
+            delay(220)
+            launch { rise.animateTo(1f, tween(1000, easing = Smooth)) }
+            delay(420)
             launch { words.animateTo(1f, tween(750, easing = Smooth)) }
             delay(520)
             button.animateTo(1f, tween(650, easing = Smooth))
@@ -238,10 +239,10 @@ private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
                     scaleY = (g + (g - 1f) * 0.7f).coerceAtLeast(0f)
                     alpha = (g * 3f).coerceIn(0f, 1f)
                 },
-            mood = if (happy) BlobMood.HAPPY else BlobMood.CALM,
+            mood = BlobMood.CALM,
             color = BlobColors[0],
             description = "Mochi",
-            waving = waving,
+            wave = wave.value,
         )
         Column(
             Modifier

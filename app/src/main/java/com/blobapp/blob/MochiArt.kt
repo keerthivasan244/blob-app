@@ -45,6 +45,7 @@ object MochiArt {
         shadow: Boolean = true,
         blink: Float = 1f,
         wave: Float? = null,
+        raise: Float = if (wave != null) 1f else 0f,
     ) {
         val unit = size / 200f
         c.save()
@@ -75,7 +76,25 @@ object MochiArt {
             part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
         }
         for ((cx, rot) in listOf(30f to -30f, 170f to 30f)) {
-            if (wave != null && cx > 100f) continue // the waving arm is drawn in front, below
+            if (raise > 0f && cx > 100f) {
+                // the right arm, part way (by [raise]) from resting to raised and swinging by [wave] degrees.
+                // Every part of the pose blends, so lifting and lowering it is one smooth movement.
+                val a = Math.toRadians(wave?.toDouble() ?: -40.0)
+                val ux = 18f; val uy = -4f // the raised hand's centre, from the shoulder (160, 116)
+                val hx = 160f + (ux * kotlin.math.cos(a) - uy * kotlin.math.sin(a)).toFloat()
+                val hy = 116f + (ux * kotlin.math.sin(a) + uy * kotlin.math.cos(a)).toFloat()
+                val k = raise.coerceIn(0f, 1f)
+                val ccx = 170f + (hx - 170f) * k
+                val ccy = 132f + (hy - 132f) * k
+                val ang = 30f + ((wave ?: -40f) - 30f) * k
+                val rx = 12f + 3f * k
+                val ry = 8f + 2f * k
+                c.save(); c.rotate(ang, ccx, ccy)
+                val r = RectF(ccx - rx, ccy - ry, ccx + rx, ccy + ry)
+                part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
+                c.restore()
+                continue
+            }
             c.save(); c.rotate(rot, cx, 132f)
             val r = RectF(cx - 12f, 124f, cx + 12f, 140f)
             part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
@@ -83,13 +102,7 @@ object MochiArt {
         }
         part(BODY_BOX) { c.drawPath(SPROUT, fill) }
         c.drawPath(SPROUT, edge)
-        // waving: the right arm raised from the shoulder, swinging by [wave] degrees
-        if (wave != null) {
-            c.save(); c.rotate(wave, 160f, 116f)
-            val r = RectF(163f, 102f, 193f, 122f)
-            part(r) { c.drawOval(r, fill) }; c.drawOval(r, edge)
-            c.restore()
-        }
+
         // the soft shine, as in the house
         c.save(); c.rotate(25f, 128f, 62f)
         fill.color = Color.argb(128, 255, 255, 255); c.drawOval(RectF(113f, 54f, 143f, 70f), fill)
