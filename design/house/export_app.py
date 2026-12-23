@@ -13,8 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.normpath(os.path.join(HERE, '..', '..', 'app', 'src', 'main'))
 DEST = os.path.join(APP, 'assets', 'house')
 
-PHONES = ('<path d="M44 94Q44 28 100 28Q156 28 156 94" stroke="#5B4BD6" stroke-width="9" fill="none" stroke-linecap="round"/>'
-          '<rect x="30" y="80" width="22" height="38" rx="10" fill="#F06FA8"/><rect x="148" y="80" width="22" height="38" rx="10" fill="#F06FA8"/>')
+PHONES = ('<path d="M28 100Q28 30 100 30Q172 30 172 100" stroke="#5B4BD6" stroke-width="9" fill="none" stroke-linecap="round"/>'
+          '<rect x="12" y="84" width="24" height="40" rx="11" fill="#F06FA8"/><rect x="164" y="84" width="24" height="40" rx="11" fill="#F06FA8"/>')
 CROWN = ('<path d="M70 46L74 14L88 30L100 8L112 30L126 14L130 46Z" fill="url(#gold)" stroke="#C98A12" stroke-width="3" stroke-linejoin="round"/>'
          '<circle cx="100" cy="30" r="4" fill="#F06FA8"/>')
 # The real guarded apps sit on the locker's shelves, seen only once it is unlocked.

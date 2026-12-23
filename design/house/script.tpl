@@ -235,8 +235,8 @@ class Component extends DCLogic {
       const d = Math.hypot(dx, dy) || 1, m = Math.min(6, d / 14);
       return [Math.round((cx + (dx / d) * m) * 10) / 10, Math.round((cy + (dy / d) * m * 1.2) * 10) / 10];
     };
-    const [lx, ly] = eyeAt(78, 94), [rx, ry] = eyeAt(122, 94);
-    const eye = { lx, ly, rx, ry, lhx: lx - 2.6, lhy: ly - 3, rhx: rx - 2.6, rhy: ry - 3 };
+    const [lx, ly] = eyeAt(78, 110), [rx, ry] = eyeAt(122, 110);
+    const eye = { lx, ly, rx, ry, lhx: lx - 3, lhy: ly - 6, rhx: rx - 3, rhy: ry - 6 };
 
     // touch: rub Mochi back and forth for a moment and he wiggles, blushes and sparkles
     const rub = {

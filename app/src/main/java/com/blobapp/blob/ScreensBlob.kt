@@ -196,7 +196,7 @@ private fun HatChoices(level: Int, color: BlobColor, hat: BlobHat, onPick: (Blob
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        MochiStill(Modifier.size(64.dp), if (locked) BlobColors[2].copy(main = Palette.Periwinkle) else color, h)
+                        MochiStill(Modifier.size(64.dp), if (locked) BlobColors.first { it.id == "lilac" }.copy(main = Palette.Periwinkle) else color, h)
                         if (locked) LineIcon(Icons.Lock, Palette.PlumDark, 20.dp, "Locked")
                     }
                     Text(h.label, style = Type.Label)
@@ -337,7 +337,7 @@ fun FriendsScreen(store: BlobStore) {
                 verticalAlignment = Alignment.Bottom,
             ) {
                 Blob(Modifier.size(150.dp), level = store.level(), mood = BlobMood.HAPPY, color = store.color(), hat = store.hat())
-                StaticBlob(Modifier.size(110.dp).offset(x = (-14).dp), level = 2, mood = BlobMood.CALM, color = BlobColors[3].copy(main = Palette.Periwinkle, light = Palette.LilacSoft))
+                StaticBlob(Modifier.size(110.dp).offset(x = (-14).dp), level = 2, mood = BlobMood.CALM, color = BlobColors.first { it.id == "mint" }.copy(main = Palette.Periwinkle, light = Palette.LilacSoft))
             }
             SpeechBubble("I'd love a friend!", Modifier.align(Alignment.TopEnd).padding(14.dp))
         }

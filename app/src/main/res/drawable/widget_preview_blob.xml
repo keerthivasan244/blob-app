@@ -1,17 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mochi as in the house, for the widget picker. The live widget draws him in your colour and hat. -->
+<!-- Mochi as in the house (the lilac jelly), for the widget picker. The live widget draws him in your colour and hat. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="120dp"
     android:height="120dp"
     android:viewportWidth="200"
     android:viewportHeight="200">
-    <path android:fillColor="#291F1B4D" android:pathData="M34,183a66,11 0,1 0,132 0a66,11 0,1 0,-132 0z" />
-    <path android:fillColor="#FFFFB48F" android:strokeColor="#2E3B2A6B" android:strokeWidth="3" android:pathData="M55,176a17,8 0,1 0,34 0a17,8 0,1 0,-34 0zM111,176a17,8 0,1 0,34 0a17,8 0,1 0,-34 0z" />
-    <path android:fillColor="#FFFFB48F" android:strokeColor="#2E3B2A6B" android:strokeWidth="3" android:pathData="M19,138Q16,126 30,124Q42,124 41,132Q40,142 26,144Q20,143 19,138zM181,138Q184,126 170,124Q158,124 159,132Q160,142 174,144Q180,143 181,138z" />
-    <path android:fillColor="#FFFFA67C" android:strokeColor="#2E3B2A6B" android:strokeWidth="3" android:pathData="M100,34C136,34 156,60 158,92C160,116 176,130 174,152C172,172 146,178 100,178C54,178 28,172 26,152C24,130 40,116 42,92C44,60 64,34 100,34Z" />
-    <path android:fillColor="#59FFE2D0" android:pathData="M100,40C126,40 142,60 144,90C130,70 110,62 70,66C76,50 86,40 100,40Z" />
-    <path android:fillColor="#A6FFFFFF" android:pathData="M58,66a15,8 -25,1 0,28 -14a15,8 -25,1 0,-28 14z" />
-    <path android:strokeColor="#FF1F1B4D" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M66,100Q78,82 90,100M110,100Q122,82 134,100" />
-    <path android:strokeColor="#FF1F1B4D" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M88,124Q94,132 100,125Q106,132 112,124" />
-    <path android:fillColor="#73FF6F91" android:pathData="M45,120a13,8 0,1 0,26 0a13,8 0,1 0,-26 0zM129,120a13,8 0,1 0,26 0a13,8 0,1 0,-26 0z" />
+    <path android:fillColor="#2E1F1B4D" android:pathData="M20,182a80,10 0,1 0,160 0a80,10 0,1 0,-160 0z" />
+    <!-- the two soft nubs -->
+    <path android:strokeColor="#242A1C6B" android:strokeWidth="2.5" android:pathData="M8,156a18,18 0,1 0,36 0a18,18 0,1 0,-36 0zM156,156a18,18 0,1 0,36 0a18,18 0,1 0,-36 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="138" android:endX="0" android:endY="174">
+                <item android:offset="0" android:color="#FFC9B8FC" />
+                <item android:offset="1" android:color="#FF8C72E6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- the dome -->
+    <path android:pathData="M100,42C158,42 183,92 182,136C181,168 166,178 100,178C34,178 19,168 18,136C17,92 42,42 100,42Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="77" android:centerY="77" android:gradientRadius="117">
+                <item android:offset="0" android:color="#FFEEE6FF" />
+                <item android:offset="0.55" android:color="#FFA48BFA" />
+                <item android:offset="1" android:color="#FFA48BFA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- the deep shade at the bottom -->
+    <path android:strokeColor="#242A1C6B" android:strokeWidth="2.5" android:pathData="M100,42C158,42 183,92 182,136C181,168 166,178 100,178C34,178 19,168 18,136C17,92 42,42 100,42Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="42" android:endX="0" android:endY="178">
+                <item android:offset="0.4" android:color="#002A1C6B" />
+                <item android:offset="1" android:color="#612A1C6B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- the shine -->
+    <path android:fillColor="#40FFFFFF" android:pathData="M40,94C34,70 62,48 92,50C76,58 58,74 52,98Z" />
+    <path android:strokeColor="#D9FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M50,92Q56,64 82,54" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M91.5,50a3.5,3.5 0,1 0,7 0a3.5,3.5 0,1 0,-7 0z" />
+    <!-- a happy face -->
+    <path android:fillColor="#38FF7E9D" android:pathData="M50,126a12,6.5 0,1 0,24 0a12,6.5 0,1 0,-24 0zM126,126a12,6.5 0,1 0,24 0a12,6.5 0,1 0,-24 0z" />
+    <path android:strokeColor="#FF1F1B4D" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M68,112Q80,96 92,112M108,112Q120,96 132,112" />
+    <path android:strokeColor="#FF1F1B4D" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M92,128Q96,134 100,129Q104,134 108,128" />
 </vector>

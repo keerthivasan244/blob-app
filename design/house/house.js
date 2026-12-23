@@ -10,7 +10,7 @@
   // ---- data from the app, and the house's own state ----
   var app = {
     level: 1, xpText: '', xpProgress: 0, coins: 0, name: 'Mochi', blobLabel: '', coinText: '', levelText: '',
-    color: { light: '#FFE2D0', main: '#FF9466' }, hat: 'NONE',
+    color: { light: '#EEE6FF', main: '#A48BFA' }, hat: 'NONE',
     tasks: [], focusing: false, weather: 'sun', night: false,
     owned: {}, apps: [],
   };
@@ -64,10 +64,9 @@
       var dd = Math.hypot(dx, dy) || 1, m = Math.min(3.5, dd / 20);
       return [Math.round((cx + dx / dd * m) * 10) / 10, Math.round((cy + dy / dd * m * 1.2) * 10) / 10];
     }
-    var l = eyeAt(78, 96), r = eyeAt(122, 96);
-    // big, glossy eyes: a large sparkle up top and a little one below
-    var eye = { lx: l[0], ly: l[1], rx: r[0], ry: r[1], lhx: l[0] + 4, lhy: l[1] - 4.5, rhx: r[0] + 4, rhy: r[1] - 4.5,
-      lsx: l[0] - 4.5, lsy: l[1] + 5, rsx: r[0] - 4.5, rsy: r[1] + 5 };
+    var l = eyeAt(78, 110), r = eyeAt(122, 110);
+    // tall, dark oval eyes with one small glint up and to the left
+    var eye = { lx: l[0], ly: l[1], rx: r[0], ry: r[1], lhx: l[0] - 3, lhy: l[1] - 6, rhx: r[0] - 3, rhy: r[1] - 6 };
 
     var cx = blob.x + 65, cy = blob.y + 62;
     var sparkles = [[-62, -40, 16, 0, '#FFD45E'], [54, -52, 13, 1, '#FFFFFF'], [66, 4, 18, 2, '#FFD45E'], [-70, 14, 12, 1, '#FF9EC4'], [-30, -70, 11, 2, '#FFFFFF'], [24, -78, 15, 0, '#FF9EC4'], [48, 40, 11, 1, '#FFFFFF']]
