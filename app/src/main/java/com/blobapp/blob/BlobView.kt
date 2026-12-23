@@ -91,8 +91,8 @@ fun Blob(
     val motion = rememberInfiniteTransition(label = "mochi")
     // a happy little wave: the raised arm swings to and fro
     val swing by motion.animateFloat(
-        -15f, -65f,
-        infiniteRepeatable(tween(320, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        -5f, -78f,
+        infiniteRepeatable(tween(290, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "wave",
     )
     // one clock for all his small movements; read only while drawing, so it redraws without recomposing
@@ -119,9 +119,27 @@ fun Blob(
     }
     val happy = mood == BlobMood.HAPPY
     Canvas(modifier.semantics { contentDescription = description }) {
-        val m = Motion.at(clock.floatValue, seed, happy, breathing)
-        val raisedWave = if (wave > 0f) -40f + (swing + 40f) * wave else null
-        drawMochi(mood, color, hat, blink = blink.value, stretch = m.stretch, lift = m.lift, wave = raisedWave, raise = wave, lean = m.lean, pose = m.pose)
+        val t = clock.floatValue
+        val m = Motion.at(t, seed, happy, breathing)
+        val raisedWave = if (wave > 0f) -46f + (swing + 46f) * wave else null
+        // while he waves he is overjoyed: he beams, leans right into the wave, bounces on his toes
+        // with a squash each landing, and his other arm lifts with excitement
+        val w = wave.coerceIn(0f, 1f)
+        val bounce = kotlin.math.abs(kotlin.math.sin(3.1415927f * 2.3f * t))
+        val landing = (1f - bounce).let { it * it * it }
+        val p = m.pose.copy(
+            armL = m.pose.armL * (1f - w) + w * (24f + 10f * bounce),
+            faceDx = m.pose.faceDx * (1f - w) + w * 4f,
+            faceDy = m.pose.faceDy * (1f - w) - w * 2f,
+            squint = m.pose.squint + w * 0.25f * bounce,
+        )
+        drawMochi(
+            mood, color, hat, blink = blink.value,
+            stretch = m.stretch * (1f - w * 0.07f * landing) + w * 0.03f * bounce,
+            lift = m.lift + w * 9f * bounce, wave = raisedWave, raise = wave,
+            lean = m.lean * (1f - w) + w * (11f + 3f * kotlin.math.sin(3.1415927f * 2.3f * t)),
+            pose = p, joy = w,
+        )
     }
 }
 
@@ -206,13 +224,14 @@ fun StaticBlob(
 internal fun DrawScope.drawMochi(
     mood: BlobMood, color: BlobColor, hat: BlobHat, blink: Float = 1f, stretch: Float = 1f, lift: Float = 0f,
     wave: Float? = null, raise: Float = 0f, lean: Float = 0f, pose: MochiArt.Pose = MochiArt.Pose.STILL,
+    joy: Float = 0f,
 ) {
     val side = size.minDimension
     drawIntoCanvas { canvas ->
         val c = canvas.nativeCanvas
         c.save()
         c.translate((size.width - side) / 2f, size.height - side - lift * side / 200f)
-        MochiArt.draw(c, side, color, hat, mood.face(), stretch = stretch, blink = blink, shadow = lift == 0f, wave = wave, raise = raise, lean = lean, pose = pose)
+        MochiArt.draw(c, side, color, hat, mood.face(), stretch = stretch, blink = blink, shadow = lift == 0f, wave = wave, raise = raise, lean = lean, pose = pose, joy = joy)
         c.restore()
     }
 }

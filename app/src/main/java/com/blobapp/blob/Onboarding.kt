@@ -209,8 +209,8 @@ private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
         coroutineScope {
             launch { grow.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 140f)) }
             delay(650)
-            wave.animateTo(1f, tween(520, easing = Smooth))
-            delay(1900)
+            wave.animateTo(1f, tween(600, easing = Smooth))
+            delay(2400)
             launch { wave.animateTo(0f, tween(520, easing = Smooth)) }
             delay(220)
             launch { rise.animateTo(1f, tween(1000, easing = Smooth)) }

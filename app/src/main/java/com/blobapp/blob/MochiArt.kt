@@ -29,7 +29,7 @@ object MochiArt {
      * drifted to (as if turning his head), where the pupils look, how far each arm is lifted (degrees),
      * how high each foot is, how wide the mouth is, and how squeezed happy eyes are.
      */
-    class Pose(
+    data class Pose(
         val faceDx: Float = 0f,
         val faceDy: Float = 0f,
         val gazeX: Float = 0f,
@@ -67,6 +67,7 @@ object MochiArt {
         wave: Float? = null,
         raise: Float = if (wave != null) 1f else 0f,
         pose: Pose = Pose.STILL,
+        joy: Float = 0f,
     ) {
         val unit = size / 200f
         c.save()
@@ -141,6 +142,11 @@ object MochiArt {
         c.save()
         c.translate(pose.faceDx, pose.faceDy)
         val gaze = if (pose.gazeX != 0f || pose.gazeY != 0f) Pair(pose.gazeX, pose.gazeY) else null
+        // [joy] melts his usual face into a beaming one: the eyes squeeze into happy curves and the
+        // mouth opens into a big smile, all as one soft blend so nothing snaps
+        val j = if (face == Face.HAPPY || face == Face.RUB) 0f else joy.coerceIn(0f, 1f)
+        if (j > 0f) c.saveLayerAlpha(null, ((1f - j) * 255).toInt())
+        c.save(); c.scale(1f, 1f - 0.7f * j, 100f, 96f)
         when (face) {
             Face.RUB -> { stroke(5f); c.drawPath(RUB_EYES, line) }
             Face.HAPPY -> {
@@ -154,9 +160,18 @@ object MochiArt {
             Face.FOCUSED -> openEyes(c, look, blink, 0.38f, color, gaze = gaze)
             Face.WORRIED -> { openEyes(c, look, blink, 0f, color, pupil = 7f, gaze = gaze); stroke(4f); c.drawPath(WORRIED_BROWS, line) }
         }
+        c.restore()
+        if (j > 0f) {
+            c.restore()
+            c.saveLayerAlpha(null, (j * 255).toInt())
+            c.save(); c.scale(1f, 0.3f + 0.7f * j - 0.3f * pose.squint, 100f, 94f)
+            stroke(5f); c.drawPath(HAPPY_EYES, line)
+            c.restore(); c.restore()
+        }
         // the mouth breathes a little wider and narrower
         c.save(); c.scale(pose.mouth, 1f + (pose.mouth - 1f) * 0.6f, 100f, 127f)
-        val blush = if (face == Face.WORRIED) 70 else 128
+        val blush = ((if (face == Face.WORRIED) 70 else 128) + (210 - 128) * j).toInt()
+        if (j > 0f) c.saveLayerAlpha(null, ((1f - j) * 255).toInt())
         when (face) {
             Face.RUB -> {
                 fill.color = INK; c.drawPath(OPEN_MOUTH, fill)
@@ -171,6 +186,15 @@ object MochiArt {
             }
             Face.HAPPY -> { stroke(4.5f); c.drawPath(CAT_MOUTH, line) }
             else -> { stroke(4.5f); c.drawPath(SMILE, line) }
+        }
+        if (j > 0f) {
+            c.restore()
+            // the big open smile grows out of the little one
+            c.saveLayerAlpha(null, (j * 255).toInt())
+            c.save(); c.scale(0.7f + 0.4f * j, 0.4f + 0.75f * j, 100f, 121f)
+            fill.color = INK; c.drawPath(OPEN_MOUTH, fill)
+            fill.color = Color.parseColor("#FF7A9C"); c.drawPath(TONGUE, fill)
+            c.restore(); c.restore()
         }
         c.restore()
         if (face == Face.RUB) {
