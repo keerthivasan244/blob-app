@@ -87,6 +87,8 @@ fun Blob(
     waving: Boolean = false,
     /** How far the right arm is raised for a wave, 0 (resting) to 1 (waving); animate it for a smooth lift. */
     wave: Float = if (waving) 1f else 0f,
+    /** How beaming his face is, 0 (his mood's face) to 1 (overjoyed). Follows [wave] unless set. */
+    joy: Float = wave,
 ) {
     val motion = rememberInfiniteTransition(label = "mochi")
     // a happy little wave: the raised arm swings to and fro
@@ -138,7 +140,7 @@ fun Blob(
             stretch = m.stretch * (1f - w * 0.07f * landing) + w * 0.03f * bounce,
             lift = m.lift + w * 9f * bounce, wave = raisedWave, raise = wave,
             lean = m.lean * (1f - w) + w * (11f + 3f * kotlin.math.sin(3.1415927f * 2.3f * t)),
-            pose = p, joy = w,
+            pose = p, joy = joy.coerceIn(0f, 1f),
         )
     }
 }
