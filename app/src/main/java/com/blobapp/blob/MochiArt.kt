@@ -77,7 +77,7 @@ object MochiArt {
         fill.shader = LinearGradient(bx.left + bx.width() * 0.4f, 0f, bx.right, 0f, Color.argb(0, 58, 36, 99), Color.argb(41, 58, 36, 99), Shader.TileMode.CLAMP)
         c.drawPath(BODY, fill)
         c.save(); c.clipPath(BODY)
-        rim.shader = LinearGradient(bx.left, 0f, bx.left + bx.width() * 0.35f, 0f, Color.argb(97, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
+        rim.shader = LinearGradient(bx.left, 0f, bx.left + bx.width() * 0.35f, 0f, Color.argb(128, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
         c.drawPath(BODY, rim)
         fill.shader = LinearGradient(0f, bx.top + bx.height() * 0.72f, 0f, bx.bottom, Color.argb(0, 58, 36, 99), Color.argb(41, 58, 36, 99), Shader.TileMode.CLAMP)
         c.drawPath(BODY, fill)
@@ -89,14 +89,16 @@ object MochiArt {
         c.restore()
         outline.strokeWidth = 3.8f
         outline.color = main; c.drawPath(BODY, outline)
-        outline.color = withAlpha(INK, 115); c.drawPath(BODY, outline)
+        outline.color = Color.BLACK
+        outline.shader = LinearGradient(0f, bx.top, 0f, bx.bottom, intArrayOf(withAlpha(INK, 56), withAlpha(INK, 107), withAlpha(INK, 140)),
+            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(BODY, outline); outline.shader = null
 
         drawHat(c, hat)
 
         if (face == Face.HAPPY) {
-            // the face in the picture: two closed, happy arcs and a small smile
-            stroke(5.2f); c.drawPath(HAPPY_EYES, line)
-            stroke(4.8f); c.drawPath(SMILE, line)
+            // the face in the picture, traced from it: two closed, happy arcs and a small smile
+            drawFace(c, FACE)
         } else {
             // the other moods, drawn for the old face and set where the picture's face is
             c.save(); c.translate(101.75f, 95.5f); c.scale(1.28f, 0.8f); c.translate(-100f, -110f)
@@ -120,13 +122,15 @@ object MochiArt {
                     fill.color = INK; c.drawOval(RectF(88f, 121f, 112f, 147f), fill)
                     fill.color = Color.parseColor("#FF7A9C"); c.drawOval(RectF(93f, 135f, 107f, 145f), fill)
                 }
-                else -> { stroke(4.5f); c.drawPath(OLD_SMILE, line) }
+                else -> Unit
             }
             if (face == Face.RUB) {
                 fill.color = Color.argb(153, 255, 111, 145)
                 c.drawOval(RectF(45f, 120f, 75f, 136f), fill); c.drawOval(RectF(125f, 120f, 155f, 136f), fill)
             }
             c.restore()
+            // the open-eyed faces keep the picture's smile
+            if (face == Face.LOOK || face == Face.CALM) drawFace(c, MOUTH)
         }
         c.restore()
 
@@ -260,6 +264,12 @@ object MochiArt {
         }
     }
 
+    /** The picture's eyes and smile are filled shapes with a faint light rim. */
+    private fun drawFace(c: Canvas, path: Path) {
+        outline.strokeWidth = 2.2f; outline.color = Color.argb(128, 255, 244, 250); c.drawPath(path, outline)
+        fill.color = FACE_INK; c.drawPath(path, fill)
+    }
+
     private fun stroke(width: Float) {
         line.strokeWidth = width
         line.color = INK
@@ -305,15 +315,16 @@ object MochiArt {
     /** The jelly dome: wide and puffy, standing on y = 178 (the feet line the physics anchors to). */
     private val BODY_BOX = RectF(11.5f, 45.5f, 188.5f, 174f)
     private val BODY = p("M100.0 45.5C107.3 45.5 115.7 46.8 122.0 48.5C128.3 50.2 133.0 52.8 138.0 56.0C143.0 59.2 148.0 63.7 152.0 68.0C156.0 72.3 159.2 77.2 162.0 82.0C164.8 86.8 167.0 92.0 169.0 97.0C171.0 102.0 172.2 107.2 174.0 112.0C175.8 116.8 178.0 121.7 180.0 126.0C182.0 130.3 184.6 134.3 186.0 138.0C187.4 141.7 188.4 144.8 188.5 148.0C188.6 151.2 188.2 154.1 186.5 157.0C184.8 159.9 182.1 163.2 178.0 165.5C173.9 167.8 168.7 169.7 162.0 171.0C155.3 172.3 148.3 173.0 138.0 173.5C127.7 174.0 112.7 174.0 100.0 174.0C87.3 174.0 72.3 174.0 62.0 173.5C51.7 173.0 44.7 172.3 38.0 171.0C31.3 169.7 26.1 167.8 22.0 165.5C17.9 163.2 15.2 159.9 13.5 157.0C11.8 154.1 11.4 151.2 11.5 148.0C11.6 144.8 12.6 141.7 14.0 138.0C15.4 134.3 18.0 130.3 20.0 126.0C22.0 121.7 24.2 116.8 26.0 112.0C27.8 107.2 29.0 102.0 31.0 97.0C33.0 92.0 35.2 86.8 38.0 82.0C40.8 77.2 44.0 72.3 48.0 68.0C52.0 63.7 57.0 59.2 62.0 56.0C67.0 52.8 71.7 50.2 78.0 48.5C84.3 46.8 92.7 45.5 100.0 45.5Z")
-    private val HAPPY_EYES = p("M62 100.8C62 85.4 85 85.4 85 100.8M118.5 100.8C118.5 85.4 141.5 85.4 141.5 100.8")
+    /** The eyes and smile, traced from the owner's picture (filled shapes, in Mochi's units). */
+    private val FACE = p("M86.59 97.56L86.51 97.12L85.93 95.80L83.91 92.50L82.54 90.83L81.14 89.42L79.02 87.88L77.57 87.09L76.47 86.74L74.05 86.38L72.86 86.38L70.84 86.69L69.21 87.26L67.58 88.14L65.82 89.60L64.01 91.71L62.30 94.17L60.36 98.09L60.23 98.58L60.23 99.28L60.36 99.68L60.76 100.25L61.15 100.64L61.73 101.00L62.34 101.17L62.91 101.17L64.01 100.91L64.94 100.16L65.25 99.68L65.77 98.36L66.52 96.99L67.40 95.76L68.77 94.09L69.34 93.51L71.80 92.02L72.73 91.71L73.48 91.58L74.49 91.67L76.12 92.15L76.69 92.41L77.44 92.94L78.98 94.53L80.43 96.51L81.62 98.49L82.24 99.10L83.20 99.68L83.69 99.81L84.39 99.81L84.92 99.72L85.40 99.50L85.80 99.24L86.29 98.71L86.51 98.18ZM112.47 98.88L112.12 98.05L111.51 97.48L110.76 97.08L110.27 96.99L109.79 97.04L109.04 97.34L108.34 97.92L107.63 98.80L106.66 99.72L105.12 100.51L102.79 101.04L99.75 101.04L98.65 100.86L97.11 100.34L95.70 99.37L94.43 98.00L93.81 97.48L93.11 97.12L92.32 97.08L91.57 97.34L90.73 98.05L90.33 98.97L90.33 99.81L90.47 100.34L90.73 100.86L91.35 101.75L92.18 102.58L93.42 103.51L95.31 104.52L96.72 105.00L98.70 105.40L100.11 105.53L102.26 105.57L104.73 105.31L106.00 105.00L107.24 104.56L108.86 103.77L109.66 103.29L110.76 102.32L112.17 100.56L112.47 99.72ZM116.43 97.17L116.48 97.74L116.70 98.31L116.96 98.66L117.58 99.19L118.28 99.46L118.99 99.46L120.04 99.15L120.62 98.80L121.19 98.18L121.67 97.30L122.82 95.63L124.18 93.95L125.19 92.99L126.47 92.11L127.97 91.45L128.76 91.27L129.60 91.27L130.74 91.53L131.84 92.06L133.07 92.85L134.57 94.35L135.67 95.80L136.77 97.56L137.17 98.49L137.69 99.37L138.53 100.07L139.28 100.42L139.81 100.56L140.33 100.60L140.95 100.47L141.57 100.12L141.96 99.76L142.27 99.37L142.54 98.66L142.54 98.00L142.23 97.08L140.95 94.44L140.38 93.47L138.84 91.27L136.90 89.25L135.36 88.06L133.12 86.74L131.66 86.30L129.46 85.99L128.41 86.03L127.44 86.25L126.51 86.34L125.33 86.65L124.05 87.22L122.46 88.28L120.88 89.77L119.38 91.58L118.02 93.69L116.92 95.63L116.61 96.33Z")
+    private val MOUTH = p("M112.47 98.88L112.12 98.05L111.51 97.48L110.76 97.08L110.27 96.99L109.79 97.04L109.04 97.34L108.34 97.92L107.63 98.80L106.66 99.72L105.12 100.51L102.79 101.04L99.75 101.04L98.65 100.86L97.11 100.34L95.70 99.37L94.43 98.00L93.81 97.48L93.11 97.12L92.32 97.08L91.57 97.34L90.73 98.05L90.33 98.97L90.33 99.81L90.47 100.34L90.73 100.86L91.35 101.75L92.18 102.58L93.42 103.51L95.31 104.52L96.72 105.00L98.70 105.40L100.11 105.53L102.26 105.57L104.73 105.31L106.00 105.00L107.24 104.56L108.86 103.77L109.66 103.29L110.76 102.32L112.17 100.56L112.47 99.72Z")
+    private val FACE_INK = Color.parseColor("#271D37")
     private val SLEEPY_EYES = p("M68 104Q80 117 92 104M108 104Q120 117 132 104")
     private val SHUT_EYES = p("M66 110Q80 116 94 110M106 110Q120 116 134 110")
     private val WORRIED_BROWS = p("M64 80L88 72M136 80L112 72")
     private val WOBBLY_MOUTH = p("M88 136Q94 130 100 134Q106 138 112 132")
     private val FLAT_MOUTH = p("M91 131Q100 135 109 131")
     private val RUB_EYES = p("M70 98L88 107L70 116M130 98L112 107L130 116")
-    private val SMILE = p("M91 101.9C92.5 109.4 110.5 109.4 112 101.9")
-    private val OLD_SMILE = p("M92 129Q100 136 108 129")
     private val OPEN_MOUTH = p("M89 124H111Q110 143 100 143Q90 143 89 124Z")
     private val TONGUE = p("M93 137Q100 132 107 137Q104 142 100 142Q96 142 93 137Z")
     private val PHONES_BAND = p("M28 100Q28 30 100 30Q172 30 172 100")

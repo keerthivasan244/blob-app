@@ -111,7 +111,7 @@ def ground(t):
     i = t.index('<sc-if value="{{atDesk}}"')
     k = t.index('</svg>', i) + len('</svg>')
     e = t.index('</sc-if>', k)
-    t = t[:i] + t[i:k].replace('<svg x="166.3" y="434.4"', '<svg x="166" y="440"') + \
+    t = t[:i] + t[i:k].replace('<svg x="166.3" y="434.4" width="96" height="96"', '<svg x="153" y="449.1" width="124" height="124"') + \
         f'<clipPath id="chairClip"><polygon points="{CHAIR}"/></clipPath><g clip-path="url(#chairClip)">{image()}</g>' + t[e:]
     # nothing hides him on the stairs but the railing in front: he fades out at the top
     t = re.sub(r'<clipPath id="mochiStairClip">.*?</clipPath>',
