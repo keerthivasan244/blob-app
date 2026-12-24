@@ -30,10 +30,10 @@ enum class BlobMood { HAPPY, CALM, WORRIED, SLEEPY, FOCUSED, HUNGRY }
 data class BlobColor(val id: String, val name: String, val light: Color, val main: Color, val unlockLevel: Int)
 
 val BlobColors = listOf(
-    // yours from the start: Mochi's own peach, and the four favourite colours (blue, purple, green, pink)
+    // yours from the start: Mochi's own lilac jelly first (the default), then peach, blue, green and pink
+    BlobColor("lilac", "Lilac", Color(0xFFE2C9E2), Color(0xFFA893C5), 1),
     BlobColor("peach", "Peach", Color(0xFFFFE2D0), Color(0xFFFF9466), 1),
     BlobColor("sky", "Sky", Color(0xFFDDF0FF), Color(0xFF5AAEF0), 1),
-    BlobColor("lilac", "Lilac", Color(0xFFEEE6FF), Color(0xFFA48BFA), 1),
     BlobColor("mint", "Mint", Color(0xFFDDF7E8), Color(0xFF5FCF95), 1),
     BlobColor("rose", "Rose", Color(0xFFFFE0EC), Color(0xFFF06FA8), 1),
     // unlocked as your blob grows

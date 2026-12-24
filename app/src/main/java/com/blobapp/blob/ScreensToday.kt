@@ -232,7 +232,7 @@ fun WatcherConsent(onAgree: () -> Unit, onDecline: () -> Unit) {
                 .widthIn(max = 460.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
-                .background(Color.White)
+                .background(Palette.Card)
                 .verticalScrollCompat()
                 .padding(22.dp),
         ) {

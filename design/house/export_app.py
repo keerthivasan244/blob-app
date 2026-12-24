@@ -13,8 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.normpath(os.path.join(HERE, '..', '..', 'app', 'src', 'main'))
 DEST = os.path.join(APP, 'assets', 'house')
 
-PHONES = ('<path d="M44 94Q44 28 100 28Q156 28 156 94" stroke="#5B4BD6" stroke-width="9" fill="none" stroke-linecap="round"/>'
-          '<rect x="30" y="80" width="22" height="38" rx="10" fill="#F06FA8"/><rect x="148" y="80" width="22" height="38" rx="10" fill="#F06FA8"/>')
+PHONES = ('<path d="M28 100Q28 30 100 30Q172 30 172 100" stroke="#5B4BD6" stroke-width="9" fill="none" stroke-linecap="round"/>'
+          '<rect x="12" y="84" width="24" height="40" rx="11" fill="#F06FA8"/><rect x="164" y="84" width="24" height="40" rx="11" fill="#F06FA8"/>')
 CROWN = ('<path d="M70 46L74 14L88 30L100 8L112 30L126 14L130 46Z" fill="url(#gold)" stroke="#C98A12" stroke-width="3" stroke-linejoin="round"/>'
          '<circle cx="100" cy="30" r="4" fill="#F06FA8"/>')
 # The real guarded apps sit on the locker's shelves, seen only once it is unlocked.
@@ -134,8 +134,8 @@ def main():
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>{faces}
 html,body{{margin:0;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}}
-html{{background:#3B2F6E}}
-html.wide{{background:radial-gradient(120% 70% at 50% 35%,#5A4BA8,#2E2560 70%)}}
+html{{background:#3A2B22}}
+html.wide{{background:radial-gradient(120% 70% at 50% 35%,#6E4E38,#2C1F18 70%)}}
 #stage{{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden}}
 html.wide #stage{{box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 60px rgba(0,0,0,0.35)}}
 #hud{{position:absolute;left:0;top:0;width:390px;height:100px;pointer-events:none}}
@@ -158,6 +158,8 @@ html.wide #stage{{box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 60px rgba(0
     os.makedirs(os.path.join(DEST, 'fonts'), exist_ok=True)
     open(os.path.join(DEST, 'index.html'), 'w').write(page)
     shutil.copy(os.path.join(HERE, 'house.js'), os.path.join(DEST, 'house.js'))
+    shutil.copy(os.path.join(HERE, 'ground.webp'), os.path.join(DEST, 'ground.webp'))
+    shutil.copy(os.path.join(HERE, 'wall_mask.png'), os.path.join(DEST, 'wall_mask.png'))
     for _, _, n in FONTS:
         shutil.copy(os.path.join(APP, 'res', 'font', n), os.path.join(DEST, 'fonts', n))
     print('wrote', os.path.relpath(os.path.join(DEST, 'index.html'), HERE), len(page))

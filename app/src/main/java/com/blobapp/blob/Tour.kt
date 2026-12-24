@@ -435,7 +435,7 @@ private fun CardBody(
             .fillMaxWidth()
             .shadow(18.dp, shape, ambientColor = Palette.Ink, spotColor = Palette.Ink)
             .clip(shape)
-            .background(Color.White)
+            .background(Palette.Card)
             // a card never lets a touch through to what's under it
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
             .padding(horizontal = 18.dp, vertical = 16.dp),

@@ -48,7 +48,7 @@ class Component extends DCLogic {
         { id: 'glasses', name: 'Round glasses', price: 80, lvl: 1, bg: '#E6E0FF', d: none, c1: '#000', d2: none, c2: '#000', line: 'M2 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M14 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10 12h4' },
         { id: 'flowers', name: 'Flower crown', price: 100, lvl: 3, bg: '#FFE0EC', d: 'M2 15q10 5 20 0v2.5q-10 5-20 0z', c1: '#4FB37E', d2: 'M2 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9 9a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0', c2: '#FF8FB1', line: none },
         { id: 'mint', name: 'Mint colour', price: 60, lvl: 1, bg: '#F7F4FF', d: circle, c1: '#5FCF95', d2: none, c2: '#000', line: none, color: { light: '#DDF7E8', main: '#5FCF95' } },
-        { id: 'lilac', name: 'Lilac colour', price: 90, lvl: 2, bg: '#F7F4FF', d: circle, c1: '#A48BFA', d2: none, c2: '#000', line: none, color: { light: '#EEE6FF', main: '#A48BFA' } },
+        { id: 'lilac', name: 'Lilac colour', price: 90, lvl: 2, bg: '#F7F4FF', d: circle, c1: '#A48BFA', d2: none, c2: '#000', line: none, color: { light: '#E2C9E2', main: '#A893C5' } },
         { id: 'sky', name: 'Sky colour', price: 120, lvl: 3, bg: '#F7F4FF', d: circle, c1: '#5AAEF0', d2: none, c2: '#000', line: none, color: { light: '#DDF0FF', main: '#5AAEF0' } },
         { id: 'scarf', name: 'Cosy scarf', price: 140, lvl: 4, bg: '#FFE3D2', d: 'M3 6h18v5H3z', c1: '#E5484D', d2: 'M13 11h5v10h-5z', c2: '#C93439', line: none },
         { id: 'headphones', name: 'Headphones', price: 220, lvl: 5, bg: '#E6E0FF', d: 'M2 13h5v8H2zM17 13h5v8h-5z', c1: '#5B4BD6', d2: none, c2: '#000', line: 'M4 14v-2a8 8 0 0 1 16 0v2' },
@@ -203,7 +203,7 @@ class Component extends DCLogic {
     const g = st.floor === 'g';
     const moving = !!st.leaving;
     const blob = g
-      ? { x: 150, y: 560, cx: 215, sy: 676, hx: 238, hy: 552 }
+      ? { x: 149, y: 588, cx: 214, sy: 704, hx: 237, hy: 580 }
       : { x: 150, y: 626, cx: 215, sy: 742, hx: 238, hy: 618 };
     const animFor = (f) => (st.floor === f ? st.enter : st.leaving === f ? st.leave : '');
 
@@ -235,8 +235,8 @@ class Component extends DCLogic {
       const d = Math.hypot(dx, dy) || 1, m = Math.min(6, d / 14);
       return [Math.round((cx + (dx / d) * m) * 10) / 10, Math.round((cy + (dy / d) * m * 1.2) * 10) / 10];
     };
-    const [lx, ly] = eyeAt(78, 94), [rx, ry] = eyeAt(122, 94);
-    const eye = { lx, ly, rx, ry, lhx: lx - 2.6, lhy: ly - 3, rhx: rx - 2.6, rhy: ry - 3 };
+    const [lx, ly] = eyeAt(73.5, 95.5), [rx, ry] = eyeAt(130, 95.5);
+    const eye = { lx, ly, rx, ry, lhx: lx - 3, lhy: ly - 6, rhx: rx - 3, rhy: ry - 6 };
 
     // touch: rub Mochi back and forth for a moment and he wiggles, blushes and sparkles
     const rub = {
@@ -281,6 +281,7 @@ class Component extends DCLogic {
     return {
       weathers,
       wSun: W === 'sun',
+      wLive: W !== 'sun',
       wRain: W === 'rain',
       wStorm: W === 'storm',
       wNight: W === 'night',

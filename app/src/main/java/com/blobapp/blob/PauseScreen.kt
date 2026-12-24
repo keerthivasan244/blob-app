@@ -215,7 +215,7 @@ private fun BreathingRings(modifier: Modifier) {
         drawCircle(Palette.Scene, r * grow, c)
         drawCircle(Palette.SceneDeep.copy(alpha = 0.6f), r * grow, c, style = Stroke(2.dp.toPx()))
         drawCircle(Palette.SceneDeep.copy(alpha = 0.35f), r * grow * 0.8f, c, style = Stroke(2.dp.toPx()))
-        sparkle(Offset(size.width * 0.86f, size.height * 0.18f), r * 0.14f, Color(0xFF8F7FF0))
+        sparkle(Offset(size.width * 0.86f, size.height * 0.18f), r * 0.14f, Color(0xFFE9A94B))
         sparkle(Offset(size.width * 0.12f, size.height * 0.7f), r * 0.08f, Color.White)
     }
 }

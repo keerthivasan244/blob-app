@@ -291,7 +291,7 @@ private fun SmoothSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> 
                 .graphicsLayer { scaleX = knob; scaleY = knob }
                 .shadow(6.dp, CircleShape, ambientColor = Palette.Plum, spotColor = Palette.Plum)
                 .clip(CircleShape)
-                .background(Color.White)
+                .background(Palette.Card)
                 .border(3.dp, Palette.Plum, CircleShape),
         )
     }

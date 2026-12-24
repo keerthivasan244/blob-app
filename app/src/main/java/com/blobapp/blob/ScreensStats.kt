@@ -227,7 +227,7 @@ private fun RangeTabs(range: Range, onPick: (Range) -> Unit) {
             .fillMaxWidth()
             .height(44.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(Color.White)
+            .background(Palette.Card)
             .padding(4.dp),
     ) {
         val w = maxWidth / Range.entries.size
