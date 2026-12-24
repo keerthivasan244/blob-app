@@ -15,6 +15,8 @@ def image(extra=''):
     return f'<image href="{IMG}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="none"{extra}/>'
 
 # outlines traced on the picture, in house units
+# the open gaps between the chair back's slats (x ranges, from y 521 to 544.8)
+CHAIR_GAPS = [(195.7, 202.6), (211.3, 218.6), (227.7, 234.6)]
 CHAIR = '186,500 190,494 240,494 244,500 245,548 250,552 251,570 244,574 244,603 236,603 236,576 194,576 194,603 186,603 186,574 180,570 179,552 185,548'
 RAIL = ['0.0,378.6 0.0,408.8 1.8,413.3 2.7,413.3 2.3,402.8 3.2,402.4 4.6,403.3 5.5,406.0 16.5,422.0 14.6,423.4 15.1,427.1 13.7,427.5 13.7,430.3 14.6,430.3 15.1,428.5 16.0,429.4 18.3,429.4 18.3,438.5 19.2,438.5 19.2,429.4 18.3,428.9 18.3,427.5 19.7,427.1 30.2,443.6 30.7,456.8 31.6,456.8 32.0,446.3 34.8,450.4 34.8,461.4 35.7,464.6 36.6,464.6 36.6,458.2 37.5,455.0 45.3,466.9 45.3,472.4 46.2,472.4 46.7,469.6 59.0,488.4 59.0,499.4 60.0,499.4 60.9,491.6 74.6,512.7 74.6,638.6 73.2,639.0 73.2,640.4 74.6,641.3 73.2,642.2 73.2,651.8 74.6,652.3 74.6,659.2 73.2,659.6 73.2,680.2 105.3,679.8 106.2,679.3 106.2,676.5 104.4,676.1 106.2,672.9 106.2,667.4 104.8,666.0 104.8,651.8 103.9,650.9 103.9,626.2 105.3,625.7 105.3,624.8 103.9,624.4 103.9,603.8 106.2,599.6 106.2,596.4 104.8,596.4 105.3,598.3 104.4,599.6 103.9,596.0 106.2,595.5 106.2,574.0 103.9,573.6 103.9,490.2 74.6,490.2 74.6,493.0 73.7,493.0 36.6,433.9 36.6,417.5 35.7,417.5 35.7,427.5 33.9,428.0 30.7,424.3 20.6,407.4 16.5,402.8 11.0,393.2 9.2,391.8 3.2,381.3', '2.3,384 5.8,384 5.8,546 2.3,546', '15,405 19.3,405 19.3,549 15,549', '31,429 35.2,429 35.2,599 31,599', '46,451 49.6,451 49.6,597 46,597', '60,473 64,473 64,641 60,641']
 
@@ -107,20 +109,20 @@ def ground(t):
     # Mochi's own tap area on the ground floor, on the rug
     t = t.replace('data-clip="ellipse:217,617,56,53" style="left:160px;top:563px;', 'data-clip="ellipse:217,685,56,53" style="left:160px;top:631px;')
 
-    # at the desk he sits on the picture's own chair, facing the room: the chair first, then Mochi on its seat
+    # at the desk he sits on the picture's own chair, seen from behind, working: big enough that his dome
+    # rises over the chair back and his sides spill past it, and seen through the gaps between its slats
     i = t.index('<sc-if value="{{atDesk}}"')
     k = t.index('</svg>', i) + len('</svg>')
     e = t.index('</sc-if>', k)
-    a = t.index('<svg x="{{blob.x}}" y="{{blob.y}}" width="130" height="130" viewBox="0 0 200 200">')
-    b = t.index('</svg>', a)
-    body = t[t.index('>', a) + 1:b]
-    assert '<svg' not in body
-    S, BASE = 0.48, 566          # his size on the chair, and where his base rests on the seat
+    S, BASE = 0.66, 560          # his size on the chair, and where his base rests on the seat
     x, y = 215 - 100 * S, BASE - 174 * S
-    seat = (f'<clipPath id="chairClip"><polygon points="{CHAIR}"/></clipPath><g clip-path="url(#chairClip)">{image()}</g>'
-            f'<ellipse cx="215" cy="{BASE - 1}" rx="40" ry="5" fill="#2A1A10" opacity="0.28"/>'
-            f'<svg x="{x:.1f}" y="{y:.1f}" width="{200 * S:.0f}" height="{200 * S:.0f}" viewBox="0 0 200 200">{body}</svg>')
-    t = t[:i] + t[i:t.index('>', i) + 1] + seat + t[e:]
+    back = t[i:k].replace('<svg x="166.3" y="434.4" width="96" height="96"',
+                          f'<svg x="{x:.1f}" y="{y:.1f}" width="{200 * S:.0f}" height="{200 * S:.0f}"')
+    assert back != t[i:k]
+    gaps = ''.join(f'M{x0},521H{x1}V544.8H{x0}Z' for x0, x1 in CHAIR_GAPS)
+    t = t[:i] + back + \
+        f'<clipPath id="chairClip"><path clip-rule="evenodd" d="M{CHAIR.replace(" ", "L")}Z{gaps}"/></clipPath>' \
+        f'<g clip-path="url(#chairClip)">{image()}</g>' + t[e:]
     # nothing hides him on the stairs but the railing in front: he fades out at the top
     t = re.sub(r'<clipPath id="mochiStairClip">.*?</clipPath>',
                '<clipPath id="mochiStairClip"><rect x="-40" y="-200" width="470" height="1100"/></clipPath>', t, count=1)
