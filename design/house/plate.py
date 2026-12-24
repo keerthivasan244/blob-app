@@ -114,7 +114,7 @@ def ground(t):
     i = t.index('<sc-if value="{{atDesk}}"')
     k = t.index('</svg>', i) + len('</svg>')
     e = t.index('</sc-if>', k)
-    S, BASE = 0.66, 560          # his size on the chair, and where his base rests on the seat
+    S, BASE = 0.58, 545          # his size, and where his base rests: on the seat, behind the back rest
     x, y = 215 - 100 * S, BASE - 174 * S
     back = t[i:k].replace('<svg x="166.3" y="434.4" width="96" height="96"',
                           f'<svg x="{x:.1f}" y="{y:.1f}" width="{200 * S:.0f}" height="{200 * S:.0f}"')
