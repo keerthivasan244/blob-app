@@ -107,12 +107,20 @@ def ground(t):
     # Mochi's own tap area on the ground floor, on the rug
     t = t.replace('data-clip="ellipse:217,617,56,53" style="left:160px;top:563px;', 'data-clip="ellipse:217,685,56,53" style="left:160px;top:631px;')
 
-    # at the desk he sits behind the picture's own chair
+    # at the desk he sits on the picture's own chair, facing the room: the chair first, then Mochi on its seat
     i = t.index('<sc-if value="{{atDesk}}"')
     k = t.index('</svg>', i) + len('</svg>')
     e = t.index('</sc-if>', k)
-    t = t[:i] + t[i:k].replace('<svg x="166.3" y="434.4" width="96" height="96"', '<svg x="153" y="449.1" width="124" height="124"') + \
-        f'<clipPath id="chairClip"><polygon points="{CHAIR}"/></clipPath><g clip-path="url(#chairClip)">{image()}</g>' + t[e:]
+    a = t.index('<svg x="{{blob.x}}" y="{{blob.y}}" width="130" height="130" viewBox="0 0 200 200">')
+    b = t.index('</svg>', a)
+    body = t[t.index('>', a) + 1:b]
+    assert '<svg' not in body
+    S, BASE = 0.48, 566          # his size on the chair, and where his base rests on the seat
+    x, y = 215 - 100 * S, BASE - 174 * S
+    seat = (f'<clipPath id="chairClip"><polygon points="{CHAIR}"/></clipPath><g clip-path="url(#chairClip)">{image()}</g>'
+            f'<ellipse cx="215" cy="{BASE - 1}" rx="40" ry="5" fill="#2A1A10" opacity="0.28"/>'
+            f'<svg x="{x:.1f}" y="{y:.1f}" width="{200 * S:.0f}" height="{200 * S:.0f}" viewBox="0 0 200 200">{body}</svg>')
+    t = t[:i] + t[i:t.index('>', i) + 1] + seat + t[e:]
     # nothing hides him on the stairs but the railing in front: he fades out at the top
     t = re.sub(r'<clipPath id="mochiStairClip">.*?</clipPath>',
                '<clipPath id="mochiStairClip"><rect x="-40" y="-200" width="470" height="1100"/></clipPath>', t, count=1)
