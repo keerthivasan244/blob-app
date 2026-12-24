@@ -60,78 +60,73 @@ object MochiArt {
             setValues(floatArrayOf(sx, -lean / 144f, 100f - sx * 100f + lean / 144f * 178f, 0f, sy, 178f - sy * 178f, 0f, 0f, 1f))
         })
 
-        // The same jelly as the house's SVG: a soft radial body colour, lightest up and to the left,
-        // a deep shade pooling at the bottom, a faint light rim round the lower edge and a glassy shine.
-        // Each part gets its own gradient, so the colour you pick reads the same everywhere.
-        fun shade(r: RectF) = RadialGradient(
-            r.left + r.width() * 0.36f, r.top + r.height() * 0.26f, 0.78f * (r.width() + r.height()) / 2f,
-            intArrayOf(color.light.toArgb(), withAlpha(color.main.toArgb(), 235), color.main.toArgb()),
-            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP,
-        )
-        fun deep(r: RectF) = LinearGradient(
-            0f, r.top, 0f, r.bottom, intArrayOf(Color.argb(0, 42, 28, 107), Color.argb(0, 42, 28, 107), Color.argb(97, 42, 28, 107)),
-            floatArrayOf(0f, 0.4f, 1f), Shader.TileMode.CLAMP,
-        )
-        fun paint(path: Path, r: RectF) {
-            fill.color = Color.BLACK
-            fill.shader = shade(r); c.drawPath(path, fill)
-            fill.shader = deep(r); c.drawPath(path, fill)
-            fill.shader = null
+        // The same Mochi as the house: a pale jelly bell with two small feet, a violet outline,
+        // a soft gloss up on the left, a light left edge and a deeper base.
+        val light = color.light.toArgb()
+        val main = color.main.toArgb()
+        val bx = BODY_BOX
+        for (fx in floatArrayOf(58.5f, 138f)) {
+            val r = RectF(fx - 15f, 164.5f, fx + 15f, 178.5f)
+            fill.color = main; c.drawOval(r, fill)
+            fill.color = withAlpha(INK, 56); c.drawOval(r, fill)
+            outline.strokeWidth = 3.6f; outline.color = withAlpha(INK, 128); c.drawOval(r, outline)
         }
-
-        // the two soft nubs at his sides, then the dome over them
-        for (n in NUBS) { paint(n.first, n.second); c.drawPath(n.first, edge) }
-        paint(BODY, BODY_BOX)
+        fill.color = Color.BLACK
+        fill.shader = LinearGradient(0f, bx.top + bx.height() * 0.08f, 0f, bx.bottom, light, main, Shader.TileMode.CLAMP)
+        c.drawPath(BODY, fill)
+        fill.shader = LinearGradient(bx.left + bx.width() * 0.4f, 0f, bx.right, 0f, Color.argb(0, 58, 36, 99), Color.argb(41, 58, 36, 99), Shader.TileMode.CLAMP)
+        c.drawPath(BODY, fill)
         c.save(); c.clipPath(BODY)
-        rim.shader = LinearGradient(
-            BODY_BOX.left + BODY_BOX.width() * 0.2f, BODY_BOX.top + BODY_BOX.height() * 0.2f,
-            BODY_BOX.left + BODY_BOX.width() * 0.85f, BODY_BOX.bottom,
-            intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(0, 255, 255, 255), Color.argb(82, 255, 255, 255)),
-            floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP,
-        )
+        rim.shader = LinearGradient(bx.left, 0f, bx.left + bx.width() * 0.35f, 0f, Color.argb(97, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
         c.drawPath(BODY, rim)
+        fill.shader = LinearGradient(0f, bx.top + bx.height() * 0.72f, 0f, bx.bottom, Color.argb(0, 58, 36, 99), Color.argb(41, 58, 36, 99), Shader.TileMode.CLAMP)
+        c.drawPath(BODY, fill)
         c.restore()
-        c.drawPath(BODY, edge)
-        // the glassy shine: a broad soft sheen, a crisp streak and a little glint
-        c.save(); c.translate(68f, 76f); c.rotate(-35f); c.scale(1f, 20f / 34f)
-        fill.shader = RadialGradient(0f, 0f, 34f, Color.argb(133, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
-        c.drawCircle(0f, 0f, 34f, fill); fill.shader = null
+        c.save(); c.translate(72f, 65f); c.rotate(-24f); c.scale(1f, 11f / 20f)
+        fill.shader = RadialGradient(0f, 0f, 20f, intArrayOf(Color.argb(230, 255, 246, 250), Color.argb(179, 255, 246, 250), Color.argb(0, 255, 246, 250)),
+            floatArrayOf(0f, 0.72f, 1f), Shader.TileMode.CLAMP)
+        c.drawCircle(0f, 0f, 20f, fill); fill.shader = null
         c.restore()
-        line.strokeWidth = 7f; line.color = Color.argb(217, 255, 255, 255); c.drawPath(SHINE, line)
-        fill.color = Color.argb(204, 255, 255, 255); c.drawCircle(95f, 50f, 3.5f, fill)
+        outline.strokeWidth = 3.8f
+        outline.color = main; c.drawPath(BODY, outline)
+        outline.color = withAlpha(INK, 115); c.drawPath(BODY, outline)
 
         drawHat(c, hat)
 
-        when (face) {
-            Face.RUB -> { stroke(7f); c.drawPath(RUB_EYES, line) }
-            Face.HAPPY -> { stroke(7f); c.drawPath(HAPPY_EYES, line) }
-            Face.SLEEPY -> { stroke(7f); c.drawPath(SLEEPY_EYES, line) }
-            Face.LOOK, Face.CALM, Face.HUNGRY -> openEyes(c, look, blink, 0f, color)
-            Face.FOCUSED -> openEyes(c, look, blink, 0.4f, color)
-            Face.WORRIED -> { openEyes(c, look, blink, 0f, color, pupil = 6.8f); stroke(5f); c.drawPath(WORRIED_BROWS, line) }
-        }
-        val blush = if (face == Face.WORRIED) 36 else 56
-        when (face) {
-            Face.RUB -> {
-                fill.color = INK; c.drawPath(OPEN_MOUTH, fill)
-                fill.color = Color.parseColor("#FF7A9C"); c.drawPath(TONGUE, fill)
-            }
-            Face.SLEEPY -> { fill.color = INK; c.drawOval(RectF(95f, 126f, 105f, 138f), fill) }
-            Face.WORRIED -> { stroke(4.5f); c.drawPath(WOBBLY_MOUTH, line) }
-            Face.FOCUSED -> { stroke(4.5f); c.drawPath(FLAT_MOUTH, line) }
-            Face.HUNGRY -> {
-                fill.color = INK; c.drawOval(RectF(88f, 121f, 112f, 147f), fill)
-                fill.color = Color.parseColor("#FF7A9C"); c.drawOval(RectF(93f, 135f, 107f, 145f), fill)
-            }
-            Face.HAPPY -> { stroke(5f); c.drawPath(CAT_MOUTH, line) }
-            else -> { stroke(4.5f); c.drawPath(SMILE, line) }
-        }
-        if (face == Face.RUB) {
-            fill.color = Color.argb(153, 255, 111, 145)
-            c.drawOval(RectF(45f, 120f, 75f, 136f), fill); c.drawOval(RectF(125f, 120f, 155f, 136f), fill)
+        if (face == Face.HAPPY) {
+            // the face in the picture: two closed, happy arcs and a small smile
+            stroke(5.2f); c.drawPath(HAPPY_EYES, line)
+            stroke(4.8f); c.drawPath(SMILE, line)
         } else {
-            fill.color = Color.argb(blush, 255, 126, 157)
-            c.drawOval(RectF(50f, 119.5f, 74f, 132.5f), fill); c.drawOval(RectF(126f, 119.5f, 150f, 132.5f), fill)
+            // the other moods, drawn for the old face and set where the picture's face is
+            c.save(); c.translate(101.75f, 95.5f); c.scale(1.28f, 0.8f); c.translate(-100f, -110f)
+            when (face) {
+                Face.RUB -> { stroke(7f); c.drawPath(RUB_EYES, line) }
+                Face.HAPPY -> Unit
+                Face.SLEEPY -> { stroke(7f); c.drawPath(SLEEPY_EYES, line) }
+                Face.LOOK, Face.CALM, Face.HUNGRY -> openEyes(c, look, blink, 0f, color)
+                Face.FOCUSED -> openEyes(c, look, blink, 0.4f, color)
+                Face.WORRIED -> { openEyes(c, look, blink, 0f, color, pupil = 6.8f); stroke(5f); c.drawPath(WORRIED_BROWS, line) }
+            }
+            when (face) {
+                Face.RUB -> {
+                    fill.color = INK; c.drawPath(OPEN_MOUTH, fill)
+                    fill.color = Color.parseColor("#FF7A9C"); c.drawPath(TONGUE, fill)
+                }
+                Face.SLEEPY -> { fill.color = INK; c.drawOval(RectF(95f, 126f, 105f, 138f), fill) }
+                Face.WORRIED -> { stroke(4.5f); c.drawPath(WOBBLY_MOUTH, line) }
+                Face.FOCUSED -> { stroke(4.5f); c.drawPath(FLAT_MOUTH, line) }
+                Face.HUNGRY -> {
+                    fill.color = INK; c.drawOval(RectF(88f, 121f, 112f, 147f), fill)
+                    fill.color = Color.parseColor("#FF7A9C"); c.drawOval(RectF(93f, 135f, 107f, 145f), fill)
+                }
+                else -> { stroke(4.5f); c.drawPath(OLD_SMILE, line) }
+            }
+            if (face == Face.RUB) {
+                fill.color = Color.argb(153, 255, 111, 145)
+                c.drawOval(RectF(45f, 120f, 75f, 136f), fill); c.drawOval(RectF(125f, 120f, 155f, 136f), fill)
+            }
+            c.restore()
         }
         c.restore()
 
@@ -300,29 +295,25 @@ object MochiArt {
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = Color.argb(36, 42, 28, 107) }
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 7f }
+    private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND }
+    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 12f }
     private fun withAlpha(c: Int, a: Int) = (c and 0x00FFFFFF) or (a shl 24)
-    private val INK = Color.parseColor("#1F1B4D")
+    private val INK = Color.parseColor("#1E1230")
     private val PLUM = Color.parseColor("#5B4BD6")
 
     private fun p(d: String): Path = PathParser.createPathFromPathData(d)
     /** The jelly dome: wide and puffy, standing on y = 178 (the feet line the physics anchors to). */
-    private val BODY_BOX = RectF(18f, 42f, 182f, 178f)
-    private val BODY = p("M100 42C158 42 183 92 182 136C181 168 166 178 100 178C34 178 19 168 18 136C17 92 42 42 100 42Z")
-    private val NUBS = listOf(26f, 174f).map { x ->
-        Path().apply { addCircle(x, 156f, 18f, Path.Direction.CW) } to RectF(x - 18f, 138f, x + 18f, 174f)
-    }
-    private val SHINE = p("M50 92Q56 64 82 54")
-    private val HAPPY_EYES = p("M68 112Q80 96 92 112M108 112Q120 96 132 112")
+    private val BODY_BOX = RectF(11.5f, 45.5f, 188.5f, 174f)
+    private val BODY = p("M100.0 45.5C107.3 45.5 115.7 46.8 122.0 48.5C128.3 50.2 133.0 52.8 138.0 56.0C143.0 59.2 148.0 63.7 152.0 68.0C156.0 72.3 159.2 77.2 162.0 82.0C164.8 86.8 167.0 92.0 169.0 97.0C171.0 102.0 172.2 107.2 174.0 112.0C175.8 116.8 178.0 121.7 180.0 126.0C182.0 130.3 184.6 134.3 186.0 138.0C187.4 141.7 188.4 144.8 188.5 148.0C188.6 151.2 188.2 154.1 186.5 157.0C184.8 159.9 182.1 163.2 178.0 165.5C173.9 167.8 168.7 169.7 162.0 171.0C155.3 172.3 148.3 173.0 138.0 173.5C127.7 174.0 112.7 174.0 100.0 174.0C87.3 174.0 72.3 174.0 62.0 173.5C51.7 173.0 44.7 172.3 38.0 171.0C31.3 169.7 26.1 167.8 22.0 165.5C17.9 163.2 15.2 159.9 13.5 157.0C11.8 154.1 11.4 151.2 11.5 148.0C11.6 144.8 12.6 141.7 14.0 138.0C15.4 134.3 18.0 130.3 20.0 126.0C22.0 121.7 24.2 116.8 26.0 112.0C27.8 107.2 29.0 102.0 31.0 97.0C33.0 92.0 35.2 86.8 38.0 82.0C40.8 77.2 44.0 72.3 48.0 68.0C52.0 63.7 57.0 59.2 62.0 56.0C67.0 52.8 71.7 50.2 78.0 48.5C84.3 46.8 92.7 45.5 100.0 45.5Z")
+    private val HAPPY_EYES = p("M62 100.8C62 85.4 85 85.4 85 100.8M118.5 100.8C118.5 85.4 141.5 85.4 141.5 100.8")
     private val SLEEPY_EYES = p("M68 104Q80 117 92 104M108 104Q120 117 132 104")
     private val SHUT_EYES = p("M66 110Q80 116 94 110M106 110Q120 116 134 110")
     private val WORRIED_BROWS = p("M64 80L88 72M136 80L112 72")
     private val WOBBLY_MOUTH = p("M88 136Q94 130 100 134Q106 138 112 132")
     private val FLAT_MOUTH = p("M91 131Q100 135 109 131")
     private val RUB_EYES = p("M70 98L88 107L70 116M130 98L112 107L130 116")
-    private val SMILE = p("M92 129Q100 136 108 129")
-    private val CAT_MOUTH = p("M92 128Q96 134 100 129Q104 134 108 128")
+    private val SMILE = p("M91 101.9C92.5 109.4 110.5 109.4 112 101.9")
+    private val OLD_SMILE = p("M92 129Q100 136 108 129")
     private val OPEN_MOUTH = p("M89 124H111Q110 143 100 143Q90 143 89 124Z")
     private val TONGUE = p("M93 137Q100 132 107 137Q104 142 100 142Q96 142 93 137Z")
     private val PHONES_BAND = p("M28 100Q28 30 100 30Q172 30 172 100")

@@ -6,24 +6,25 @@ an SVG preview and the Play Store's 512 px icon.
     python3 design/icon/icon.py          # writes the three drawables and design/icon/preview.svg
 """
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.normpath(os.path.join(HERE, '..', '..', 'app', 'src', 'main', 'res', 'drawable'))
 
-BODY = 'M100,42C158,42 183,92 182,136C181,168 166,178 100,178C34,178 19,168 18,136C17,92 42,42 100,42Z'
-NUBS = 'M8,156a18,18 0,1 0,36 0a18,18 0,1 0,-36 0zM156,156a18,18 0,1 0,36 0a18,18 0,1 0,-36 0z'
-EYES = 'M67,108a11,16 0,1 0,22 0a11,16 0,1 0,-22 0zM111,108a11,16 0,1 0,22 0a11,16 0,1 0,-22 0z'
-GLINTS = 'M71,101a3.8,3.8 0,1 0,7.6 0a3.8,3.8 0,1 0,-7.6 0zM115,101a3.8,3.8 0,1 0,7.6 0a3.8,3.8 0,1 0,-7.6 0z'
-SHINE = 'M50,92Q56,64 82,54'
-SHEEN = 'M40,94C34,70 62,48 92,50C76,58 58,74 52,98Z'
+# Mochi as in the owner's picture: a pale jelly bell on two small feet, closed happy eyes, a small smile
+BODY = 'M100.0 45.5C107.3 45.5 115.7 46.8 122.0 48.5C128.3 50.2 133.0 52.8 138.0 56.0C143.0 59.2 148.0 63.7 152.0 68.0C156.0 72.3 159.2 77.2 162.0 82.0C164.8 86.8 167.0 92.0 169.0 97.0C171.0 102.0 172.2 107.2 174.0 112.0C175.8 116.8 178.0 121.7 180.0 126.0C182.0 130.3 184.6 134.3 186.0 138.0C187.4 141.7 188.4 144.8 188.5 148.0C188.6 151.2 188.2 154.1 186.5 157.0C184.8 159.9 182.1 163.2 178.0 165.5C173.9 167.8 168.7 169.7 162.0 171.0C155.3 172.3 148.3 173.0 138.0 173.5C127.7 174.0 112.7 174.0 100.0 174.0C87.3 174.0 72.3 174.0 62.0 173.5C51.7 173.0 44.7 172.3 38.0 171.0C31.3 169.7 26.1 167.8 22.0 165.5C17.9 163.2 15.2 159.9 13.5 157.0C11.8 154.1 11.4 151.2 11.5 148.0C11.6 144.8 12.6 141.7 14.0 138.0C15.4 134.3 18.0 130.3 20.0 126.0C22.0 121.7 24.2 116.8 26.0 112.0C27.8 107.2 29.0 102.0 31.0 97.0C33.0 92.0 35.2 86.8 38.0 82.0C40.8 77.2 44.0 72.3 48.0 68.0C52.0 63.7 57.0 59.2 62.0 56.0C67.0 52.8 71.7 50.2 78.0 48.5C84.3 46.8 92.7 45.5 100.0 45.5Z'
+FEET = 'M43.5,171.5a15,7 0,1 0,30 0a15,7 0,1 0,-30 0zM123,171.5a15,7 0,1 0,30 0a15,7 0,1 0,-30 0z'
+EYES = 'M62,100.8C62,85.4 85,85.4 85,100.8M118.5,100.8C118.5,85.4 141.5,85.4 141.5,100.8'
+SMILE = 'M91,101.9C92.5,109.4 110.5,109.4 112,101.9'
+GLOSS = 'M52,65a20,20 0,1 0,40 0a20,20 0,1 0,-40 0z'
 # two gold sparks above his right side, as in the design (in icon units, 108 x 108)
 SPARKS = 'M68.5,29L70,34.6M73.8,36.6L78,33'
 
-# Mochi is 184 x 136 units with his nubs; at 0.31 he is 57 dp wide, so even his nubs stay inside the
+# Mochi is 177 x 133 units with his feet; at 0.31 he is 55 dp wide, so he stays inside the
 # 66 dp safe circle that every launcher mask keeps (launchers show the middle 72 dp of the 108)
 S, TX, TY = 0.31, 23.0, 21.9
 
-LIGHT, MAIN, INK = 'EEE6FF', 'A48BFA', '1F1B4D'
+LIGHT, MAIN, INK = 'E2C9E2', 'A893C5', '1E1230'
 
 
 def svg(mask=None, size=108, full=False, uid='i'):
@@ -34,24 +35,24 @@ def svg(mask=None, size=108, full=False, uid='i'):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="{size}" height="{size}"><defs>{clip}
 <radialGradient id="bg{uid}" gradientUnits="userSpaceOnUse" cx="54" cy="60" r="62"><stop offset="0" stop-color="#3A2C6E"/><stop offset="0.6" stop-color="#221A44"/><stop offset="1" stop-color="#15112B"/></radialGradient>
 <radialGradient id="glow{uid}" gradientUnits="userSpaceOnUse" cx="54" cy="58" r="34"><stop offset="0" stop-color="#8B6FF0" stop-opacity="0.55"/><stop offset="1" stop-color="#8B6FF0" stop-opacity="0"/></radialGradient>
-<radialGradient id="b{uid}" gradientUnits="userSpaceOnUse" cx="77" cy="77" r="117"><stop offset="0" stop-color="#{LIGHT}"/><stop offset="0.55" stop-color="#{MAIN}"/><stop offset="1" stop-color="#{MAIN}"/></radialGradient>
-<linearGradient id="nub{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="174"><stop offset="0" stop-color="#C9B8FC"/><stop offset="1" stop-color="#7E63DD"/></linearGradient>
-<linearGradient id="deep{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="42" x2="0" y2="178"><stop offset="0.4" stop-color="#2A1C6B" stop-opacity="0"/><stop offset="1" stop-color="#2A1C6B" stop-opacity="0.42"/></linearGradient>
-<linearGradient id="rim{uid}" gradientUnits="userSpaceOnUse" x1="51" y1="69" x2="157" y2="178"><stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.4"/></linearGradient>
+<linearGradient id="b{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="55.8" x2="0" y2="174"><stop offset="0" stop-color="#{LIGHT}"/><stop offset="1" stop-color="#{MAIN}"/></linearGradient>
+<linearGradient id="sh{uid}" gradientUnits="userSpaceOnUse" x1="82.3" y1="0" x2="188.5" y2="0"><stop offset="0" stop-color="#3A2463" stop-opacity="0"/><stop offset="1" stop-color="#3A2463" stop-opacity="0.16"/></linearGradient>
+<linearGradient id="base{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="174"><stop offset="0" stop-color="#3A2463" stop-opacity="0"/><stop offset="1" stop-color="#3A2463" stop-opacity="0.16"/></linearGradient>
+<linearGradient id="rim{uid}" gradientUnits="userSpaceOnUse" x1="11.5" y1="0" x2="73.5" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.38"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="gl{uid}" gradientUnits="userSpaceOnUse" cx="72" cy="65" r="20"><stop offset="0" stop-color="#FFF6FA" stop-opacity="0.9"/><stop offset="0.72" stop-color="#FFF6FA" stop-opacity="0.7"/><stop offset="1" stop-color="#FFF6FA" stop-opacity="0"/></radialGradient>
 <clipPath id="bc{uid}"><path d="{BODY}"/></clipPath></defs>
 <g clip-path="{f'url(#m{uid})' if m else 'none'}">
 <rect width="108" height="108" fill="url(#bg{uid})"/>
 <ellipse cx="54" cy="58" rx="40" ry="34" fill="url(#glow{uid})"/>
 <ellipse cx="54" cy="77.8" rx="25" ry="3" fill="#0B0820" fill-opacity="0.55"/>
 <g transform="translate({TX} {TY}) scale({S})">
-<path d="{NUBS}" fill="url(#nub{uid})"/>
+<path d="{FEET}" fill="#{MAIN}"/><path d="{FEET}" fill="#{INK}" fill-opacity="0.22" stroke="#{INK}" stroke-opacity="0.5" stroke-width="3.6"/>
 <path d="{BODY}" fill="url(#b{uid})"/>
-<path d="{BODY}" fill="url(#deep{uid})"/>
-<g clip-path="url(#bc{uid})"><path d="{BODY}" fill="none" stroke="url(#rim{uid})" stroke-width="8"/></g>
-<path d="{SHEEN}" fill="#FFFFFF" fill-opacity="0.25"/>
-<path d="{SHINE}" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="8" stroke-linecap="round"/>
-<circle cx="95" cy="50" r="4" fill="#FFFFFF" fill-opacity="0.8"/>
-<path d="{EYES}" fill="#{INK}"/><path d="{GLINTS}" fill="#FFFFFF"/>
+<path d="{BODY}" fill="url(#sh{uid})"/>
+<g clip-path="url(#bc{uid})"><path d="{BODY}" fill="none" stroke="url(#rim{uid})" stroke-width="12"/><path d="{BODY}" fill="url(#base{uid})"/></g>
+<g transform="rotate(-24 72 65) translate(72 65) scale(1 0.55) translate(-72 -65)"><path d="{GLOSS}" fill="url(#gl{uid})"/></g>
+<path d="{BODY}" fill="none" stroke="#{MAIN}" stroke-width="3.8"/><path d="{BODY}" fill="none" stroke="#{INK}" stroke-opacity="0.45" stroke-width="3.8"/>
+<path d="{EYES}" fill="none" stroke="#{INK}" stroke-width="5.2" stroke-linecap="round"/><path d="{SMILE}" fill="none" stroke="#{INK}" stroke-width="4.8" stroke-linecap="round"/>
 </g>
 <path d="{SPARKS}" fill="none" stroke="#FFC94D" stroke-width="2.6" stroke-linecap="round"/>
 </g></svg>'''
@@ -79,44 +80,85 @@ def background():
         '\n    </path>\n</vector>\n')
 
 
+def mochi_vd(ind='        '):
+    """Mochi's vector-drawable paths, in his own 200-unit space."""
+    return (
+        f'{ind}<path android:fillColor="#FF{MAIN}" android:pathData="{FEET}" />\n'
+        f'{ind}<path android:fillColor="#38{INK}" android:strokeColor="#80{INK}" android:strokeWidth="3.6" android:pathData="{FEET}" />\n'
+        f'{ind}<path android:pathData="{BODY}">' + g('fillColor', 'linear', [(0, 'FF' + LIGHT), (1, 'FF' + MAIN)], startX=0, startY=55.8, endX=0, endY=174) + f'\n{ind}</path>\n'
+        f'{ind}<path android:pathData="{BODY}">' + g('fillColor', 'linear', [(0, '003A2463'), (1, '293A2463')], startX=82.3, startY=0, endX=188.5, endY=0) + f'\n{ind}</path>\n'
+        f'{ind}<group>\n{ind}    <clip-path android:pathData="{BODY}" />\n'
+        f'{ind}    <path android:strokeWidth="12" android:pathData="{BODY}">' + g('strokeColor', 'linear', [(0, '61FFFFFF'), (1, '00FFFFFF')], startX=11.5, startY=0, endX=73.5, endY=0) + f'\n{ind}    </path>\n'
+        f'{ind}    <path android:pathData="{BODY}">' + g('fillColor', 'linear', [(0, '003A2463'), (1, '293A2463')], startX=0, startY=138, endX=0, endY=174) + f'\n{ind}    </path>\n'
+        f'{ind}</group>\n'
+        f'{ind}<group android:pivotX="72" android:pivotY="65" android:scaleY="0.55" android:rotation="-24">\n'
+        f'{ind}    <path android:pathData="{GLOSS}">' + g('fillColor', 'radial', [(0, 'E6FFF6FA'), (0.72, 'B3FFF6FA'), (1, '00FFF6FA')], centerX=72, centerY=65, gradientRadius=20) + f'\n{ind}    </path>\n'
+        f'{ind}</group>\n'
+        f'{ind}<path android:strokeColor="#FF{MAIN}" android:strokeWidth="3.8" android:pathData="{BODY}" />\n'
+        f'{ind}<path android:strokeColor="#73{INK}" android:strokeWidth="3.8" android:pathData="{BODY}" />\n'
+        f'{ind}<path android:strokeColor="#FF{INK}" android:strokeWidth="5.2" android:strokeLineCap="round" android:pathData="{EYES}" />\n'
+        f'{ind}<path android:strokeColor="#FF{INK}" android:strokeWidth="4.8" android:strokeLineCap="round" android:pathData="{SMILE}" />\n')
+
+
 def foreground():
     return HEAD + VEC + (
         '    <path android:fillColor="#8C0B0820" android:pathData="M29,77.8a25,3 0,1 0,50 0a25,3 0,1 0,-50 0z" />\n'
         f'    <group android:translateX="{TX}" android:translateY="{TY}" android:scaleX="{S}" android:scaleY="{S}">\n'
-        f'        <path android:pathData="{NUBS}">' +
-        g('fillColor', 'linear', [(0, 'FFC9B8FC'), (1, 'FF7E63DD')], startX=0, startY=138, endX=0, endY=174) +
-        f'\n        </path>\n        <path android:pathData="{BODY}">' +
-        g('fillColor', 'radial', [(0, 'FF' + LIGHT), (0.55, 'FF' + MAIN), (1, 'FF' + MAIN)], centerX=77, centerY=77, gradientRadius=117) +
-        f'\n        </path>\n        <path android:pathData="{BODY}">' +
-        g('fillColor', 'linear', [(0.4, '002A1C6B'), (1, '6B2A1C6B')], startX=0, startY=42, endX=0, endY=178) +
-        f'\n        </path>\n        <group>\n            <clip-path android:pathData="{BODY}" />\n'
-        f'            <path android:strokeWidth="8" android:pathData="{BODY}">' +
-        g('strokeColor', 'linear', [(0.6, '00FFFFFF'), (1, '66FFFFFF')], startX=51, startY=69, endX=157, endY=178).replace('\n            ', '\n                ') +
-        '\n            </path>\n        </group>\n'
-        f'        <path android:fillColor="#40FFFFFF" android:pathData="{SHEEN}" />\n'
-        f'        <path android:strokeColor="#D9FFFFFF" android:strokeWidth="8" android:strokeLineCap="round" android:pathData="{SHINE}" />\n'
-        '        <path android:fillColor="#CCFFFFFF" android:pathData="M91,50a4,4 0,1 0,8 0a4,4 0,1 0,-8 0z" />\n'
-        f'        <path android:fillColor="#FF{INK}" android:pathData="{EYES}" />\n'
-        f'        <path android:fillColor="#FFFFFFFF" android:pathData="{GLINTS}" />\n'
+        + mochi_vd() +
         '    </group>\n'
         f'    <path android:strokeColor="#FFFFC94D" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="{SPARKS}" />\n'
         '</vector>\n')
 
 
+def stroke_shape(d, w, n=24):
+    """A stroked curve (cubic segments, round ends) as a filled outline, to cut out of a silhouette."""
+    import math
+    out = []
+    for seg in re.findall(r'M([\d.,-]+)C([\d.,-]+) ([\d.,-]+) ([\d.,-]+)', d):
+        P = [tuple(map(float, q.split(','))) for q in seg]
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            x = sum(c * P[k][0] for k, c in enumerate([(1-t)**3, 3*(1-t)**2*t, 3*(1-t)*t*t, t**3]))
+            y = sum(c * P[k][1] for k, c in enumerate([(1-t)**3, 3*(1-t)**2*t, 3*(1-t)*t*t, t**3]))
+            pts.append((x, y))
+        L, R = [], []
+        for i, (x, y) in enumerate(pts):
+            ax, ay = pts[max(i-1, 0)]; bx, by = pts[min(i+1, n)]
+            dx, dy = bx - ax, by - ay; m = math.hypot(dx, dy) or 1
+            nx, ny = -dy / m * w / 2, dx / m * w / 2
+            L.append((x + nx, y + ny)); R.append((x - nx, y - ny))
+        poly = L + R[::-1]
+        out.append('M' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in poly) + 'Z')
+        r = w / 2
+        for (x, y) in (pts[0], pts[-1]):
+            out.append(f'M{x - r:.2f},{y:.2f}a{r},{r} 0,1 0,{2*r},0a{r},{r} 0,1 0,{-2*r},0z')
+    return ''.join(out)
+
+
 def monochrome():
-    # one colour: the system tints it. Mochi's dome with his eyes cut out, and the sparks
+    # one colour: the system tints it. Mochi's bell and feet with his face cut out, and the sparks
     return HEAD + VEC + (
         f'    <group android:translateX="{TX}" android:translateY="{TY}" android:scaleX="{S}" android:scaleY="{S}">\n'
-        f'        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="{BODY}{EYES}" />\n'
-        f'        <path android:fillColor="#FFFFFFFF" android:pathData="{NUBS}" />\n'
+        f'        <path android:fillColor="#FFFFFFFF" android:pathData="{FEET}" />\n'
+        f'        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="{BODY}{stroke_shape(EYES, 6.5)}{stroke_shape(SMILE, 6)}" />\n'
         '    </group>\n'
         f'    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="{SPARKS}" />\n'
         '</vector>\n')
 
 
+def widget_preview():
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Mochi as in the house, for the widget picker. The live widget draws him in your colour and hat.'
+            ' Generated by design/icon/icon.py. -->\n'
+            '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    xmlns:aapt="http://schemas.android.com/aapt"\n'
+            '    android:width="120dp" android:height="120dp" android:viewportWidth="200" android:viewportHeight="200">\n'
+            '    <path android:fillColor="#2E1F1B4D" android:pathData="M30,180a70,9 0,1 0,140 0a70,9 0,1 0,-140 0z" />\n'
+            + mochi_vd('    ') + '</vector>\n')
+
+
 if __name__ == '__main__':
     for name, body in [('ic_launcher_background', background()), ('ic_launcher_foreground', foreground()),
-                       ('ic_launcher_monochrome', monochrome())]:
+                       ('ic_launcher_monochrome', monochrome()), ('widget_preview_blob', widget_preview())]:
         open(os.path.join(RES, name + '.xml'), 'w').write(body)
     open(os.path.join(HERE, 'preview.svg'), 'w').write(svg())
     print('wrote the three icon drawables and design/icon/preview.svg')
