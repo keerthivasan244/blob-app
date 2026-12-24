@@ -65,7 +65,9 @@ def ground(t):
     j = old.index('</g><path d="M162.3 232.3', i)
     view = old[i:j]
     stars = grab('<sc-if value="{{hasStarRug}}"', '</sc-if>')
-    lamp = grab('<sc-if value="{{lampOn}}"', '</sc-if>')
+    # the painted lamp already glows: when it is on, only a soft warm pool around its shade and the desk
+    # (the drawn room's light beam is shaped for its own lamp, so it is not used over the picture)
+    lamp = '<sc-if value="{{lampOn}}" hint-placeholder-val="{{ false }}"><ellipse cx="226" cy="446" rx="50" ry="32" fill="url(#glow)"/></sc-if>'
     tints = old[old.index('<sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844"'):old.index('@@SHOP_G_GLOW@@')]
     assert '@@' not in tints and 'M324 722' not in tints
 

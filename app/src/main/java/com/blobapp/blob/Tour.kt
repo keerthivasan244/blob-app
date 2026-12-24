@@ -60,6 +60,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
 import kotlinx.coroutines.delay
 
 /** A page in the app: a tab, and maybe a page on top of it. Null means the house itself. */
@@ -82,6 +88,7 @@ class TourStep(
     val page: Dest? = null,
     val tryIt: Boolean = false,
     val climbTo: String? = null,
+    val sheet: String? = null,
 )
 
 /** The tour runs once after setting up, and again whenever you ask for it in Settings. */
@@ -105,6 +112,10 @@ private val TASKS = Dest(Tab.TASKS, SubScreen.NONE)
 private val FOCUS = Dest(Tab.FOCUS, SubScreen.NONE)
 private val STATS = Dest(Tab.TODAY, SubScreen.STATS)
 private val GUARD = Dest(Tab.TODAY, SubScreen.GUARD)
+private val FRIENDS = Dest(Tab.FRIENDS, SubScreen.NONE)
+private val WARDROBE = Dest(Tab.BLOB, SubScreen.NONE)
+private val DREAM = Dest(Tab.TODAY, SubScreen.DREAM)
+private val SETTINGS = Dest(Tab.TODAY, SubScreen.SETTINGS)
 
 /**
  * The tour follows a day with Blob: meet your blob, plan at the fridge, focus at the desk, check the
@@ -120,24 +131,26 @@ fun tourSteps(name: String): List<TourStep> = listOf(
     TourStep(tr("Your tasks"), tr("Add a task, then tick it when it's done."), page = TASKS),
     TourStep(tr("The desk"), tr("Where you focus. Tap it."), target = "desk", opens = FOCUS, tryIt = true),
     TourStep(tr("Focus"), tr("Pick a time and a task, then start."), page = FOCUS),
-    TourStep(tr("The window"), tr("Tap it for the real weather outside."), target = "window"),
-    TourStep(tr("The piggy bank"), tr("The shop for your house."), target = "piggy"),
+    TourStep(tr("The window"), tr("Tap it for the real weather outside."), target = "window", tryIt = true, sheet = "window"),
+    TourStep(tr("The piggy bank"), tr("The shop for your house. Tap it."), target = "piggy", tryIt = true, sheet = "shop"),
     TourStep(tr("The firefly jar"), tr("Your numbers. Tap it."), target = "jar", opens = STATS, tryIt = true),
     TourStep(tr("Your numbers"), tr("Tap a bar for details. Swipe to go back in time."), page = STATS),
-    TourStep(tr("The mailbox"), tr("Invite your friends."), target = "mailbox"),
+    TourStep(tr("The mailbox"), tr("Invite your friends. Tap it."), target = "mailbox", opens = FRIENDS, tryIt = true),
     TourStep(tr("Upstairs"), tr("Tap the stairs to climb up."), target = "stairsUp", tryIt = true, climbTo = "f"),
     TourStep(tr("The locker"), tr("It guards the apps that distract you. Tap it."), target = "locker", floor = "f", opens = GUARD, tryIt = true),
     TourStep(tr("Guard your apps"), tr("Add apps, then turn on Blob Watcher with the button here."), page = GUARD),
     TourStep(tr("When you open one"), tr("$name pauses you first. Walk away to earn XP."), page = GUARD),
-    TourStep(tr("The wardrobe"), tr("Colours, hats and a new name."), target = "wardrobe", floor = "f"),
-    TourStep(tr("The bed"), tr("$name dreams of your week here."), target = "bed", floor = "f"),
-    TourStep(tr("Settings"), tr("Language, sound, vibration and this tour."), target = "gear", floor = "f"),
+    TourStep(tr("The wardrobe"), tr("Colours, hats and a new name. Tap it."), target = "wardrobe", floor = "f", opens = WARDROBE, tryIt = true),
+    TourStep(tr("The bed"), tr("$name dreams of your week here. Tap it."), target = "bed", floor = "f", opens = DREAM, tryIt = true),
+    TourStep(tr("Settings"), tr("Language, sound, vibration and this tour. Tap it."), target = "gear", floor = "f", opens = SETTINGS, tryIt = true),
     TourStep(tr("You're all set!"), tr("Have a lovely day with $name.")),
 )
 
 /**
- * The tour, drawn over everything. In the house it dims the room and lights up one thing; over a
- * page it is a card at the bottom and the page stays usable.
+ * The tour, drawn over everything. In the house it dims the room and lights up one thing, with the
+ * card right next to it; over a page it is a card at the bottom and the page stays usable.
+ * Each stop gets its own box: the old one goes, the new one fades in where its thing is. Nothing
+ * slides across the screen.
  * [here] is where the app is now (null = the house); [navigate] moves there (null = the house).
  */
 @Composable
@@ -151,6 +164,9 @@ fun TourOverlay(store: BlobStore, here: Dest?, navigate: (Dest?) -> Unit) {
     val s = steps[index]
     val last = index == steps.size - 1
     val inHouse = here == null
+    val floor = HouseControl.floor
+    val moving = HouseControl.moving
+    val sheet = HouseControl.sheet
 
     fun next() {
         when {
@@ -180,33 +196,51 @@ fun TourOverlay(store: BlobStore, here: Dest?, navigate: (Dest?) -> Unit) {
             Tour.go(index + 1)
         }
     }
-    val floor = HouseControl.floor
-    LaunchedEffect(index, floor, inHouse) {
-        if (!inHouse || s.page != null) return@LaunchedEffect
+
+    // ---- you tapped the lit-up thing and it opened (a page or a sheet): when you come back, carry on
+    var visited by remember(index) { mutableStateOf(false) }
+    LaunchedEffect(index, here, sheet) {
+        if (s.page != null || !s.tryIt) return@LaunchedEffect
+        val opened = (s.sheet != null && sheet == s.sheet) ||
+            (s.opens != null && here == s.opens && steps.getOrNull(index + 1)?.page != s.opens)
+        if (opened) visited = true
+        else if (visited && inHouse && sheet == null) { delay(450); Tour.go(index + 1) }
+    }
+
+    // ---- floors: Mochi walks up or down, and the tour waits until he stands in his spot
+    LaunchedEffect(index, floor, inHouse, moving) {
+        if (!inHouse || s.page != null || moving) return@LaunchedEffect
         if (s.climbTo != null) {
-            if (floor == s.climbTo) Tour.go(index + 1)
+            if (floor == s.climbTo) {
+                // let the room be seen for a moment before the next stop
+                delay(1700)
+                Tour.go(index + 1)
+            }
         } else if (floor != s.floor) {
             delay(200)
             HouseControl.climb(s.floor)
         }
     }
 
-    // ---- where the lit-up thing is
-    var hole by remember { mutableStateOf<Rect?>(null) }
-    LaunchedEffect(index, floor, inHouse) {
+    // ---- where the lit-up thing is (only looked for once Mochi has stopped moving)
+    var hole by remember(index) { mutableStateOf<Rect?>(null) }
+    var searched by remember(index) { mutableStateOf(false) }
+    LaunchedEffect(index, floor, inHouse, moving) {
         hole = null
+        searched = false
         val key = s.target ?: return@LaunchedEffect
-        if (!inHouse || (s.climbTo == null && floor != s.floor)) return@LaunchedEffect
-        delay(120)
+        if (!inHouse || moving || (s.climbTo == null && floor != s.floor)) return@LaunchedEffect
+        delay(150)
         repeat(12) {
             var found: Rect? = null
             var answered = false
             HouseControl.rect(key) { found = it; answered = true }
             var waited = 0
             while (!answered && waited < 1000) { delay(40); waited += 40 }
-            if (found != null) { hole = found; return@LaunchedEffect }
+            if (found != null) { hole = found; searched = true; return@LaunchedEffect }
             delay(300)
         }
+        searched = true
     }
 
     if (s.page != null) {
@@ -214,25 +248,45 @@ fun TourOverlay(store: BlobStore, here: Dest?, navigate: (Dest?) -> Unit) {
         return
     }
     if (!inHouse) return
+    // a sheet the lit-up thing opened (the window, the shop): stay out of its way
+    if (sheet != null) return
 
-    SpotlightLayer(hole, s.tryIt) {
-        Card(s, index, steps.size, hole, onNext = ::next, onBack = ::back, onSkip = { Tour.finish(context); navigate(null) })
+    val block = Modifier.pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
+    // Mochi on the stairs, and the moment after he arrives upstairs: just the room, nothing over it
+    if (moving || (s.climbTo != null && floor == s.climbTo)) {
+        Box(Modifier.fillMaxSize().then(block))
+        return
+    }
+
+    val ready = s.target == null || hole != null || searched
+    val canBack = steps.getOrNull(index - 1)?.climbTo == null
+    key(index) {
+        TourStage(hole = if (s.target == null) null else hole, ready = ready, tryIt = s.tryIt) {
+            CardBody(s, index, steps.size, ::next, ::back, { Tour.finish(context); navigate(null) }, Modifier, canBack = canBack)
+        }
     }
 }
 
-/** The dimmed room with one thing lit up and gently pulsing, and touches kept off everything else. */
+/**
+ * One stop in the house: the dimmed room with its thing lit up, and the card beside it.
+ * The box and the card fade in together, in place, once the thing has been found.
+ */
 @Composable
-private fun SpotlightLayer(hole: Rect?, tryIt: Boolean, card: @Composable (Float) -> Unit) {
+private fun TourStage(hole: Rect?, ready: Boolean, tryIt: Boolean, card: @Composable () -> Unit) {
+    val fade = remember { Animatable(0f) }
+    LaunchedEffect(ready) { if (ready) fade.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
+    val appear = fade.value
+    val dens = LocalDensity.current
+    val insetTop = WindowInsets.safeDrawing.getTop(dens)
+    val insetBottom = WindowInsets.safeDrawing.getBottom(dens)
+
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = maxWidth.value
         val h = maxHeight.value
-        // the lit-up area: the thing's own drawn box with the same room on every side, so the thing
-        // sits exactly in the middle. It is never pushed in from one side only.
-        // A thing cut off by the edge of the screen (the fridge, the wardrobe, the stairs) is boxed
-        // around the part you can see, hugging it equally on both sides along the cut, with the
-        // border kept on screen: then it looks centred too.
+        // the lit-up area: the thing's own drawn box with the same room on every side. A thing cut
+        // off by the edge of the screen is boxed around the part you can see, border kept on screen.
         val pad = 10f
-        val edge = 1.5f // half the border's width: keeps the border on screen
+        val edge = 1.5f
         fun span(lo: Float, hi: Float, max: Float): Pair<Float, Float> =
             if (lo < 0f || hi > max) Pair(if (lo < 0f) edge else lo - edge, if (hi > max) max - edge else hi + edge)
             else Pair(lo - pad, hi + pad)
@@ -241,41 +295,39 @@ private fun SpotlightLayer(hole: Rect?, tryIt: Boolean, card: @Composable (Float
             val (t0, b0) = span(it.top, it.bottom, h)
             Rect(l0, t0, r0, b0)
         }
-        val shown = target != null
-        val anim = tween<Float>(480, easing = FastOutSlowInEasing)
-        val l by animateFloatAsState(target?.left ?: w / 2f, anim, label = "l")
-        val t by animateFloatAsState(target?.top ?: h / 2f, anim, label = "t")
-        val r by animateFloatAsState(target?.right ?: w / 2f, anim, label = "r")
-        val b by animateFloatAsState(target?.bottom ?: h / 2f, anim, label = "b")
-        val open by animateFloatAsState(if (shown) 1f else 0f, tween(360), label = "open")
-        val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
-            0f, 1f, infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "p",
-        )
+
         Canvas(Modifier.fillMaxSize()) {
             val k = density
-            val cx = (l + r) / 2f
-            val cy = (t + b) / 2f
-            val hw = (r - l) / 2f * open
-            val hh = (b - t) / 2f * open
-            val rect = Rect((cx - hw) * k, (cy - hh) * k, (cx + hw) * k, (cy + hh) * k)
+            val dimColor = Color(0xFF1F1B4D).copy(alpha = 0.66f)
+            if (target == null) {
+                drawRect(dimColor)
+                return@Canvas
+            }
+            val rect = Rect(target.left * k, target.top * k, target.right * k, target.bottom * k)
             val radius = CornerRadius(18.dp.toPx())
             val dim = Path().apply {
                 fillType = PathFillType.EvenOdd
                 addRect(Rect(Offset.Zero, size))
-                if (open > 0.01f) addRoundRect(RoundRect(rect, radius))
+                addRoundRect(RoundRect(rect, radius))
             }
-            drawPath(dim, Palette.Ink.copy(alpha = 0.66f))
-            if (open > 0.01f) {
-                drawRoundRect(Color.White, rect.topLeft, rect.size, radius, style = Stroke(3.dp.toPx()), alpha = 0.95f * open)
-                val grow = 1f + 0.08f * pulse
-                val pr = Rect(cx * k - hw * k * grow - 4.dp.toPx() * pulse, cy * k - hh * k * grow - 4.dp.toPx() * pulse, cx * k + hw * k * grow + 4.dp.toPx() * pulse, cy * k + hh * k * grow + 4.dp.toPx() * pulse)
-                drawRoundRect(Color(0xFFFFD66B), pr.topLeft, pr.size, CornerRadius(22.dp.toPx()), style = Stroke(3.dp.toPx()), alpha = (1f - pulse) * open)
-            }
+            drawPath(dim, dimColor)
+            // the hole opens by fading the dim away inside it: it never moves or grows
+            drawRoundRect(dimColor, rect.topLeft, rect.size, radius, alpha = 1f - appear)
+            drawRoundRect(Color.White, rect.topLeft, rect.size, radius, style = Stroke(3.dp.toPx()), alpha = 0.95f * appear)
+            val g = 5.dp.toPx()
+            drawRoundRect(
+                Color(0xFFFFD66B),
+                Offset(rect.left - g, rect.top - g),
+                Size(rect.width + 2 * g, rect.height + 2 * g),
+                CornerRadius(22.dp.toPx()),
+                style = Stroke(2.dp.toPx()),
+                alpha = 0.7f * appear,
+            )
         }
+
         // touches: with "try it", only the lit-up thing can be touched; otherwise nothing in the house
         val block = Modifier.pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
-        if (tryIt && target != null) {
-            // the touchable hole, kept to the screen
+        if (tryIt && target != null && ready) {
             val hl = target.left.coerceIn(0f, w)
             val hr = target.right.coerceIn(hl, w)
             val ht = target.top.coerceIn(0f, h)
@@ -287,25 +339,62 @@ private fun SpotlightLayer(hole: Rect?, tryIt: Boolean, card: @Composable (Float
         } else {
             Box(Modifier.fillMaxSize().then(block))
         }
-        card(h)
+
+        if (!ready) return@BoxWithConstraints
+
+        // the card: just below the box if it fits, otherwise just above it, with a small notch
+        // pointing at the box. With no box (the first and last stops) it sits in the middle.
+        val holePx = target?.let { Rect(it.left * dens.density, it.top * dens.density, it.right * dens.density, it.bottom * dens.density) }
+        Layout(
+            content = {
+                card()
+                Notch(pointsUp = true)
+                Notch(pointsUp = false)
+            },
+            modifier = Modifier.fillMaxSize().alpha(appear),
+        ) { measurables, constraints ->
+            val margin = 14.dp.roundToPx()
+            val gap = 14.dp.roundToPx()
+            val cardW = minOf(constraints.maxWidth - 2 * margin, 520.dp.roundToPx())
+            val placed = measurables[0].measure(Constraints.fixedWidth(cardW))
+            val up = measurables[1].measure(Constraints())
+            val down = measurables[2].measure(Constraints())
+            val maxH = constraints.maxHeight
+            layout(constraints.maxWidth, maxH) {
+                val x = (constraints.maxWidth - cardW) / 2
+                val minY = insetTop + margin
+                val maxY = maxH - insetBottom - margin - placed.height
+                if (holePx == null) {
+                    placed.place(x, ((maxH - placed.height) / 2).coerceIn(minY, maxOf(minY, maxY)))
+                    return@layout
+                }
+                val below = holePx.bottom.toInt() + gap
+                val above = holePx.top.toInt() - gap - placed.height
+                val roomBelow = maxH - insetBottom - margin - below
+                val roomAbove = holePx.top.toInt() - gap - minY
+                val goBelow = roomBelow >= placed.height || roomBelow >= roomAbove
+                val wanted = if (goBelow) below else above
+                val y = wanted.coerceIn(minY, maxOf(minY, maxY))
+                placed.place(x, y)
+                if (y == wanted) {
+                    val nx = holePx.center.x.toInt().coerceIn(x + 28.dp.roundToPx(), x + cardW - 28.dp.roundToPx()) - up.width / 2
+                    if (goBelow) up.place(nx, y - up.height + 1) else down.place(nx, y + placed.height - 1)
+                }
+            }
+        }
     }
 }
 
+/** The little white triangle joining the card to the box it explains. */
 @Composable
-private fun Card(s: TourStep, index: Int, total: Int, hole: Rect?, onNext: () -> Unit, onBack: () -> Unit, onSkip: () -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(14.dp)) {
-        // the card goes on the side away from the lit-up thing
-        val atTop = hole != null && (hole.top + hole.bottom) / 2f > maxHeight.value * 0.5f
-        AnimatedContent(
-            targetState = Triple(index, atTop, s),
-            transitionSpec = { (fadeIn(tween(280, 90)) + slideInVertically(tween(320)) { it / 8 }) togetherWith fadeOut(tween(160)) },
-            modifier = Modifier.fillMaxSize(),
-            label = "card",
-        ) { (i, top, step) ->
-            Box(Modifier.fillMaxSize(), contentAlignment = if (top) Alignment.TopCenter else Alignment.BottomCenter) {
-                CardBody(step, i, total, onNext, onBack, onSkip, Modifier.padding(top = if (top) 64.dp else 0.dp))
-            }
+private fun Notch(pointsUp: Boolean) {
+    Canvas(Modifier.size(22.dp, 11.dp)) {
+        val p = Path().apply {
+            if (pointsUp) { moveTo(0f, size.height); lineTo(size.width / 2f, 0f); lineTo(size.width, size.height) }
+            else { moveTo(0f, 0f); lineTo(size.width / 2f, size.height); lineTo(size.width, 0f) }
+            close()
         }
+        drawPath(p, Color.White)
     }
 }
 
@@ -335,8 +424,10 @@ private fun CardBody(
     onSkip: () -> Unit,
     modifier: Modifier,
     nextLabel: String? = null,
+    canBack: Boolean = true,
 ) {
     val last = index == total - 1
+    val back = canBack && index > 0 && !last
     val shape = RoundedCornerShape(24.dp)
     Column(
         modifier
@@ -364,12 +455,12 @@ private fun CardBody(
         androidx.compose.material3.Text(s.body, style = Type.Body)
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (index > 0 && !last) {
+            if (back) {
                 SoftButton("Back", Modifier.weight(1f), height = 48.dp, onClick = onBack)
             }
             Box(
                 Modifier
-                    .weight(if (index > 0 && !last) 1.6f else 1f)
+                    .weight(if (back) 1.6f else 1f)
                     .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(Palette.Plum)

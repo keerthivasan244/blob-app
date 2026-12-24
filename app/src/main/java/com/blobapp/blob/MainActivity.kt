@@ -129,7 +129,7 @@ private fun BlobApp(requestedTab: MutableState<Tab?>) {
 
     if (!store.isOnboarded()) {
         Box(
-            Modifier.fillMaxSize().background(Palette.Lavender).windowInsetsPadding(WindowInsets.safeDrawing),
+            Modifier.fillMaxSize().background(OnboardingPaper).windowInsetsPadding(WindowInsets.safeDrawing),
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(Modifier.fillMaxHeight().widthIn(max = 600.dp).fillMaxWidth()) { Onboarding(store) }

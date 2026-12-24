@@ -12,8 +12,6 @@
 012	Una vibrazione quando accarezzi {0}, e lievi tic al tocco
 013	una concentrazione
 014	Un nuovo inizio: niente nel periodo precedente.
-016	Un piccolo amico per
-017	Un piccolo amico per\nscrollare meno
 018	un po' preoccupato
 019	Un'anteprima. Scegli Dal vivo per rivedere il cielo vero.
 020	un'occhiata veloce
@@ -91,7 +89,6 @@
 099	cuffie
 100	Ciao, nottambulo
 101	Aiuto
-102	Ciao! Sono il tuo blob.
 103	Casa
 104	Widget della schermata Home
 105	Casa
@@ -112,10 +109,8 @@
 122	Visto {0} l'ultima volta {1}
 123	Settimana scorsa
 124	Dopo
-125	scrollare meno
 126	Andiamo!
 127	Rendiamo la prossima settimana da sogno.
-128	Conosciamoci
 129	Permette a Blob di mostrare quante volte hai davvero aperto ogni app oggi.
 130	Livello {0}
 131	Lilla
@@ -131,7 +126,6 @@
 141	Io
 142	Menta
 143	Mese
-144	Altri colori e cappelli si sbloccano salendo di livello.
 145	Altre lingue
 146	Altro presto
 147	Per lo più sereno
@@ -170,7 +164,6 @@
 182	Telefono giù, blob su
 183	Scegli un colore
 184	Scegli Colore, Cappello o Nome per cambiare l'aspetto di {0}. Tocca {1} per salutare.
-186	Scegli quelle che apri senza pensarci. Puoi cambiarlo quando vuoi.
 187	Anteprima del meteo
 188	Pioggia
 189	Pioggia (anteprima)
@@ -277,7 +270,6 @@
 307	Tutto pronto!
 308	Oggi stai andando alla grande!
 309	Il tuo blob
-310	Il tuo blob ti mette in pausa prima delle app che vuoi usare meno, e cresce ogni volta che ti allontani, ti concentri o finisci un'attività.
 311	Le tue monete
 312	I cambi di nome gratuiti sono finiti. Un cambio costa {0} monete; ne hai {1}. Guadagnane altre con attività, concentrazione e allontanamenti.
 313	I cambi di nome gratuiti sono finiti. Questo cambio costa {0} monete (ne hai {1}).
@@ -324,20 +316,20 @@
 357	Qui ti concentri. Toccala.
 358	Scegli un tempo e un'attività, poi inizia.
 359	Toccala per il vero meteo fuori.
-360	Il negozio per la tua casa.
+360	Il negozio per la tua casa. Toccalo.
 361	I tuoi numeri. Toccalo.
 362	I tuoi numeri
 363	Tocca una barra per i dettagli. Scorri per tornare indietro nel tempo.
-364	Invita i tuoi amici.
+364	Invita i tuoi amici. Toccalo.
 365	Tocca le scale per salire.
 366	L'armadietto
 367	Sorveglia le app che ti distraggono. Toccalo.
 368	Aggiungi le app, poi attiva Blob Watcher con il pulsante qui.
 369	Quando ne apri una
 370	{0} prima ti fa fermare. Allontanati per guadagnare XP.
-371	Colori, cappelli e un nuovo nome.
-372	{0} qui sogna la tua settimana.
-373	Lingua, suono, vibrazione e questo tour.
+371	Colori, cappelli e un nuovo nome. Toccalo.
+372	{0} qui sogna la tua settimana. Toccalo.
+373	Lingua, suono, vibrazione e questo tour. Toccalo.
 374	Buona giornata con {0}!
 375	Salta
 376	Nuova etichetta
@@ -437,3 +429,29 @@
 470	Privacy
 471	Informativa sulla privacy
 472	Cosa conserva Blob e perché quasi nulla lascia il tuo telefono
+473	Aggiunto alle tue attività.
+474	Fai una sessione di concentrazione di 25 minuti
+475	Concentrarmi meglio
+476	Portare a termine i miei compiti
+477	Inizia
+478	Ciao! Sono un piccolo blob e mi piacerebbe tanto vivere con te. Come vorresti chiamarmi?
+479	Lasciare il telefono in un'altra stanza per un'ora
+480	Andiamo
+481	Altri colori si sbloccano man mano che {0} cresce.
+482	Nessun account. Tutto resta sul tuo telefono.
+483	Niente telefono 30 minuti prima di dormire
+484	Scegli un colore per {0}
+485	Scegline quanti vuoi.
+486	Scegli quelle che apri senza pensarci. {0} ti fermerà prima. Puoi cambiarlo quando vuoi.
+487	Scorrere di meno
+488	Casuale
+489	Studiare meglio
+490	Studiare 25 minuti senza telefono
+491	In cosa vorresti un aiuto?
+492	Rilassarmi la sera
+493	Scrivere tre cose da fare oggi
+494	La tua casa accogliente è pronta. Andiamo a vederla.
+495	Il tuo piccolo amico della concentrazione.
+496	I tuoi primi passi
+497	{0} si è trasferito da te!
+498	Adoro il mio nuovo nome.

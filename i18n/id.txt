@@ -12,8 +12,6 @@
 012	Getaran saat kamu mengelus {0}, dan ketukan lembut saat disentuh
 013	satu fokus
 014	Awal yang baru: tidak ada apa-apa di periode sebelumnya.
-016	Teman kecil untuk
-017	Teman kecil untuk\nlebih sedikit scroll
 018	sedikit cemas
 019	Ini pratinjau. Pilih Langsung untuk melihat langit asli lagi.
 020	sekilas
@@ -91,7 +89,6 @@
 099	headphone
 100	Halo, burung hantu malam
 101	Bantuan
-102	Hai! Aku blob-mu.
 103	Rumah
 104	Widget layar utama
 105	Rumah
@@ -112,10 +109,8 @@
 122	Terakhir melihat {0} {1}
 123	Minggu lalu
 124	Nanti
-125	lebih sedikit scroll
 126	Ayo mulai!
 127	Ayo buat minggu depan seperti mimpi.
-128	Ayo kenalan
 129	Membuat Blob bisa menunjukkan berapa kali kamu benar-benar membuka tiap aplikasi hari ini.
 130	Level {0}
 131	Lila
@@ -131,7 +126,6 @@
 141	Aku
 142	Mint
 143	Bulan
-144	Lebih banyak warna dan topi terbuka saat kamu naik level.
 145	Bahasa lain
 146	Lainnya segera
 147	Sebagian besar cerah
@@ -170,7 +164,6 @@
 182	Ponsel turun, blob naik
 183	Pilih warna
 184	Pilih Warna, Topi, atau Nama untuk mengubah tampilan {0}. Ketuk {1} untuk menyapa.
-186	Pilih yang kamu buka tanpa berpikir. Kamu bisa mengubahnya kapan saja.
 187	Pratinjau cuaca
 188	Hujan
 189	Hujan (pratinjau)
@@ -277,7 +270,6 @@
 307	Semua siap!
 308	Kamu hebat sekali hari ini!
 309	Blob-mu
-310	Blob-mu menjedamu sebelum aplikasi yang ingin kamu kurangi, dan tumbuh setiap kali kamu menjauh, fokus, atau menyelesaikan tugas.
 311	Koinmu
 312	Ganti nama gratismu sudah habis. Satu kali ganti butuh {0} koin; kamu punya {1}. Dapatkan lebih banyak lewat tugas, fokus, dan menjauh.
 313	Ganti nama gratismu sudah habis. Ganti nama ini butuh {0} koin (kamu punya {1}).
@@ -324,20 +316,20 @@
 357	Tempat untuk fokus. Ketuk mejanya.
 358	Pilih durasi dan tugas, lalu mulai.
 359	Ketuk untuk melihat cuaca asli di luar.
-360	Toko untuk rumahmu.
+360	Toko untuk rumahmu. Ketuk.
 361	Angka-angkamu. Ketuk toplesnya.
 362	Angka-angkamu
 363	Ketuk batang untuk detail. Geser untuk mundur ke masa lalu.
-364	Undang teman-temanmu.
+364	Undang teman-temanmu. Ketuk.
 365	Ketuk tangga untuk naik.
 366	Loker
 367	Loker menjaga aplikasi yang mengganggumu. Ketuk lokernya.
 368	Tambahkan aplikasi, lalu nyalakan Blob Watcher dengan tombol di sini.
 369	Saat kamu membuka salah satunya
 370	{0} menghentikanmu dulu. Menjauhlah untuk dapat XP.
-371	Warna, topi, dan nama baru.
-372	{0} memimpikan minggumu di sini.
-373	Bahasa, suara, getaran, dan tur ini.
+371	Warna, topi, dan nama baru. Ketuk.
+372	{0} memimpikan minggumu di sini. Ketuk.
+373	Bahasa, suara, getaran, dan tur ini. Ketuk.
 374	Semoga harimu menyenangkan bersama {0}.
 375	Lewati
 376	Label baru
@@ -437,3 +429,29 @@
 470	Privasi
 471	Kebijakan privasi
 472	Apa yang disimpan Blob, dan mengapa hampir tidak ada yang keluar dari ponselmu
+473	Ditambahkan ke tugasmu.
+474	Lakukan satu sesi fokus 25 menit
+475	Lebih fokus
+476	Menyelesaikan tugasku
+477	Mulai
+478	Hai! Aku blob kecil, dan aku ingin sekali tinggal bersamamu. Mau memanggilku apa?
+479	Taruh ponsel di ruangan lain selama satu jam
+480	Ayo
+481	Warna lain terbuka saat {0} tumbuh.
+482	Tanpa akun. Semuanya tetap di ponselmu.
+483	Tanpa ponsel 30 menit sebelum tidur
+484	Pilih warna untuk {0}
+485	Pilih sebanyak yang kamu mau.
+486	Pilih aplikasi yang kamu buka tanpa berpikir. {0} akan menghentikanmu dulu. Kamu bisa mengubahnya kapan saja.
+487	Lebih sedikit scroll
+488	Acak
+489	Belajar lebih baik
+490	Belajar 25 menit tanpa ponsel
+491	Kamu ingin dibantu dalam hal apa?
+492	Bersantai di malam hari
+493	Tulis tiga hal yang akan dikerjakan hari ini
+494	Rumah nyamanmu sudah siap. Ayo kita lihat.
+495	Teman fokus kecilmu yang nyaman.
+496	Langkah pertamamu
+497	{0} sudah pindah!
+498	Aku suka nama baruku.
