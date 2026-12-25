@@ -205,11 +205,13 @@
   // once he passes the wall he is only seen through the doorway.
   // On the stairs Mochi is clipped at the doorway, so he disappears into it; the railing's own layer
   // is always above him, so he climbs behind it. Nothing in the room's drawing changes.
+  // On the ground-floor stairs Mochi is clipped by a still wrapper round him and his shadow.
   function onStairs(on) {
-    var e = els();
-    if (!e.run) return;
-    if (on) e.run.setAttribute('clip-path', 'url(#mochiStairClip)'); else e.run.removeAttribute('clip-path');
+    var w = document.getElementById('mochiWrap');
+    if (!w) return;
+    if (on) w.setAttribute('clip-path', 'url(#mochiStairClip)'); else w.removeAttribute('clip-path');
   }
+
 
 
   function unpose() {
@@ -223,7 +225,8 @@
     var segs = [];
     for (var i = 1; i < points.length; i++) {
       var a = points[i - 1], b = points[i];
-      if (b.step) { segs.push({ a: a, b: b, hop: 15, ms: 200 }); continue; }
+      // a step: a proper little jump, higher for a bigger rise, a touch slower going up than down
+      if (b.step) { var rise = a.y - b.y; segs.push({ a: a, b: b, hop: 10 + Math.max(0, rise) * 0.55 + Math.max(0, -rise) * 0.15, ms: rise > 0 ? 260 : 210 }); continue; }
       var d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(d / 38));
       for (var j = 0; j < n; j++) {
         var lerp = function (t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, k: a.k + (b.k - a.k) * t, op: a.op + (b.op - a.op) * t }; };
@@ -249,7 +252,7 @@
       var dx = s.b.x - s.a.x;
       var sy = 0.9 + 0.17 * arc;
       pose(s.a.x + dx * e, s.a.y + (s.b.y - s.a.y) * e, s.hop * arc, s.a.k + (s.b.k - s.a.k) * e,
-        1 / Math.sqrt(sy), sy, Math.max(-7, Math.min(7, dx * 0.25)), s.a.op + (s.b.op - s.a.op) * e);
+        1 / Math.sqrt(sy), sy, Math.max(-4, Math.min(4, dx * 0.12)), s.a.op + (s.b.op - s.a.op) * e);
       motion.raf = requestAnimationFrame(frame);
     })(t0);
   }
@@ -257,10 +260,19 @@
   function P(xw, h, s) { return { x: 195 + xw * s, y: 330 + (h - 330) * s }; }
   function pt(p, k, op, step) { return { x: p.x, y: p.y, k: k, op: op, step: step }; }
   function groundStairs(op) {
-    // the steps in the ground floor's picture: the floor in front, four treads, the doorway
-    return [pt({ x: 124, y: 690 }, 0.92, 1), pt({ x: 70, y: 646 }, 0.9, 1, 1), pt({ x: 48, y: 600 }, 0.88, 1, 1),
-            pt({ x: 27, y: 555 }, 0.86, 1, 1), pt({ x: 6, y: 503 }, 0.84, op, 1)];
+    // the steps in the ground floor's picture. They rise to the left along the back wall, with the
+    // railing on the room side, so he goes round behind the newel post (between it and the wall)
+    // onto the bottom tread, then climbs tread by tread behind the balusters, smaller as he goes back
+    return [pt({ x: 126, y: 676 }, 0.9, 1), pt({ x: 104, y: 642 }, 0.8, 1), pt({ x: 66, y: 641 }, 0.76, 1, 1),
+            pt({ x: 40, y: 595 }, 0.71, 1, 1), pt({ x: 22, y: 538 }, 0.66, 1, 1), pt({ x: 6, y: 493 }, 0.62, 1, 1),
+            pt({ x: -12, y: 450 }, 0.58, op, 1)];
   }
+  // upstairs: the stairs come up on the left, through the doorway behind the newel post (the post
+  // is drawn above him). He comes up from behind the post onto the top step, or goes down behind it.
+  function upWell() {
+    return [pt({ x: 2, y: 622 }, 0.7, 0), pt({ x: 20, y: 612 }, 0.74, 1, 1), pt({ x: 40, y: 602 }, 0.78, 1, 1)];
+  }
+  function upFloor() { return pt({ x: 82, y: 636 }, 0.86, 1); }
   function spotPt(f, op) { var F = feetOf(f); return pt(F, 1, op); }
   var upDoor = function (op) { return pt(P(-112, 520, 1.5), 0.8, op); };
 
@@ -271,24 +283,36 @@
     moving(to);
     set({ lookAt: null, rubbed: false });
     var from = st.floor;
-    var out = from === 'g' ? [spotPt('g', 1)].concat(groundStairs(0)) : [spotPt('f', 1), upDoor(1), upDoor(0)];
-    var inn = to === 'f' ? [upDoor(0), upDoor(1), spotPt('f', 1)] : groundStairs(0).reverse().map(function (p, i) { p.op = i === 0 ? 0 : 1; return p; }).concat([spotPt('g', 1)]);
-    // steps going down are hops too
-    if (to === 'g') inn.forEach(function (p, i) { p.step = i > 0 && i < 5 ? 1 : 0; });
-    if (from === 'f') out[1].step = 0;
-    if (from === 'g') onStairs(true);
-    play(hops(out), function () {
-      onStairs(false);
+    var done = function () { unpose(); motion.busy = false; settled(to); };
+    var arrive = function () {
       move(to);
-      var s0 = inn[0];
+      var s0 = to === 'g' ? groundStairs(0)[groundStairs(0).length - 1] : upWell()[0];
       pose(s0.x, s0.y, 0, s0.k, 1, 1, 0, 0);
-      // the railing in front of him only goes up once the ground floor has finished sliding in,
-      // so it never floats over the room while the house moves
+      // he only comes into view once the new floor has finished sliding in, so the railing never
+      // floats over the room while the house moves
       later('arrive', 820, function () {
-        if (to === 'g') onStairs(true);
-        play(hops(inn), function () { onStairs(false); unpose(); motion.busy = false; settled(to); });
+        if (to === 'g') {
+          // down the stairs behind the balusters, round behind the post, onto the floor
+          var down = groundStairs(1).reverse();
+          down[0].op = 0;
+          down.forEach(function (p, i) { p.step = i > 0 && i <= 5 ? 1 : 0; });
+          onStairs(true);
+          play(hops(down.concat([spotPt('g', 1)])), function () { onStairs(false); done(); });
+        } else {
+          // up out of the stairwell behind the post, then a hop out onto the floor and over to the rug
+          play(hops(upWell().concat([upFloor(), spotPt('f', 1)])), done);
+        }
       });
-    });
+    };
+    if (from === 'g') {
+      onStairs(true);
+      play(hops([spotPt('g', 1)].concat(groundStairs(0))), function () { onStairs(false); arrive(); });
+    } else {
+      // over to the stairwell, then down into it behind the post
+      var well = upWell().reverse();
+      well.forEach(function (p, i) { p.step = i > 0 ? 1 : 0; });
+      play(hops([spotPt('f', 1), upFloor()].concat(well)), arrive);
+    }
   }
 
   // a tap: crouch, spring up with a little stretch, land with a squash, one small bounce
