@@ -159,7 +159,8 @@ html.wide #stage{{box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 60px rgba(0
     open(os.path.join(DEST, 'index.html'), 'w').write(page)
     shutil.copy(os.path.join(HERE, 'house.js'), os.path.join(DEST, 'house.js'))
     shutil.copy(os.path.join(HERE, 'ground.webp'), os.path.join(DEST, 'ground.webp'))
-    shutil.copy(os.path.join(HERE, 'wall_mask.png'), os.path.join(DEST, 'wall_mask.png'))
+    for n in ('wall_mask.png', 'upstairs.webp', 'locker_door.png', 'shackle.png'):
+        shutil.copy(os.path.join(HERE, n), os.path.join(DEST, n))
     for _, _, n in FONTS:
         shutil.copy(os.path.join(APP, 'res', 'font', n), os.path.join(DEST, 'fonts', n))
     print('wrote', os.path.relpath(os.path.join(DEST, 'index.html'), HERE), len(page))

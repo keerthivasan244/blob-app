@@ -323,7 +323,7 @@ STARRUG_PIC = (
 # id: drawing, its size, where it goes (floor, top-left in house units, scale), the house layer it's
 # drawn in, and what glows above the dark at night (in the drawing's own units).
 ITEMS = {
-    'cactus':    dict(art=CACTUS, w=62, h=34, floor='f', at=(225, 207), layer='f_sill'),
+    'cactus':    dict(art=CACTUS, w=62, h=34, floor='f', at=(225, 237), layer='f_sill'),
     'balloons':  dict(art=BALLOONS, w=52, h=128, floor='f', at=(303, 575), layer='f_front'),
     'bookshelf': dict(art=BOOKSHELF, w=80, h=92, floor='g', at=(78, 334), scale=0.85, layer='g_wall'),
     'portrait':  dict(art=PORTRAIT, w=64, h=86, floor='g', at=(244, 318), layer='g_wall'),
