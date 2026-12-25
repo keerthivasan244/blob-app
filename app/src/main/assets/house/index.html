@@ -378,10 +378,20 @@ a{color:#6F7E55}a:hover{color:#5E6B47}
         <style>.wxRain{animation:wxFall .55s linear infinite}@keyframes wxFall{from{transform:translate(0,0)}to{transform:translate(-7px,26px)}}@media (prefers-reduced-motion:reduce){.wxRain{animation:none}}</style>
         <g clip-path="url(#winBarsF)"><image href="upstairs.webp" x="0" y="0" width="390" height="844" preserveAspectRatio="none"/></g>
       </g>
+      <!-- warm halos to match the ground floor's lamp and bulb: the bedside lamp warms the wall and
+           nightstand round it, and the egg light warms the floor -->
+      <radialGradient id="upHalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD98C" stop-opacity="0.75"/><stop offset="0.45" stop-color="#FFC56E" stop-opacity="0.32"/><stop offset="1" stop-color="#FFB55A" stop-opacity="0"/></radialGradient>
+      <g style="pointer-events:none">
+        <ellipse cx="316" cy="450" rx="58" ry="52" fill="url(#upHalo)"/>
+        <ellipse cx="318" cy="481" rx="34" ry="11" fill="url(#upHalo)" opacity="0.8"/>
+        <ellipse cx="75" cy="704" rx="48" ry="40" fill="url(#upHalo)"/>
+      </g>
       <!-- soft life in the picture's lights: the bedside lamp and the egg night light -->
       <g style="mix-blend-mode:screen;pointer-events:none">
-        <ellipse class="pulse" cx="315" cy="452" rx="18" ry="16" fill="url(#jarGlow)" opacity="0.5"/>
-        <ellipse class="pulse" cx="75" cy="705" rx="24" ry="22" fill="url(#jarGlow)" opacity="0.45"/>
+        <!-- warm halos to match the ground floor's lamp, jar and bulb: the bedside lamp lights the
+             wall and the nightstand round it, and the egg light glows on the floor -->
+        <ellipse class="pulse" cx="315" cy="450" rx="20" ry="18" fill="url(#jarGlow)" opacity="0.7"/>
+        <ellipse class="pulse" cx="75" cy="705" rx="26" ry="24" fill="url(#jarGlow)" opacity="0.6"/>
       </g>
       <!-- shop: glowstars -->
       <g data-if="own.glowstars"><path d="M84 160a10 10 0 1 0 12 13a8 8 0 1 1 -12 -13z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8"/><path d="M100.0 145.0L101.3 148.2L104.8 148.5L102.1 150.7L102.9 154.0L100.0 152.2L97.1 154.0L97.9 150.7L95.2 148.5L98.7 148.2Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/><path d="M126.0 174.6L126.9 176.8L129.2 176.9L127.5 178.5L128.0 180.8L126.0 179.5L124.0 180.8L124.5 178.5L122.8 176.9L125.1 176.8Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/><path d="M84.0 202.0L85.1 204.5L87.8 204.8L85.7 206.6L86.4 209.2L84.0 207.8L81.6 209.2L82.3 206.6L80.2 204.8L82.9 204.5Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/><path d="M140.0 133.0L140.8 134.9L142.9 135.1L141.3 136.4L141.8 138.4L140.0 137.3L138.2 138.4L138.7 136.4L137.1 135.1L139.2 134.9Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/><path d="M214.0 133.4L214.7 135.1L216.5 135.2L215.1 136.4L215.5 138.1L214.0 137.2L212.5 138.1L212.9 136.4L211.5 135.2L213.3 135.1Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/><path d="M306.0 147.8L307.1 150.5L310.0 150.7L307.8 152.6L308.5 155.4L306.0 153.9L303.5 155.4L304.2 152.6L302.0 150.7L304.9 150.5Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/><path d="M318.0 185.0L318.8 186.9L320.9 187.1L319.3 188.4L319.8 190.4L318.0 189.3L316.2 190.4L316.7 188.4L315.1 187.1L317.2 186.9Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/><path d="M300.0 121.4L300.7 123.1L302.5 123.2L301.1 124.4L301.5 126.1L300.0 125.2L298.5 126.1L298.9 124.4L297.5 123.2L299.3 123.1Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/><path d="M160.0 125.6L160.6 127.1L162.3 127.3L161.0 128.3L161.4 129.9L160.0 129.1L158.6 129.9L159.0 128.3L157.7 127.3L159.4 127.1Z" fill="#FFF6A8" stroke="#E6C84A" stroke-width="0.8" stroke-linejoin="round"/></g>

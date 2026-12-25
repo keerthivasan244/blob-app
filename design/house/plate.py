@@ -241,10 +241,20 @@ def first(t):
         <style>.wxRain{{animation:wxFall .55s linear infinite}}@keyframes wxFall{{from{{transform:translate(0,0)}}to{{transform:translate(-7px,26px)}}}}@media (prefers-reduced-motion:reduce){{.wxRain{{animation:none}}}}</style>
         <g clip-path="url(#winBarsF)">{up_image()}</g>
       </sc-if>
+      <!-- warm halos to match the ground floor's lamp and bulb: the bedside lamp warms the wall and
+           nightstand round it, and the egg light warms the floor -->
+      <radialGradient id="upHalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD98C" stop-opacity="0.75"/><stop offset="0.45" stop-color="#FFC56E" stop-opacity="0.32"/><stop offset="1" stop-color="#FFB55A" stop-opacity="0"/></radialGradient>
+      <g style="pointer-events:none">
+        <ellipse cx="316" cy="450" rx="58" ry="52" fill="url(#upHalo)"/>
+        <ellipse cx="318" cy="481" rx="34" ry="11" fill="url(#upHalo)" opacity="0.8"/>
+        <ellipse cx="75" cy="704" rx="48" ry="40" fill="url(#upHalo)"/>
+      </g>
       <!-- soft life in the picture's lights: the bedside lamp and the egg night light -->
       <g style="mix-blend-mode:screen;pointer-events:none">
-        <ellipse class="pulse" cx="315" cy="452" rx="18" ry="16" fill="url(#jarGlow)" opacity="0.5"/>
-        <ellipse class="pulse" cx="75" cy="705" rx="24" ry="22" fill="url(#jarGlow)" opacity="0.45"/>
+        <!-- warm halos to match the ground floor's lamp, jar and bulb: the bedside lamp lights the
+             wall and the nightstand round it, and the egg light glows on the floor -->
+        <ellipse class="pulse" cx="315" cy="450" rx="20" ry="18" fill="url(#jarGlow)" opacity="0.7"/>
+        <ellipse class="pulse" cx="75" cy="705" rx="26" ry="24" fill="url(#jarGlow)" opacity="0.6"/>
       </g>
       @@SHOP_F_WALL@@
       @@SHOP_F_SILL@@
