@@ -1,4 +1,4 @@
-"""The ground floor is a painted picture (ground.webp), drawn to the reference the owner chose.
+"""Both floors are painted pictures (ground.webp, upstairs.webp), drawn to the references the owner chose.
 
 The picture holds the whole room: walls, window, clock, hourglass, firefly jar, mailbox, desk,
 lamp, piggy bank, chair, stairs, fridge, rug, plants and the light. Mochi, the top bar and the
@@ -28,8 +28,9 @@ BARS = '<rect x="205.2" y="166" width="6.2" height="146"/><rect x="156" y="235.6
 OLD = (155.5, 165.5, 84.6, 121.5)
 NEW = (158.0, 168.0, 101.0, 143.0)
 
-# things the picture replaces: their placeholders are no longer in the page
-DROPPED = {'@@WALLS_SUN@@', '@@WALLS_G@@', '@@CROWN@@', '@@WAINSCOT@@', '@@BASEBOARD@@', '@@SHADE@@',
+# things the pictures replace: their placeholders are no longer in the page
+DROPPED = {'@@WALLS_B@@', '@@FLOOR@@', '@@WARDROBE@@', '@@STAIRS_DOWN@@', '@@WP_B@@',
+           '@@WALLS_SUN@@', '@@WALLS_G@@', '@@CROWN@@', '@@WAINSCOT@@', '@@BASEBOARD@@', '@@SHADE@@',
            '@@MARKS@@', '@@FRIDGE@@', '@@DESK@@', '@@STAIRWELL@@', '@@STAIRS_UP@@', '@@WP_G@@'}
 
 # tap areas on the picture's objects
@@ -97,6 +98,12 @@ def ground(t):
       @@SHOP_G_FRIDGE@@
       <g transform="translate(214 700) scale(1.13 1.1) translate(-215 -656)">{stars}</g>
       <g transform="translate(-60 8)">{lamp}</g>
+      {marker('window: the live view outside (moves', 156, 160, 108, 160)}
+      {marker('shelf: the firefly jar', 284, 222, 50, 86, group=True)}
+      {marker('mailbox', 174, 326, 62, 64)}
+      {marker('fridge with task notes', 340, 262, 50, 490)}
+      <!-- desk: lamp, piggy bank --><g><rect x="116" y="412" width="214" height="194" fill="#000" fill-opacity="0"/></g><g><rect x="258" y="451" width="54" height="54" fill="url(#piggy)" fill-opacity="0"/></g><!-- end -->
+      {marker('stairs up', 0, 372, 110, 318)}
       @@SHOP_G_DESK@@
       @@SHOP_G_FRONT@@
       {tints}@@SHOP_G_GLOW@@
@@ -137,3 +144,97 @@ def rail_mask():
 
 def rail():
     return f'<g mask="url(#railMask)">{image()}</g>'
+
+
+# ---- the first floor: upstairs.webp ----
+UP = 'upstairs.webp'
+def up_image(extra=''):
+    return f'<image href="{UP}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="none"{extra}/>'
+
+# the window's glass upstairs, its glazing bars, and the old drawing's glass the live view was drawn for
+UP_GLASS = '<rect x="221.5" y="160" width="69" height="106"/>'
+UP_BARS = '<rect x="254" y="158" width="5.6" height="110"/><rect x="219" y="208" width="74" height="6.4"/>'
+UP_OLD = (226.0, 164.7, 59.2, 69.3)
+UP_NEW = (221.5, 160.0, 69.0, 106.0)
+# the locker in the picture, the door cut from it (shackle painted out) and the shackle on its own
+LOCKER = (78.6, 254.6, 67.0, 295.0)
+DOOR = (75.897, 250.551, 73.154, 302.673)
+SHACKLE = (120.703, 410.574, 24.689, 19.660)
+
+UP_HOT = {
+    'Stairs: go downstairs': 'poly:0,236 46,250 46,604 30,662 0,662',
+    'App locker: guarded apps': 'poly:76,250 150,250 150,553 76,553',
+    'Bed: weekly dream': 'poly:158,470 160,394 186,374 221,366 256,374 282,394 284,470 330,520 341,562 341,650 141,650 141,562 150,520',
+    'Wardrobe: dress up': 'poly:338,200 390,148 390,662 338,592',
+}
+
+# invisible outlines of the painted things, for the tour's spotlight (it finds a thing by the comment
+# before its drawing)
+def marker(comment, x, y, w, h, group=False, extra=''):
+    r = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#000" fill-opacity="0"{extra}/>'
+    return f'<!-- {comment} -->' + (f'<g>{r}</g>' if group else r) + '<!-- end -->'
+
+
+def first(t):
+    head = '<svg width="390" height="844" viewBox="0 0 390 844" role="img" class="{{shake}}" aria-label="Inside Mochi\'s house, first floor'
+    a = t.index(head)
+    body0 = t.index('>', a) + 1
+    end = t.rindex('</svg>', 0, t.index('<div onPointerDown="{{look.down}}"', a))
+    old = t[body0:end]
+    i = old.index('<g clip-path="url(#winF)">')
+    depth, j = 0, i
+    for m in re.finditer(r'<g\b|</g>', old[i:]):
+        depth += 1 if m.group(0) == '<g' else -1
+        if depth == 0:
+            j = i + m.end(); break
+    view = old[i + len('<g clip-path="url(#winF)">'):j - len('</g>')]
+    k = old.index('<rect x="90" y="246" width="56" height="262" rx="4" fill="#2E2752"/>')
+    inside = old[k:old.index('<g class="{{doorClass}}">', k)]
+    assert '{{lockerOpen}}' in inside
+    # the inside in the picture's own locker green, a shade deeper than its door
+    inside = inside.replace('fill="#2E2752"', 'fill="#525C47"').replace('stroke="#4D4380"', 'stroke="#68735C"')
+    tints = old[old.index('<sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844"'):old.index('@@SHOP_F_GLOW@@')]
+    assert '@@' not in tints
+
+    sx, sy = UP_NEW[2] / UP_OLD[2], UP_NEW[3] / UP_OLD[3]
+    tx, ty = UP_NEW[0] - UP_OLD[0] * sx, UP_NEW[1] - UP_OLD[1] * sy
+    lx, ly, lw, lh = LOCKER
+    ksx, ksy = lw / 56, lh / 262
+    new = f"""
+      {up_image()}
+      <!-- the window's view, live when the weather isn't sunny (the picture shows the sunny day) -->
+      <sc-if value="{{{{wLive}}}}" hint-placeholder-val="{{{{ false }}}}">
+        <clipPath id="winGlassF">{UP_GLASS}</clipPath><clipPath id="winBarsF">{UP_BARS}</clipPath>
+        <g clip-path="url(#winGlassF)"><g transform="matrix({sx:.4f} 0 0 {sy:.4f} {tx:.2f} {ty:.2f})">{view}</g></g>
+        <g clip-path="url(#winBarsF)">{up_image()}</g>
+      </sc-if>
+      <!-- soft life in the picture's lights: the bedside lamp and the egg night light -->
+      <g style="mix-blend-mode:screen;pointer-events:none">
+        <ellipse class="pulse" cx="315" cy="452" rx="18" ry="16" fill="url(#jarGlow)" opacity="0.5"/>
+        <ellipse class="pulse" cx="75" cy="705" rx="24" ry="22" fill="url(#jarGlow)" opacity="0.45"/>
+      </g>
+      @@SHOP_F_WALL@@
+      @@SHOP_F_SILL@@
+      <!-- the name plate: Mochi's own name -->
+      <text x="232.5" y="325.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="{{{{plateFont}}}}" fill="#423B54" transform="translate(232.5 325.5) scale(1.105) translate(-232.5 -325.5)">{{{{name}}}}</text>
+      <!-- the locker: inside (the guarded apps, once it's unlocked), then the picture's own door -->
+      <g transform="matrix({ksx:.4f} 0 0 {ksy:.4f} {lx - 90 * ksx:.2f} {ly - 246 * ksy:.2f})">{inside}</g>
+      <g class="{{{{doorClass}}}}" style="transform-box:view-box;transform-origin:{lx}px 400px">
+        <image href="locker_door.png" x="{DOOR[0]}" y="{DOOR[1]}" width="{DOOR[2]}" height="{DOOR[3]}" preserveAspectRatio="none"/>
+        <g class="{{{{shackleClass}}}}"><image href="shackle.png" x="{SHACKLE[0]}" y="{SHACKLE[1]}" width="{SHACKLE[2]}" height="{SHACKLE[3]}" preserveAspectRatio="none"/></g>
+      </g>
+      {marker('app locker', 78.6, 254.6, 67.5, 295)}
+      {marker('bed: weekly dream', 141, 366, 200, 284)}
+      {marker('wardrobe on the right wall', 338, 150, 52, 512)}
+      {marker('stairs down', 0, 236, 46, 426)}
+      @@SHOP_F_MID@@
+      @@SHOP_F_BED@@
+      @@SHOP_F_FRONT@@
+      {tints}@@SHOP_F_GLOW@@
+    """
+    t = t[:body0] + new + t[end:]
+    for label, clip in UP_HOT.items():
+        pat = re.compile(r'(aria-label="' + re.escape(label) + r'" data-clip=")[^"]*(")')
+        assert len(pat.findall(t)) == 1, label
+        t = pat.sub(lambda m: m.group(1) + clip + m.group(2), t, count=1)
+    return t

@@ -520,8 +520,8 @@
   var GROUP_WITH = { piggy: '[fill="url(#piggy)"]' };
   // the jar: just the jar (its own group), not the shelf under it or its soft glow
   var GROUP_ONLY = { jar: true };
-  // the stairs' railing and newel post are drawn in their own layer, above Mochi
-  var ALSO = { stairsUp: 'the stair railing' };
+  // (the railing is cut from the painted room and drawn above Mochi; its outline marker covers it)
+  var ALSO = {};
   var SHAPES = 'path,rect,ellipse,circle,polygon,polyline,line,image,text';
 
   // what a clip-path lets through, on screen (a clipped drawing only shows inside it)

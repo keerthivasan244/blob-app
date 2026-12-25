@@ -25,6 +25,7 @@ def read(name):
 def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home', sheet=True, script=True):
     t = read('Room.tpl')
     t = plate.ground(t)   # the ground floor is the painted picture
+    t = plate.first(t)    # and so is the first floor
     up_m, well = stairs_up()
     g = init_floor == 'g'
     rep = {
@@ -63,10 +64,8 @@ def page(init_floor='g', init_sheet=None, init_tab='house', title='Blob · Home'
         '@@SHEET@@': read('sheet.tpl').replace('@@SHEET_HINT@@', 'true' if init_sheet else 'false') if sheet else '',
         '@@SCRIPT@@': read('script.tpl').replace('@@INIT_FLOOR@@', init_floor).replace('@@INIT_SHEET@@', f"'{init_sheet}'" if init_sheet else 'null').replace('@@INIT_TAB@@', init_tab) if script else '',
     }
-    # the two floor() copies need distinct clip ids
-    # only the first floor is still drawn: the ground floor is the picture
-    assert t.count('@@FLOOR@@') == 1
-    t = t.replace('@@FLOOR@@', floor().replace('floorClip', 'floorClipF'))
+    # both floors are pictures: no drawn floor is left
+    assert t.count('@@FLOOR@@') == 0
     # the cozy palette: the room itself is drawn warm; Mochi, the piggy bank, the top bar and the
     # shop's own items keep their colours
     t = cozy.warm_except(t, [('<!-- Mochi: follows you', '<!-- the stair railing'),
@@ -94,5 +93,6 @@ if __name__ == '__main__':
     ]:
         open(OUT + fname, 'w').write(page(fl, sh, tab, title))
         shutil.copy(os.path.join(HERE, 'ground.webp'), OUT + 'ground.webp')
-        shutil.copy(os.path.join(HERE, 'wall_mask.png'), OUT + 'wall_mask.png')
+        for n in ('wall_mask.png', 'upstairs.webp', 'locker_door.png', 'shackle.png'):
+            shutil.copy(os.path.join(HERE, n), OUT + n)
         print(fname)
