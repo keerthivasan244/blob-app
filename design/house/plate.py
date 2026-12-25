@@ -152,8 +152,10 @@ def up_image(extra=''):
     return f'<image href="{UP}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="none"{extra}/>'
 
 # the window's glass upstairs, its glazing bars, and the old drawing's glass the live view was drawn for
-UP_GLASS = '<rect x="221.5" y="160" width="69" height="106"/>'
-UP_BARS = '<rect x="254" y="158" width="5.6" height="110"/><rect x="219" y="208" width="74" height="6.4"/>'
+# the four panes as painted: the frame and bars between them and the curtains' edges stay untouched
+UP_GLASS = ('<path d="M224.4,161H255.7V209.2H222.3V178Z"/><path d="M262.2,161H292.5L295.6,186L297.3,209.2H262.2Z"/>'
+            '<path d="M222.4,214.6H255.7V263.9H222.4Z"/><path d="M262.5,214.6H297.4V263.9H262.5Z"/>')
+UP_BARS = '<rect x="255.6" y="158" width="6.7" height="110"/><rect x="219" y="209.2" width="80" height="5.4"/>'
 UP_OLD = (226.0, 164.7, 59.2, 69.3)
 UP_NEW = (221.5, 160.0, 69.0, 106.0)
 # the locker in the picture, the door cut from it (shackle painted out) and the shackle on its own
@@ -200,12 +202,43 @@ def first(t):
     tx, ty = UP_NEW[0] - UP_OLD[0] * sx, UP_NEW[1] - UP_OLD[1] * sy
     lx, ly, lw, lh = LOCKER
     ksx, ksy = lw / 56, lh / 262
+    # the post above Mochi, tinted with the room at night and in bad weather
+    post = (f'<g clip-path="url(#upPostClip)">{up_image()}'
+            '<sc-if value="{{wRain}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#4E5E80" opacity="0.14"/></sc-if>'
+            '<sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#262C4E" opacity="0.24"/></sc-if>'
+            '<sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><rect width="390" height="844" fill="#1A1545" opacity="0.3"/></sc-if></g>')
+    assert t.count('@@UP_POST@@') == 1
+    t = t.replace('@@UP_POST@@', post)
     new = f"""
       {up_image()}
       <!-- the window's view, live when the weather isn't sunny (the picture shows the sunny day) -->
       <sc-if value="{{{{wLive}}}}" hint-placeholder-val="{{{{ false }}}}">
         <clipPath id="winGlassF">{UP_GLASS}</clipPath><clipPath id="winBarsF">{UP_BARS}</clipPath>
-        <g clip-path="url(#winGlassF)"><g transform="matrix({sx:.4f} 0 0 {sy:.4f} {tx:.2f} {ty:.2f})">{view}</g></g>
+        <!-- the painted view itself, re-lit for the weather (so it keeps the painting's texture),
+             with the sun clouded over or turned to a moon, and rain falling past the glass -->
+        <filter id="wxNightF" color-interpolation-filters="sRGB"><feColorMatrix values="0.05 0.10 0.02 0 0.05  0.06 0.12 0.02 0 0.07  0.10 0.20 0.04 0 0.19  0 0 0 1 0"/></filter>
+        <filter id="wxRainF" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.35"/><feComponentTransfer><feFuncR type="linear" slope="0.74" intercept="0.02"/><feFuncG type="linear" slope="0.78" intercept="0.03"/><feFuncB type="linear" slope="0.86" intercept="0.06"/></feComponentTransfer></filter>
+        <filter id="wxStormF" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.25"/><feComponentTransfer><feFuncR type="linear" slope="0.5" intercept="0.02"/><feFuncG type="linear" slope="0.54" intercept="0.03"/><feFuncB type="linear" slope="0.66" intercept="0.07"/></feComponentTransfer></filter>
+        <filter id="wxSoftF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+        <filter id="wxGlowF" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter>
+        <g clip-path="url(#winGlassF)">
+          <sc-if value="{{{{wNight}}}}" hint-placeholder-val="{{{{ false }}}}">
+            <g filter="url(#wxNightF)">{up_image()}</g>
+            <g fill="#FFF3D6"><circle class="tw" cx="236" cy="172" r="0.9"/><circle class="tw" cx="252" cy="166" r="0.7" style="animation-delay:-1s"/><circle class="tw" cx="244" cy="192" r="0.6" style="animation-delay:-2s"/><circle class="tw" cx="230" cy="221" r="0.6" style="animation-delay:-.5s"/><circle class="tw" cx="268" cy="196" r="0.7" style="animation-delay:-1.6s"/></g>
+            <circle cx="280.6" cy="178.9" r="13" fill="#FFE9B0" opacity="0.35" filter="url(#wxGlowF)"/>
+            <path d="M285.6,170.6a9,9 0 1 0 2.4,15.6a7.4,7.4 0 1 1 -2.4,-15.6z" fill="#FBEBC3"/>
+          </sc-if>
+          <sc-if value="{{{{wet}}}}" hint-placeholder-val="{{{{ false }}}}">
+            <sc-if value="{{{{wRain}}}}" hint-placeholder-val="{{{{ false }}}}"><g filter="url(#wxRainF)">{up_image()}</g>
+              <g filter="url(#wxSoftF)" fill="#C9CED3"><ellipse cx="276" cy="178" rx="17" ry="8"/><ellipse cx="286" cy="171" rx="10" ry="7"/><ellipse cx="266" cy="181" rx="9" ry="5"/></g></sc-if>
+            <sc-if value="{{{{wStorm}}}}" hint-placeholder-val="{{{{ false }}}}"><g filter="url(#wxStormF)">{up_image()}</g>
+              <g filter="url(#wxSoftF)" fill="#6E7584"><ellipse cx="276" cy="176" rx="22" ry="10"/><ellipse cx="240" cy="170" rx="18" ry="8"/><ellipse cx="258" cy="166" rx="14" ry="7"/></g></sc-if>
+            <g class="wxRain" stroke="#E4ECF4" stroke-width="0.8" stroke-linecap="round" opacity="0.75">
+              <path d="M226,150l-2,7M238,140l-2,7M251,152l-2,7M263,138l-2,7M276,149l-2,7M288,141l-2,7M232,175l-2,7M245,166l-2,7M258,178l-2,7M271,164l-2,7M284,176l-2,7M229,200l-2,7M242,192l-2,7M255,204l-2,7M268,190l-2,7M281,202l-2,7M235,226l-2,7M248,218l-2,7M261,230l-2,7M274,216l-2,7M287,228l-2,7M231,252l-2,7M244,244l-2,7M257,256l-2,7M270,242l-2,7M283,254l-2,7"/>
+            </g>
+          </sc-if>
+        </g>
+        <style>.wxRain{{animation:wxFall .55s linear infinite}}@keyframes wxFall{{from{{transform:translate(0,0)}}to{{transform:translate(-7px,26px)}}}}@media (prefers-reduced-motion:reduce){{.wxRain{{animation:none}}}}</style>
         <g clip-path="url(#winBarsF)">{up_image()}</g>
       </sc-if>
       <!-- soft life in the picture's lights: the bedside lamp and the egg night light -->

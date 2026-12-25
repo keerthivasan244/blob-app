@@ -396,6 +396,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       <rect x="193.3" y="468.6" width="6" height="100.8" rx="2.5" fill="#6F7E55"/><rect x="194.3" y="470.6" width="1.6" height="96.8" rx="0.8" fill="#9DAC7E"/><rect x="231.1" y="468.6" width="6" height="100.8" rx="2.5" fill="#6F7E55"/><rect x="232.1" y="470.6" width="1.6" height="96.8" rx="0.8" fill="#9DAC7E"/><rect x="193.7" y="468.6" width="42.9" height="15.1" rx="5" fill="#8A9A6B" stroke="#6F7E55" stroke-width="1.5"/><path d="M198.7 472.1H231.6" stroke="#B3C097" stroke-width="1.6" stroke-linecap="round"/><rect x="205.1" y="483.7" width="5" height="42.9" rx="2" fill="#76855B"/><rect x="220.2" y="483.7" width="5" height="42.9" rx="2" fill="#76855B"/>
     </sc-if>
     <sc-if value="{{onFloor}}" hint-placeholder-val="{{ true }}">
+      <g id="mochiWrap">
       <g id="mochiShadow"><ellipse cx="{{blob.cx}}" cy="{{blob.sy}}" rx="56" ry="7" fill="#1F1B4D" opacity="0.18"/></g>
       <g id="mochiRun">
       <g class="{{blobAnim}}"><g id="jelly">
@@ -417,8 +418,10 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
       </sc-if>
       <sc-if value="{{petted}}" hint-placeholder-val="{{ false }}"><svg x="{{blob.hx}}" y="{{blob.hy}}" width="26" height="26" viewBox="0 0 24 24"><path d="M12 7c-3-6-12-3-8 4l8 8 8-8c4-7-5-10-8-4z" fill="#F06FA8"/></svg></sc-if>
       </g>
+      </g>
     </sc-if>
-    <clipPath id="mochiStairClip"><polygon points="47.8,-200 420,-200 420,900 -20,900 -20,662.5 47.8,573.2"/><polygon points="47.8,253.2 6.4,231.6 6.4,641.6 47.8,573.2"/></clipPath>
+    <clipPath id="mochiStairClip"><rect x="-200" y="-200" width="800" height="1300"/></clipPath>
+
   </svg>
 
   <!-- the stair railing, in its own layer above Mochi so he climbs behind it. It slides with the
@@ -434,24 +437,34 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
     </svg>
   </div>
   </sc-if>
+  <!-- upstairs: the newel post at the top of the stairs, cut from the painted room and drawn above
+       Mochi, so he slips behind it into the stairwell (and comes up from behind it) -->
+  <sc-if value="{{upstairs}}" hint-placeholder-val="{{ false }}">
+  <div class="{{upAnim}}" style="position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none">
+    <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" class="{{shake}}" style="position:absolute;left:0;top:0">
+      <clipPath id="upPostClip"><path d="M-1,495.5H15.2V661.6H-1Z"/></clipPath>
+      @@UP_POST@@
+    </svg>
+  </div>
+  </sc-if>
   <sc-if value="{{wStorm}}" hint-placeholder-val="{{ false }}"><div class="roomFlash" style="position:absolute;inset:0;background:#EEF0FF;pointer-events:none"></div></sc-if>
 
   <!-- top bar: level with glimmering XP, and coins -->
   <div style="position:absolute;left:16px;right:16px;top:44px;display:flex;justify-content:flex-start;align-items:center;gap:10px">
-    <div id="hudLevel" role="img" aria-label="Level 3, 86 XP to level 4" style="height:48px;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px;border:0;border-radius:24px;background:rgba(255,248,238,0.94);box-shadow:0 6px 18px rgba(74,51,36,0.18);font-family:'Nunito',sans-serif">
-      <span style="width:36px;height:36px;border-radius:18px;background:#2F2A3E;color:#FFF8EE;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;position:relative">3<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="position:absolute;right:-3px;top:-3px"><path d="M6 0l1.6 4.4L12 6l-4.4 1.6L6 12 4.4 7.6 0 6l4.4-1.6z" fill="#FFD23F"/></svg></span>
+    <div id="hudLevel" role="img" aria-label="Level 3, 86 XP to level 4" style="height:48px;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px;border:0;border-radius:24px;background:rgba(252,237,218,0.96);box-shadow:0 6px 18px rgba(74,51,36,0.18);font-family:'Nunito',sans-serif">
+      <span style="width:36px;height:36px;border-radius:18px;background:#5E5566;color:#FFF4E6;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;position:relative">3<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="position:absolute;right:-3px;top:-3px"><path d="M6 0l1.6 4.4L12 6l-4.4 1.6L6 12 4.4 7.6 0 6l4.4-1.6z" fill="#FFD23F"/></svg></span>
       <span style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
         <span style="font-size:13px;font-weight:800;color:#3A2F28">86 XP to level 4</span>
-        <span style="width:104px;height:9px;border-radius:5px;background:#E9DCC9;overflow:hidden;position:relative;display:block">
-          <span style="position:absolute;left:0;top:0;bottom:0;width:45px;border-radius:5px;background:linear-gradient(90deg,#E9A94B,#F5C451 70%,#FFE08A);overflow:hidden;display:block"><span class="glint"></span></span>
+        <span style="width:104px;height:9px;border-radius:5px;background:#D8BDA6;overflow:hidden;position:relative;display:block">
+          <span style="position:absolute;left:0;top:0;bottom:0;width:45px;border-radius:5px;background:linear-gradient(90deg,#5E5566,#6E6275);overflow:hidden;display:block"><span class="glint"></span></span>
         </span>
       </span>
     </div>
-    <div id="hudCoins" role="img" aria-label="{{coinLabel}}" style="margin-left:auto;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;border:0;border-radius:24px;background:rgba(255,248,238,0.94);box-shadow:0 6px 18px rgba(74,51,36,0.18)">
+    <div id="hudCoins" role="img" aria-label="{{coinLabel}}" style="margin-left:auto;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;border:0;border-radius:24px;background:rgba(252,237,218,0.96);box-shadow:0 6px 18px rgba(74,51,36,0.18)">
       <span style="width:32px;height:32px;border-radius:16px;background:radial-gradient(circle at 35% 30%,#FFF1B8,#FFC43D 55%,#E59A12);box-shadow:inset 0 0 0 2px #E59A12;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;color:#8A5A0A">B<span class="glint"></span></span>
-      <span style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;color:#3A2F28">{{coins}}</span>
+      <span style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;color:#4A3F55">{{coins}}</span>
     </div>
-    <button type="button" class="gear" onClick="{{open.settings}}" aria-label="Settings" style="flex:none;width:48px;height:48px;margin-left:-2px;padding:0;border:0;border-radius:24px;background:rgba(255,248,238,0.94);box-shadow:0 6px 18px rgba(74,51,36,0.18);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;outline:none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.26,9.75 L22.02,10.07 L22.02,13.93 L19.26,14.25 L18.72,15.55 L20.44,17.72 L17.72,20.44 L15.55,18.72 L14.25,19.26 L13.93,22.02 L10.07,22.02 L9.75,19.26 L8.45,18.72 L6.28,20.44 L3.56,17.72 L5.28,15.55 L4.74,14.25 L1.98,13.93 L1.98,10.07 L4.74,9.75 L5.28,8.45 L3.56,6.28 L6.28,3.56 L8.45,5.28 L9.75,4.74 L10.07,1.98 L13.93,1.98 L14.25,4.74 L15.55,5.28 L17.72,3.56 L20.44,6.28 L18.72,8.45Z" stroke-width="1.9"/><circle cx="12" cy="12" r="3.1"/></svg></button>
+    <button type="button" class="gear" onClick="{{open.settings}}" aria-label="Settings" style="flex:none;width:48px;height:48px;margin-left:-2px;padding:0;border:0;border-radius:24px;background:rgba(252,237,218,0.96);box-shadow:0 6px 18px rgba(74,51,36,0.18);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;outline:none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.26,9.75 L22.02,10.07 L22.02,13.93 L19.26,14.25 L18.72,15.55 L20.44,17.72 L17.72,20.44 L15.55,18.72 L14.25,19.26 L13.93,22.02 L10.07,22.02 L9.75,19.26 L8.45,18.72 L6.28,20.44 L3.56,17.72 L5.28,15.55 L4.74,14.25 L1.98,13.93 L1.98,10.07 L4.74,9.75 L5.28,8.45 L3.56,6.28 L6.28,3.56 L8.45,5.28 L9.75,4.74 L10.07,1.98 L13.93,1.98 L14.25,4.74 L15.55,5.28 L17.72,3.56 L20.44,6.28 L18.72,8.45Z" stroke-width="1.9"/><circle cx="12" cy="12" r="3.1"/></svg></button>
   </div>
 
 @@SHEET@@
