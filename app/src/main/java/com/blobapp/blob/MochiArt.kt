@@ -50,7 +50,7 @@ object MochiArt {
      * [look] is a point in the box's own 0..200 units for the eyes to follow (with [Face.LOOK]).
      * [sparkleMillis] is the time for the sparkle and heart animation, or null for none.
      * [lean] tips the top of his body sideways (design units), [stretch] makes him taller (>1) or squashed (<1).
-     * [wave] (degrees) with [raise] (0..1) is his hello: with no arms, he rocks his whole body with it.
+     * [wave] (degrees) with [raise] (0..1) is his hello: a stubby arm pops out of his right side and waves.
      * [pose] is his idle life, and [joy] (0..1) melts any face into the picture's happy one.
      * Synchronized: the widget draws from a background thread, and the paints are shared.
      */
@@ -83,8 +83,8 @@ object MochiArt {
         c.save()
         val sy = stretch
         val sx = 1f / kotlin.math.sqrt(sy)
-        // his hello: the whole jelly rocks with the wave, and his idle sway leans him a little
-        val rock = raise.coerceIn(0f, 1f) * ((wave ?: -40f) + 40f) * 0.35f + (pose.armR - pose.armL) * 0.15f
+        // his idle sway leans him a little (his hello is a wave of his little arm, not a rock)
+        val rock = (pose.armR - pose.armL) * 0.15f
         val tilt = lean + rock
         c.concat(Matrix().apply {
             setValues(floatArrayOf(sx, -tilt / 144f, 100f - sx * 100f + tilt / 144f * 178f, 0f, sy, 178f - sy * 178f, 0f, 0f, 1f))
@@ -101,6 +101,19 @@ object MochiArt {
             fill.color = main; c.drawOval(r, fill)
             fill.color = withAlpha(INK, 56); c.drawOval(r, fill)
             outline.strokeWidth = 3.6f; outline.color = withAlpha(INK, 128); c.drawOval(r, outline)
+        }
+        // his hello: a stubby jelly arm pops out of his right side and waves, its root tucked
+        // behind the body so it grows out of him
+        val up = raise.coerceIn(0f, 1f)
+        if (up > 0.01f) {
+            val swing = wave ?: -40f
+            val angle = 55f + ((swing * 0.6f - 10f) - 55f) * up
+            val len = 6f + 22f * up
+            c.save(); c.translate(160f, 104f); c.rotate(angle)
+            val arm = RectF(-8f, -13f, len + 13f, 13f)
+            fill.shader = null; fill.color = mix(light, main, 0.4f); c.drawRoundRect(arm, 13f, 13f, fill)
+            outline.strokeWidth = 3.6f; outline.color = withAlpha(INK, 128); c.drawRoundRect(arm, 13f, 13f, outline)
+            c.restore()
         }
         fill.color = Color.BLACK
         fill.shader = LinearGradient(0f, bx.top + bx.height() * 0.08f, 0f, bx.bottom, light, main, Shader.TileMode.CLAMP)
@@ -364,6 +377,11 @@ object MochiArt {
 
     private fun p(d: String): Path = PathParser.createPathFromPathData(d)
     /** The jelly dome: wide and puffy, standing on y = 178 (the feet line the physics anchors to). */
+    private fun mix(a: Int, b: Int, t: Float): Int = Color.rgb(
+        (Color.red(a) + (Color.red(b) - Color.red(a)) * t).toInt(),
+        (Color.green(a) + (Color.green(b) - Color.green(a)) * t).toInt(),
+        (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).toInt(),
+    )
     private val BODY_BOX = RectF(11.5f, 45.5f, 188.5f, 174f)
     private val BODY = p("M100.0 45.5C107.3 45.5 115.7 46.8 122.0 48.5C128.3 50.2 133.0 52.8 138.0 56.0C143.0 59.2 148.0 63.7 152.0 68.0C156.0 72.3 159.2 77.2 162.0 82.0C164.8 86.8 167.0 92.0 169.0 97.0C171.0 102.0 172.2 107.2 174.0 112.0C175.8 116.8 178.0 121.7 180.0 126.0C182.0 130.3 184.6 134.3 186.0 138.0C187.4 141.7 188.4 144.8 188.5 148.0C188.6 151.2 188.2 154.1 186.5 157.0C184.8 159.9 182.1 163.2 178.0 165.5C173.9 167.8 168.7 169.7 162.0 171.0C155.3 172.3 148.3 173.0 138.0 173.5C127.7 174.0 112.7 174.0 100.0 174.0C87.3 174.0 72.3 174.0 62.0 173.5C51.7 173.0 44.7 172.3 38.0 171.0C31.3 169.7 26.1 167.8 22.0 165.5C17.9 163.2 15.2 159.9 13.5 157.0C11.8 154.1 11.4 151.2 11.5 148.0C11.6 144.8 12.6 141.7 14.0 138.0C15.4 134.3 18.0 130.3 20.0 126.0C22.0 121.7 24.2 116.8 26.0 112.0C27.8 107.2 29.0 102.0 31.0 97.0C33.0 92.0 35.2 86.8 38.0 82.0C40.8 77.2 44.0 72.3 48.0 68.0C52.0 63.7 57.0 59.2 62.0 56.0C67.0 52.8 71.7 50.2 78.0 48.5C84.3 46.8 92.7 45.5 100.0 45.5Z")
     /** The eyes and smile, traced from the owner's picture (filled shapes, in Mochi's units). */

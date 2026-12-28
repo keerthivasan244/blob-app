@@ -199,9 +199,9 @@ private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
     val button = remember { Animatable(if (welcomePlayed) 1f else 0f) }
     val wave = remember { Animatable(0f) }
 
-    // One continuous movement, each part flowing into the next: he wobbles up out of the floor, his
-    // arm lifts into a wave while he is still settling, waves, lowers it as he floats up, and the
-    // words follow him. His face never changes, so nothing jumps.
+    // One continuous movement, each part flowing into the next: he wobbles up out of the floor
+    // beaming, his little arm pops out and waves at you for a good while, he tucks it away as he
+    // floats up, and only then do the words follow him. His face never changes, so nothing jumps.
     LaunchedEffect(Unit) {
         if (welcomePlayed) return@LaunchedEffect
         delay(120)
@@ -210,12 +210,15 @@ private fun WelcomePage(onStart: () -> Unit, onPrivacy: () -> Unit) {
         // entrance flows straight into the wave, and the wave flows straight into the rise
         coroutineScope {
             launch { grow.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 140f)) }
-            delay(300)
-            wave.animateTo(1f, tween(700, easing = Smooth))
-            delay(2300)
+            // no sway: as he wobbles up he is already beaming, and his little arm pops out to wave
+            delay(150)
+            wave.animateTo(1f, tween(500, easing = Smooth))
+            // a good long, happy hello before anything else appears
+            delay(3200)
             launch { wave.animateTo(0f, tween(650, easing = Smooth)) }
             launch { rise.animateTo(1f, tween(1100, easing = Smooth)) }
-            delay(450)
+            // the words wait until his arm is tucked away
+            delay(700)
             launch { words.animateTo(1f, tween(750, easing = Smooth)) }
             delay(520)
             button.animateTo(1f, tween(650, easing = Smooth))

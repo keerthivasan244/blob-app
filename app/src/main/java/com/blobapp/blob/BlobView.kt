@@ -124,7 +124,7 @@ fun Blob(
         val t = clock.floatValue
         val m = Motion.at(t, seed, happy, breathing)
         val raisedWave = if (wave > 0f) -46f + (swing + 46f) * wave else null
-        // while he waves he is overjoyed: he beams, leans right into the wave, bounces on his toes
+        // while he waves he is overjoyed: he beams, waves his little arm, bounces on his toes
         // with a squash each landing, and his other arm lifts with excitement
         val w = wave.coerceIn(0f, 1f)
         val bounce = kotlin.math.abs(kotlin.math.sin(3.1415927f * 2.3f * t))
@@ -139,7 +139,8 @@ fun Blob(
             mood, color, hat, blink = blink.value,
             stretch = m.stretch * (1f - w * 0.07f * landing) + w * 0.03f * bounce,
             lift = m.lift + w * 9f * bounce, wave = raisedWave, raise = wave,
-            lean = m.lean * (1f - w) + w * (11f + 3f * kotlin.math.sin(3.1415927f * 2.3f * t)),
+            // he stands up straight to wave (no swaying), just bouncing happily on his toes
+            lean = m.lean * (1f - w),
             pose = p, joy = joy.coerceIn(0f, 1f),
         )
     }

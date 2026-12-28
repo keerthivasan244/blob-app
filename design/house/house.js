@@ -226,11 +226,11 @@
     for (var i = 1; i < points.length; i++) {
       var a = points[i - 1], b = points[i];
       // a step: a proper little jump, higher for a bigger rise, a touch slower going up than down
-      if (b.step) { var rise = a.y - b.y; segs.push({ a: a, b: b, hop: 10 + Math.max(0, rise) * 0.55 + Math.max(0, -rise) * 0.15, ms: rise > 0 ? 260 : 210 }); continue; }
-      var d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(d / 38));
+      if (b.step) { var rise = a.y - b.y; segs.push({ a: a, b: b, hop: 8 + Math.max(0, rise) * 0.5 + Math.max(0, -rise) * 0.12, ms: rise > 0 ? 380 : 300 }); continue; }
+      var d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(d / (38 * Math.max(0.5, (a.k + b.k) / 2))));
       for (var j = 0; j < n; j++) {
         var lerp = function (t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, k: a.k + (b.k - a.k) * t, op: a.op + (b.op - a.op) * t }; };
-        segs.push({ a: lerp(j / n), b: lerp((j + 1) / n), hop: 9, ms: 150 });
+        segs.push({ a: lerp(j / n), b: lerp((j + 1) / n), hop: 9 * Math.min(1, (a.k + b.k) / 2), ms: 185 });
       }
     }
     return segs;
@@ -260,12 +260,13 @@
   function P(xw, h, s) { return { x: 195 + xw * s, y: 330 + (h - 330) * s }; }
   function pt(p, k, op, step) { return { x: p.x, y: p.y, k: k, op: op, step: step }; }
   function groundStairs(op) {
-    // the steps in the ground floor's picture. They rise to the left along the back wall, with the
-    // railing on the room side, so he goes round behind the newel post (between it and the wall)
-    // onto the bottom tread, then climbs tread by tread behind the balusters, smaller as he goes back
-    return [pt({ x: 126, y: 676 }, 0.9, 1), pt({ x: 104, y: 642 }, 0.8, 1), pt({ x: 66, y: 641 }, 0.76, 1, 1),
-            pt({ x: 40, y: 595 }, 0.71, 1, 1), pt({ x: 22, y: 538 }, 0.66, 1, 1), pt({ x: 6, y: 493 }, 0.62, 1, 1),
-            pt({ x: -12, y: 450 }, 0.58, op, 1)];
+    // the steps in the ground floor's picture. Each tread runs diagonally back from the railing (front,
+    // lower left) to the wall behind the newel post, so he stands in the middle of each tread, sized to
+    // fit on it, always behind the balusters. He walks back to the floor beside the bottom step, hops
+    // onto it behind the newel post, then climbs tread by tread up and out of the top left.
+    return [pt({ x: 176, y: 684 }, 0.84, 1), pt({ x: 146, y: 662 }, 0.7, 1), pt({ x: 124, y: 644 }, 0.58, 1), pt({ x: 112, y: 634 }, 0.52, 1), pt({ x: 84, y: 616 }, 0.44, 1, 1),
+            pt({ x: 54, y: 584 }, 0.41, 1, 1), pt({ x: 30, y: 540 }, 0.38, 1, 1), pt({ x: 10, y: 499 }, 0.36, 1, 1),
+            pt({ x: -12, y: 460 }, 0.34, op, 1)];
   }
   // upstairs: the stairs come up on the left, through the doorway behind the newel post (the post
   // is drawn above him). He comes up from behind the post onto the top step, or goes down behind it.
@@ -295,7 +296,7 @@
           // down the stairs behind the balusters, round behind the post, onto the floor
           var down = groundStairs(1).reverse();
           down[0].op = 0;
-          down.forEach(function (p, i) { p.step = i > 0 && i <= 5 ? 1 : 0; });
+          down.forEach(function (p, i) { p.step = i > 0 && i <= 5 ? 1 : 0; });  // the treads, and the hop down off the bottom one
           onStairs(true);
           play(hops(down.concat([spotPt('g', 1)])), function () { onStairs(false); done(); });
         } else {
