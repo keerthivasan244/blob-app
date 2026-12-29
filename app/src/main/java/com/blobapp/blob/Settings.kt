@@ -27,6 +27,7 @@ object Settings {
         musicVolume = p.getFloat("vol_music", 1f)
         soundVolume = p.getFloat("vol_sfx", 1f)
         haptics = p.getBoolean("haptics", true)
+        Themes.load(context)
     }
 
     fun setMusic(context: Context, value: Float) {

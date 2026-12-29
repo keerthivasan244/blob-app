@@ -44,6 +44,7 @@ class PauseOverlay(private val service: AccessibilityService) {
         val lifecycleOwner = OverlayLifecycleOwner().also { it.start() }
 
         Lang.ensure(service)
+        Settings.ensure(service)
         val compose = ComposeView(service).apply {
             setViewTreeLifecycleOwner(lifecycleOwner)
             setViewTreeSavedStateRegistryOwner(lifecycleOwner)
