@@ -161,7 +161,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
   <!-- ===================== GROUND FLOOR ===================== -->
   <sc-if value="{{ground}}" hint-placeholder-val="{{ @@GROUND_DEFAULT@@ }}">
   <div class="{{groundAnim}}" style="position:absolute;left:0;top:0;width:390px;height:844px">
-    <svg width="390" height="844" viewBox="0 0 390 844" role="img" class="{{shake}}" aria-label="Inside Mochi's house, ground floor: the first steps of the stairs up through a doorway on the left, a clock, a curtained window, a shelf with a firefly jar, a mailbox, a long desk with a lamp, a candle and a piggy bank, a fridge on the right wall, a rug and a big plant" style="position:absolute;left:0;top:0">
+    <svg width="390" height="844" viewBox="0 0 390 844" role="img" class="{{shake}}" aria-label="Inside Mochi's house, ground floor: a big step of the stairs up on the left, with a railing, a clock, a curtained window, a shelf with a firefly jar, a mailbox, a long desk with a lamp, a candle and a piggy bank, a fridge on the right wall, a rug and a big plant" style="position:absolute;left:0;top:0">
       <sc-if value="{{wallSunny}}" hint-placeholder-val="{{ false }}">@@WALLS_SUN@@</sc-if>
       <sc-if value="{{wallPlain}}" hint-placeholder-val="{{ true }}">@@WALLS_G@@</sc-if>
       @@CROWN@@
@@ -288,7 +288,7 @@ a{color:#5B4BD6}a:hover{color:#4535B8}
     </svg>
 
     <div onPointerDown="{{look.down}}" onPointerMove="{{look.move}}" onPointerUp="{{look.up}}" onPointerCancel="{{look.up}}" style="position:absolute;inset:0;touch-action:none"></div>
-    <button type="button" class="hot" onClick="{{goUp}}" aria-label="Stairs: go upstairs" data-clip="poly:0,214 46,240 46,438 100,460 106,470 106,670 0,670" style="left:0;top:296px;width:112px;height:352px"></button>
+    <button type="button" class="hot" onClick="{{goUp}}" aria-label="Stairs: go upstairs" data-clip="poly:0,0 40,0 40,150 106,190 106,388 0,388" style="left:0;top:296px;width:112px;height:388px"></button>
     <button type="button" class="hot" onClick="{{open.window}}" aria-label="Window: weather" data-clip="poly:124,124 282,124 274,324 126,324" style="left:142px;top:144px;width:112px;height:152px"></button>
     <button type="button" class="hot" onClick="{{open.jar}}" aria-label="Firefly jar: today's numbers" data-clip="poly:272,208 314,208 314,258 272,258" style="left:262px;top:198px;width:50px;height:78px"></button>
     <button type="button" class="hot" onClick="{{open.mailbox}}" aria-label="Mailbox: friends" data-clip="poly:172,304 232,304 232,360 172,360" style="left:166px;top:302px;width:64px;height:60px"></button>

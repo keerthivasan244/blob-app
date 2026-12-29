@@ -192,14 +192,17 @@
   var motion = { busy: false, raf: 0 };
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function els() { return { run: document.getElementById('mochiRun'), sh: document.getElementById('mochiShadow') }; }
-  function pose(px, py, hop, k, sx, sy, rot, op) {
+  function pose(px, py, hop, k, sx, sy, rot, op, shw) {
     var e = els(), F = feetOf(st.floor);
     if (!e.run) return;
     e.run.setAttribute('transform', 'translate(' + px.toFixed(1) + ' ' + (py - hop).toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(' +
       (k * sx).toFixed(3) + ' ' + (k * sy).toFixed(3) + ') translate(' + (-F.x) + ' ' + (-F.y) + ')');
-    var ks = k * Math.max(0.55, 1 - hop / 90);
-    e.sh.setAttribute('transform', 'translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + ks.toFixed(3) + ') translate(' + (-F.x) + ' ' + (-F.y) + ')');
-    e.run.style.opacity = e.sh.style.opacity = op >= 1 ? '' : op.toFixed(2);
+    var ks = k * Math.max(0.55, 1 - hop / 90), sx0 = shw ? shw.x : px, sy0 = shw ? shw.y : py;
+    if (shw) ks = k * (0.6 + 0.4 * shw.o);
+    e.sh.setAttribute('transform', 'translate(' + sx0.toFixed(1) + ' ' + sy0.toFixed(1) + ') scale(' + ks.toFixed(3) + ') translate(' + (-F.x) + ' ' + (-F.y) + ')');
+    e.run.style.opacity = op >= 1 ? '' : op.toFixed(2);
+    var so = op * (shw ? shw.o : 1);
+    e.sh.style.opacity = so >= 1 ? '' : so.toFixed(2);
   }
   // While Mochi is on the ground-floor stairs, the railing is drawn again in front of him, and
   // once he passes the wall he is only seen through the doorway.
@@ -226,7 +229,7 @@
     for (var i = 1; i < points.length; i++) {
       var a = points[i - 1], b = points[i];
       // a step: a proper little jump, higher for a bigger rise, a touch slower going up than down
-      if (b.step) { var rise = a.y - b.y; segs.push({ a: a, b: b, hop: 8 + Math.max(0, rise) * 0.5 + Math.max(0, -rise) * 0.12, ms: rise > 0 ? 380 : 300 }); continue; }
+      if (b.step) { var rise = a.y - b.y; segs.push({ a: a, b: b, rise: rise, hop: 8 + Math.max(0, rise) * 0.5 + Math.max(0, -rise) * 0.12, ms: rise > 0 ? 300 + rise * 1.6 : 260 - rise * 0.9 }); continue; }
       var d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(d / (38 * Math.max(0.5, (a.k + b.k) / 2))));
       for (var j = 0; j < n; j++) {
         var lerp = function (t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, k: a.k + (b.k - a.k) * t, op: a.op + (b.op - a.op) * t }; };
@@ -251,8 +254,12 @@
       var s = segs[i], t = (el - acc) / s.ms, e = t * t * (3 - 2 * t), arc = Math.sin(Math.PI * t);
       var dx = s.b.x - s.a.x;
       var sy = 0.9 + 0.17 * arc;
-      pose(s.a.x + dx * e, s.a.y + (s.b.y - s.a.y) * e, s.hop * arc, s.a.k + (s.b.k - s.a.k) * e,
-        1 / Math.sqrt(sy), sy, Math.max(-4, Math.min(4, dx * 0.12)), s.a.op + (s.b.op - s.a.op) * e);
+      // up a step he rises first and then moves over it; down one he moves over first, then drops,
+      // so he always clears the step's edge. His shadow stays where he took off, then appears where he lands.
+      var ey = s.rise > 0 ? 1 - (1 - t) * (1 - t) : s.rise < 0 ? t * t : e;
+      var shw = s.rise ? (t < 0.5 ? { x: s.a.x, y: s.a.y, o: 1 - 2 * t } : { x: s.b.x, y: s.b.y, o: 2 * t - 1 }) : null;
+      pose(s.a.x + dx * e, s.a.y + (s.b.y - s.a.y) * ey, s.hop * arc, s.a.k + (s.b.k - s.a.k) * e,
+        1 / Math.sqrt(sy), sy, Math.max(-4, Math.min(4, dx * 0.12)), s.a.op + (s.b.op - s.a.op) * e, shw);
       motion.raf = requestAnimationFrame(frame);
     })(t0);
   }
@@ -260,20 +267,27 @@
   function P(xw, h, s) { return { x: 195 + xw * s, y: 330 + (h - 330) * s }; }
   function pt(p, k, op, step) { return { x: p.x, y: p.y, k: k, op: op, step: step }; }
   function groundStairs(op) {
-    // the steps in the ground floor's picture. Each tread runs diagonally back from the railing (front,
-    // lower left) to the wall behind the newel post, so he stands in the middle of each tread, sized to
-    // fit on it, always behind the balusters. He walks back to the floor beside the bottom step, hops
-    // onto it behind the newel post, then climbs tread by tread up and out of the top left.
-    return [pt({ x: 176, y: 684 }, 0.84, 1), pt({ x: 146, y: 662 }, 0.7, 1), pt({ x: 124, y: 644 }, 0.58, 1), pt({ x: 112, y: 634 }, 0.52, 1), pt({ x: 84, y: 616 }, 0.44, 1, 1),
-            pt({ x: 54, y: 584 }, 0.41, 1, 1), pt({ x: 30, y: 540 }, 0.38, 1, 1), pt({ x: 10, y: 499 }, 0.36, 1, 1),
-            pt({ x: -12, y: 460 }, 0.34, op, 1)];
+    // the stairs in the ground floor's picture: one big step, as deep as Mochi is wide, between the
+    // newel post and the left edge, with the next steps and the handrail carrying on off the left
+    // edge. He keeps his size the whole way. He walks over to the floor just right of the post (his
+    // left side already behind it), hops up onto the big step behind the post and the balusters,
+    // then up onto the next step and out of the picture on the left. Each point's step says the
+    // hop into it is a jump up a step.
+    return [pt({ x: 182, y: 690 }, 1, 1), pt({ x: 146, y: 678 }, 1, 1), pt({ x: 42, y: 627 }, 1, 1, 1),
+            pt({ x: -40, y: 565 }, 1, 1, 1), pt({ x: -122, y: 503 }, 1, op, 1)];
+  }
+  // the same way back down: each hop that was a step up is a step down
+  function reversed(points) {
+    var r = points.slice().reverse().map(function (p) { return pt(p, p.k, p.op, 0); });
+    for (var i = 1; i < r.length; i++) r[i].step = points[points.length - i].step;
+    return r;
   }
   // upstairs: the stairs come up on the left, through the doorway behind the newel post (the post
   // is drawn above him). He comes up from behind the post onto the top step, or goes down behind it.
   function upWell() {
-    return [pt({ x: 2, y: 622 }, 0.7, 0), pt({ x: 20, y: 612 }, 0.74, 1, 1), pt({ x: 40, y: 602 }, 0.78, 1, 1)];
+    return [pt({ x: 2, y: 622 }, 1, 0), pt({ x: 20, y: 612 }, 1, 1, 1), pt({ x: 40, y: 602 }, 1, 1, 1)];
   }
-  function upFloor() { return pt({ x: 82, y: 636 }, 0.86, 1); }
+  function upFloor() { return pt({ x: 82, y: 636 }, 1, 1); }
   function spotPt(f, op) { var F = feetOf(f); return pt(F, 1, op); }
   var upDoor = function (op) { return pt(P(-112, 520, 1.5), 0.8, op); };
 
@@ -294,9 +308,8 @@
       later('arrive', 820, function () {
         if (to === 'g') {
           // down the stairs behind the balusters, round behind the post, onto the floor
-          var down = groundStairs(1).reverse();
+          var down = reversed(groundStairs(1));
           down[0].op = 0;
-          down.forEach(function (p, i) { p.step = i > 0 && i <= 5 ? 1 : 0; });  // the treads, and the hop down off the bottom one
           onStairs(true);
           play(hops(down.concat([spotPt('g', 1)])), function () { onStairs(false); done(); });
         } else {
