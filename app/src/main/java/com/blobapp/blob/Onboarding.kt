@@ -78,9 +78,9 @@ import kotlinx.coroutines.launch
  */
 
 /** The warm paper white the first-run screens (and the launch splash) sit on. */
-val OnboardingPaper = Color(0xFFFFFCF7)
-private val FieldTint = Color(0xFFF6F2EB)
-private val Hairline = Color(0xFFEDE6DA)
+val OnboardingPaper get() = Palette.Cream
+private val FieldTint get() = Palette.LilacSoft
+private val Hairline get() = Palette.LilacLine
 private val Smooth = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 private enum class Step { WELCOME, NAME, HELLO, COLOUR, GOALS, APPS, READY }

@@ -72,6 +72,17 @@ fun SettingsScreen(store: BlobStore, onReplayTour: () -> Unit) {
     val name = store.name()
     Page("Settings", "Make $name's house feel just right.") {
 
+        // ---- Colour theme: each one chosen for how it helps you feel and work
+        Text("Colour theme", style = Type.Section)
+        BlobCard(padding = PaddingValues(6.dp)) {
+            Themes.all.forEach { ThemeRow(it) { Themes.set(context, it) } }
+            Text(
+                "Every theme uses soft, light colours, which feel calm, with one gentle accent so your eye knows where to go. None is built on red, which tends to make tasks feel more stressful.",
+                style = Type.Small.copy(fontSize = 12.sp),
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+            )
+        }
+
         // ---- Language: the four main ones, then the rest behind a drop-down
         Text("Language", style = Type.Section)
         val inMore = Lang.more.any { it.code == Lang.code }
@@ -178,6 +189,40 @@ fun SettingsScreen(store: BlobStore, onReplayTour: () -> Unit) {
 }
 
 const val PRIVACY_POLICY_URL = "https://keerthivasan244.github.io/blob-app/privacy"
+
+@Composable
+private fun ThemeRow(theme: Themes.AppTheme, onPick: () -> Unit) {
+    val selected = Themes.current.id == theme.id
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) Palette.Lilac else Color.Transparent)
+            .clickable(role = Role.RadioButton, onClick = onPick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // a little preview of the theme: its page, a card on it, and its accent
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(theme.bg)
+                .border(1.dp, theme.line, RoundedCornerShape(12.dp)),
+        ) {
+            Box(Modifier.padding(start = 7.dp, top = 8.dp).size(width = 22.dp, height = 14.dp).clip(RoundedCornerShape(4.dp)).background(theme.card))
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = 7.dp, bottom = 7.dp).size(14.dp).clip(CircleShape).background(theme.accent))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(theme.name, style = Type.BodyBold)
+            Text(theme.why, style = Type.Small.copy(fontSize = 12.sp, lineHeight = 16.sp))
+        }
+        Spacer(Modifier.width(10.dp))
+        RadioDot(selected)
+    }
+}
 
 @Composable
 private fun LanguageRow(option: Lang.Option, onPick: () -> Unit) {

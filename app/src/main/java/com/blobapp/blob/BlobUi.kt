@@ -61,19 +61,23 @@ import androidx.compose.ui.unit.sp
 // ---------------------------------------------------------------- Colours
 
 object Palette {
-    val Lavender = Color(0xFFF5EDE1)   // the app background: warm cream, as in the house
-    val Scene = Color(0xFFEADCC9)
-    val SceneDeep = Color(0xFFD9C4A6)
-    val Ink = Color(0xFF3A2F28)
-    val Muted = Color(0xFF6E5E50)
-    val Plum = Color(0xFF5E6B47)        // the accent: deep sage (buttons, selections)
-    val PlumDark = Color(0xFF47522F)
-    val Lilac = Color(0xFFECE2D2)
-    val LilacLine = Color(0xFFE0D0B9)
-    val LilacSoft = Color(0xFFFAF5EC)
-    val Periwinkle = Color(0xFFC7B08C)
-    val Card = Color(0xFFFFFCF7)
-    val Cream = Color(0xFFFFFBF5)
+    // the themed colours follow the chosen theme (see [Themes]); reading them in a composable
+    // recomposes it when the theme changes
+    private val t get() = Themes.current
+    val Lavender get() = t.bg          // the app background
+    val Scene get() = t.scene
+    val SceneDeep get() = t.sceneDeep
+    val Ink get() = t.ink
+    val Muted get() = t.muted
+    val Plum get() = t.accent          // the accent (buttons, selections)
+    val PlumDark get() = t.accentDark
+    val Lilac get() = t.chip
+    val LilacLine get() = t.line
+    val LilacSoft get() = t.soft
+    val Periwinkle get() = t.second
+    val Card get() = t.card
+    val Cream get() = t.paper
+    // the meaning colours (good, warning, reward) stay the same in every theme
     val PeachTint = Color(0xFFFFF1E8)
     val PeachDeep = Color(0xFFFFE3D2)
     val Orange = Color(0xFFA6431A)
@@ -100,14 +104,14 @@ val Nunito = FontFamily(
 )
 
 object Type {
-    val Title = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = (-0.5).sp, color = Palette.Ink)
-    val Heading = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Palette.Ink)
-    val Section = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = Palette.Ink)
-    val Body = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 21.sp, color = Palette.Ink)
-    val BodyBold = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp, color = Palette.Ink)
-    val Small = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp, color = Palette.Muted)
-    val Label = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Palette.Ink)
-    val Big = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Palette.Ink)
+    val Title get() = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = (-0.5).sp, color = Palette.Ink)
+    val Heading get() = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Palette.Ink)
+    val Section get() = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = Palette.Ink)
+    val Body get() = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 21.sp, color = Palette.Ink)
+    val BodyBold get() = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp, color = Palette.Ink)
+    val Small get() = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp, color = Palette.Muted)
+    val Label get() = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Palette.Ink)
+    val Big get() = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Palette.Ink)
 }
 
 @Composable
@@ -302,7 +306,7 @@ fun BackLink(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 10.dp, track: Color = Color(0xFFE6D8C4)) {
+fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 10.dp, track: Color = Palette.Scene) {
     Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(50)).background(track)) {
         Box(
             Modifier
